@@ -668,6 +668,7 @@
     "dismiss": "Got it",
     "previewAlt": "{name} preview",
     "actions": "Options for {name}",
+    "readOnly": "This world was saved by a newer version of the game. Update the game to keep editing it; nothing here will be changed until then.",
     "inWorld": "World",
     "switch": "Switch world",
     "count": "{count} worlds",
