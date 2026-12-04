@@ -448,6 +448,8 @@ export type SaveData = {
    * Missing = Medium.
    */
   observation?: { frequency: import("./autonomy/frequency").Frequency };
+  /** Which build wrote this save, and which builds may still edit it (saves/schema.ts). Missing = written before stamping. */
+  schema?: import("./saves/schema").SchemaStamp;
 };
 
 export type TextSpeed = "slow" | "normal" | "fast" | "instant";

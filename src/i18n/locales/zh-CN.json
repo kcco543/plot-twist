@@ -668,6 +668,7 @@
     "dismiss": "知道了",
     "previewAlt": "{name} 预览图",
     "actions": "「{name}」的选项",
+    "readOnly": "这个世界由更新版本的游戏保存。请更新游戏后再继续编辑；在此之前这里的内容不会被更改。",
     "inWorld": "世界",
     "switch": "切换世界",
     "count": "{count} 个世界",

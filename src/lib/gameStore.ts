@@ -1,6 +1,7 @@
 "use client";
 
 import { createActiveWorldStore, eraseAllWorlds } from "./saves/worldSaves";
+import { canWrite, keepUnknown, LEGACY_STORY_KEYS, stamp } from "./saves/schema";
 import { libraryActions } from "./library/characterLibrary";
 import { characterFromTemplate, forgetCharacterInStory, type CharacterTemplate } from "./library/templates";
 import { makeId } from "./id";
@@ -34,7 +35,8 @@ export const emptySave: SaveData = {
 
 function normalizeStory(raw: unknown): StoryState {
   const r = (raw ?? {}) as Partial<StoryState>;
-  return {
+  // Fields from a newer build are kept as they are (see saves/schema.ts).
+  return keepUnknown(raw, {
     turn: typeof r.turn === "number" ? r.turn : 0,
     characters: r.characters && typeof r.characters === "object" ? r.characters : {},
     bonds: r.bonds && typeof r.bonds === "object" ? r.bonds : {},
@@ -52,7 +54,7 @@ function normalizeStory(raw: unknown): StoryState {
     ...(r.progress && typeof r.progress === "object" ? { progress: r.progress } : {}),
     // Character autonomy: intents, stated goals, conversation boundaries, saved positions.
     ...(r.agency && typeof r.agency === "object" && Array.isArray(r.agency.intents) ? { agency: { ...emptyAgency(), ...r.agency } } : {}),
-  };
+  } as StoryState, LEGACY_STORY_KEYS);
 }
 
 export function migrateSave(raw: unknown): SaveData {
@@ -76,7 +78,10 @@ export function migrateSave(raw: unknown): SaveData {
 }
 
 /** Only ever the ACTIVE world: there is no list of every world's characters in memory. */
-const store = createActiveWorldStore<SaveData>(emptySave, migrateSave);
+const store = createActiveWorldStore<SaveData>(emptySave, migrateSave, {
+  // A world a newer build locked for newer builds only is never written here; every write is stamped.
+  prepareWrite: (next, stored) => (canWrite(stored) ? stamp(next, stored) : null),
+});
 
 export const useSave = store.useStore;
 export const getSave = store.get;
