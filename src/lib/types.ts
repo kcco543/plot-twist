@@ -448,6 +448,10 @@ export type SaveData = {
    * Missing = Medium.
    */
   observation?: { frequency: import("./autonomy/frequency").Frequency };
+  /** Set only on the Quick Start demo world (src/lib/demo/demoWorld.ts). Otherwise an ordinary save. */
+  demo?: { version: number; locale: string };
+  /** Which build wrote this save, and which builds may still edit it (saves/schema.ts). Missing = written before stamping. */
+  schema?: import("./saves/schema").SchemaStamp;
 };
 
 export type TextSpeed = "slow" | "normal" | "fast" | "instant";

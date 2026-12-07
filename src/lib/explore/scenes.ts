@@ -24,6 +24,7 @@ import type { SavedSpot } from "../stage/sim";
 import type { Point } from "../stage/room";
 import type { EnvironmentDraft, EnvironmentTypeId } from "../types";
 import type { ObjectState } from "./interact";
+import { keepUnknown, LEGACY_LINK_KEYS, LEGACY_SCENE_KEYS, LEGACY_SCENES_KEYS } from "../saves/schema";
 
 export const LINK_KINDS = ["door", "stairs", "exit", "portal", "path"] as const;
 export type LinkKind = (typeof LINK_KINDS)[number];
@@ -94,7 +95,7 @@ export function normalizeScenes(raw: unknown, env: EnvironmentDraft): WorldScene
   const list: SceneRecord[] = [];
   for (const r of raw.list.slice(0, MAX_SCENES)) {
     if (!isObj(r) || typeof r.id !== "string" || !r.id || list.some((x) => x.id === r.id)) continue;
-    list.push({
+    list.push(keepUnknown(r, {
       id: r.id,
       name: str(r.name, SCENE_NAME_MAX),
       description: str(r.description, 1200),
@@ -109,7 +110,7 @@ export function normalizeScenes(raw: unknown, env: EnvironmentDraft): WorldScene
         .filter((m): m is SceneMarker => isObj(m) && typeof m.id === "string" && isObj(m.at) && typeof (m.at as Point).x === "number" && typeof (m.at as Point).y === "number")
         .map((m) => ({ id: m.id, kind: LINK_KINDS.includes(m.kind) ? m.kind : "exit", at: { x: clamp01(m.at.x), y: clamp01(m.at.y) } }))
         .slice(0, 12),
-    });
+    } as SceneRecord, LEGACY_SCENE_KEYS));
   }
   if (!list.length) return first();
   const ids = new Set(list.map((s) => s.id));
@@ -118,7 +119,7 @@ export function normalizeScenes(raw: unknown, env: EnvironmentDraft): WorldScene
     .filter((l): l is SceneLink => isObj(l) && typeof l.id === "string" && typeof l.from === "string" && typeof l.to === "string" && typeof l.fromExit === "string")
     // A link must join two different scenes that both exist (no dangling or circular self-references).
     .filter((l) => ids.has(l.from) && ids.has(l.to) && l.from !== l.to)
-    .map((l) => ({ id: l.id, from: l.from, fromExit: l.fromExit, to: l.to, toEntrance: typeof l.toEntrance === "string" ? l.toEntrance : null, kind: LINK_KINDS.includes(l.kind) ? l.kind : "exit", twoWay: !!l.twoWay, ...(isObj(l.requires) ? { requires: l.requires } : {}), createdAt: typeof l.createdAt === "number" ? l.createdAt : 0 }));
+    .map((l) => keepUnknown(l, { id: l.id, from: l.from, fromExit: l.fromExit, to: l.to, toEntrance: typeof l.toEntrance === "string" ? l.toEntrance : null, kind: LINK_KINDS.includes(l.kind) ? l.kind : "exit", twoWay: !!l.twoWay, ...(isObj(l.requires) ? { requires: l.requires } : {}), createdAt: typeof l.createdAt === "number" ? l.createdAt : 0 } as SceneLink, LEGACY_LINK_KEYS));
   // One link per exit (the newest wins), so an exit never leads to two places.
   const seen = new Set<string>();
   const unique = [...links].reverse().filter((l) => {
@@ -129,7 +130,7 @@ export function normalizeScenes(raw: unknown, env: EnvironmentDraft): WorldScene
   }).reverse();
   const where: Record<string, string> = {};
   if (isObj(raw.where)) for (const [c, s] of Object.entries(raw.where)) if (typeof s === "string" && ids.has(s)) where[c] = s;
-  const out: WorldScenes = { v: 1, active, list, links: unique, where };
+  const out: WorldScenes = keepUnknown(raw, { v: 1, active, list, links: unique, where } as WorldScenes, LEGACY_SCENES_KEYS);
   return syncActive(out, env);
 }
 

@@ -23,6 +23,7 @@
  * Only worlds that belong to the signed-in account (WorldSave.owner) take
  * part. This device's own worlds are added only when the player says so.
  */
+import { strippedByOlderBuild } from "../saves/schema";
 import { makeId } from "../id";
 import { allWorlds } from "../saves/worldSaves";
 import { backupWorld } from "./backups";
@@ -267,7 +268,9 @@ export class SyncEngine {
       return;
     }
     if (!changedHere && changedThere) {
-      if (await this.download(row, local.hash, st)) report.downloaded.push(id);
+      const got = await this.download(row, local.hash, st);
+      if (got === "stripped") conflict("both-changed", row);
+      else if (got) report.downloaded.push(id);
       return;
     }
     if (row.contentHash === local.hash) link(row);
@@ -318,12 +321,15 @@ export class SyncEngine {
    * local fingerprint the decision was based on: if the world changed here
    * meanwhile, nothing is written (the next pass sees both changes).
    */
-  private async download(row: CloudRow, expect: string | undefined, st: SyncState): Promise<boolean> {
+  private async download(row: CloudRow, expect: string | undefined, st: SyncState): Promise<boolean | "stripped"> {
     const got = await this.fetchCloud(row.worldId);
     if (!got) return false;
     const now = await readLocalBundle(row.worldId);
     if (expect !== undefined && now?.hash !== expect) return false;
     if (expect === undefined && now) return false;
+    // An older build edited the cloud copy and dropped fields this copy has (saves/schema.ts):
+    // never replace this copy with it silently; the player settles it (Keep both keeps both).
+    if (now && strippedByOlderBuild(now.bundle.data, got.bundle.data).length) return "stripped";
     if (now) await backupWorld(row.worldId, "before-cloud-update", this.userId);
     await writeLocalBundle(got.bundle, got.blobs, this.userId);
     for (const a of bundleAssets(got.bundle)) st.assets[a.hash] = 1;
