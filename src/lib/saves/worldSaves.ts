@@ -196,7 +196,18 @@ export function peekWorld(id: string): unknown {
  * createPersistentStore, but the storage entry is the active world's. Saving
  * with no world yet (e.g. picking a theme straight away) creates one.
  */
-export function createActiveWorldStore<T extends object>(defaults: T, normalize: (raw: unknown) => T) {
+export function createActiveWorldStore<T extends object>(
+  defaults: T,
+  normalize: (raw: unknown) => T,
+  opts: {
+    /**
+     * Last look before a write, given what is stored right now (another tab or
+     * build may have written since this one read it). Returns what to store,
+     * or null to refuse the write (e.g. a newer build locked the world).
+     */
+    prepareWrite?: (next: T, stored: unknown) => T | null;
+  } = {},
+) {
   let cache: { id: string | null; data: T } | null = null;
   invalidators.add(() => (cache = null));
 
@@ -227,7 +238,19 @@ export function createActiveWorldStore<T extends object>(defaults: T, normalize:
     }
     const w = findWorld(id);
     if (!w) return;
-    const next = typeof update === "function" ? (update as (p: T) => T)(read()) : update;
+    let next = typeof update === "function" ? (update as (p: T) => T)(read()) : update;
+    if (opts.prepareWrite) {
+      let stored: unknown = null;
+      try {
+        const raw = local()?.getItem(w.storageKey);
+        stored = raw ? JSON.parse(raw) : null;
+      } catch {
+        stored = null;
+      }
+      const ok = opts.prepareWrite(next, stored);
+      if (!ok) return; // refused: nothing changes, in memory or in storage
+      next = ok;
+    }
     cache = { id, data: next };
     try {
       local()?.setItem(w.storageKey, JSON.stringify(next));

@@ -7,6 +7,7 @@ import { normalizePortraits } from "../portraits/model";
 import { makeId } from "../id";
 import { BOUNDARY_KINDS, CHARACTER_TEXT_FIELDS, TRAIT_IDS, type BoundaryKind, type Character, type CharacterBoundary, type CharacterTextField, type Traits } from "../types";
 import { normalizeGender } from "./gender";
+import { keepUnknown, LEGACY_CHARACTER_KEYS } from "../saves/schema";
 
 export { CHARACTER_TEXT_FIELDS };
 
@@ -50,7 +51,8 @@ export function normalizeCharacter(raw: unknown): Character {
   const base = createBlankCharacter(typeof r.portrait === "number" ? r.portrait : 0);
   const text = Object.fromEntries(CHARACTER_TEXT_FIELDS.map((f) => [f, typeof r[f] === "string" ? (r[f] as string) : ""])) as Record<CharacterTextField, string>;
   const isField = (f: unknown): f is CharacterTextField => CHARACTER_TEXT_FIELDS.includes(f as CharacterTextField);
-  return {
+  // Fields from a newer build are kept as they are (see saves/schema.ts).
+  return keepUnknown(raw, {
     ...base,
     ...text,
     id: typeof r.id === "string" && r.id ? r.id : base.id,
@@ -65,7 +67,7 @@ export function normalizeCharacter(raw: unknown): Character {
     ...(Array.isArray(r.boundaries) ? { boundaries: normalizeBoundaries(r.boundaries) } : {}),
     ...(normalizeGender(r.gender) ? { gender: normalizeGender(r.gender) } : {}),
     ...(normalizePortraits(r.portraits) ? { portraits: normalizePortraits(r.portraits)! } : {}),
-  };
+  } as Character, LEGACY_CHARACTER_KEYS);
 }
 
 /** Keep every boundary the player wrote; drop only malformed entries. */

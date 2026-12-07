@@ -19,6 +19,7 @@
  * SAVE_FORMAT_VERSION once, and records what it did in `index.migration`.
  */
 import type { EnvironmentTypeId, WorldId } from "../types";
+import { keepUnknown } from "./schema";
 
 export const SAVE_FORMAT_VERSION = 2;
 export const LEGACY_SAVE_KEY = "plot-twist:save:v1";
@@ -125,7 +126,8 @@ function sanitizeWorld(raw: unknown, now: number): WorldSave | null {
   const r = obj(raw);
   if (typeof r.id !== "string" || !r.id) return null;
   const created = num(r.createdAt, now);
-  return {
+  // Index fields from a newer build are kept as they are (see saves/schema.ts).
+  return keepUnknown(r, {
     id: r.id,
     name: typeof r.name === "string" ? cleanWorldName(r.name) : "",
     theme: THEMES.includes(r.theme as WorldId) ? (r.theme as WorldId) : null,
@@ -139,8 +141,10 @@ function sanitizeWorld(raw: unknown, now: number): WorldSave | null {
     storageKey: typeof r.storageKey === "string" && r.storageKey ? r.storageKey : worldKey(r.id),
     ...(typeof r.copiedFrom === "string" ? { copiedFrom: r.copiedFrom } : {}),
     ...(typeof r.owner === "string" && r.owner ? { owner: r.owner } : {}),
-  };
+  } as WorldSave, INDEX_ENTRY_KEYS);
 }
+
+const INDEX_ENTRY_KEYS: ReadonlySet<string> = new Set(["id", "name", "theme", "number", "createdAt", "lastPlayedAt", "updatedAt", "characterCount", "envType", "mapId", "storageKey", "copiedFrom", "owner"]);
 
 /** Repair a stored index without dropping any world it lists. */
 export function sanitizeIndex(raw: unknown, now: number): SaveIndex {

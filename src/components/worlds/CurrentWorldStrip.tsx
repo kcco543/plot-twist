@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { PixelIcon } from "@/components/ui/PixelIcon";
-import { useActiveWorld } from "@/lib/saves/worldSaves";
+import { peekWorld, useActiveWorld } from "@/lib/saves/worldSaves";
+import { canWrite } from "@/lib/saves/schema";
+import { useSave } from "@/lib/gameStore";
 import { getWorld } from "@/lib/worlds";
 import { useI18n } from "@/i18n";
 import { useWorldName } from "./worldNames";
@@ -12,7 +14,10 @@ export function CurrentWorldStrip() {
   const { t } = useI18n();
   const world = useActiveWorld();
   const nameOf = useWorldName();
+  useSave(); // re-check when the world's data changes (e.g. another tab or a sync)
   if (!world) return null;
+  // Saved by a newer build that older builds must not edit: say so (writes are refused in gameStore).
+  const locked = !canWrite(peekWorld(world.id));
   const theme = getWorld(world.theme);
   return (
     <div className="border-b border-line bg-surface/80" data-world-strip>
@@ -38,6 +43,11 @@ export function CurrentWorldStrip() {
           </Link>
         </span>
       </div>
+      {locked && (
+        <p role="status" className="content-grid py-1 text-base text-rose" data-world-read-only>
+          {t("myWorlds.readOnly")}
+        </p>
+      )}
     </div>
   );
 }
