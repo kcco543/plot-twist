@@ -12,7 +12,12 @@
  */
 import dynamic from "next/dynamic";
 
-const Agentation = dynamic(() => import("agentation").then((m) => m.Agentation), { ssr: false });
+// The NODE_ENV check is replaced with `false` in production builds, so the
+// bundler drops the import() entirely: no Agentation chunk is ever emitted.
+const Agentation =
+  process.env.NODE_ENV === "development"
+    ? dynamic(() => import("agentation").then((m) => m.Agentation), { ssr: false })
+    : () => null;
 
 export function DevAnnotations() {
   return <Agentation appName="PLOT TWIST!" copyFormat="markdown" />;
