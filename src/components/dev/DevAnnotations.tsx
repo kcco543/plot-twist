@@ -6,9 +6,9 @@
  * NODE_ENV is "development", and the package is loaded with a dynamic import,
  * so production builds contain neither the toolbar nor its code.
  *
- * Use: run `npm run dev`, open the app on a desktop browser, press
- * Cmd+Shift+F (Ctrl+Shift+F on Windows), click any element, write a note,
- * then press C (or the Copy button) and paste the notes to Claude.
+ * Use: run `npm run dev`, open the app on a desktop browser, click the round
+ * Agentation button in the bottom-right corner, click any element, write a
+ * note, then press the toolbar's Copy button and paste the notes to Claude.
  */
 import dynamic from "next/dynamic";
 
@@ -20,5 +20,8 @@ const Agentation =
     : () => null;
 
 export function DevAnnotations() {
-  return <Agentation appName="PLOT TWIST!" copyFormat="markdown" />;
+  // Keyboard shortcuts are off: the game already uses C (wait), L (story log)
+  // and Esc (pause), so Agentation's single-key shortcuts would also move the
+  // game. Use the toolbar's buttons instead (bottom-right corner).
+  return <Agentation appName="PLOT TWIST!" copyFormat="markdown" enableKeyboardShortcuts={false} />;
 }
