@@ -3,8 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
 import { useRouter } from "next/navigation";
 import { CharacterInfoPanel } from "@/components/game/CharacterInfoPanel";
-import { ControlPad } from "@/components/game/ControlPad";
-import { DialogueBox } from "@/components/game/DialogueBox";
+import { PlayDock } from "@/components/game/PlayDock";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { SyncBadge } from "@/components/sync/SyncBadge";
+import { useOnline } from "@/lib/useOnline";
+import "./cinema.css";
 import { MAX_ON_STAGE } from "@/components/game/SceneSprites";
 import { StageActors, StageOverlay } from "@/components/game/StageLayers";
 import { StageTestPanel } from "@/components/game/StageTestPanel";
@@ -71,7 +74,6 @@ import { activeWorldId } from "@/lib/saves/worldSaves";
 import { useActiveScene } from "@/lib/scene/useScene";
 import { SceneFronts, SceneLoading, SceneNotice } from "@/components/game/SceneLayers";
 import { AmbientLayer, swayFor } from "@/components/game/AmbientLayer";
-import { CastFocusBar } from "@/components/game/CastFocusBar";
 import { activityOf } from "@/lib/camera/activity";
 import { SceneEditor } from "@/components/game/SceneEditor";
 import { WorldViewport, type ViewportApi } from "@/components/game/WorldViewport";
@@ -90,7 +92,7 @@ import { makeId } from "@/lib/id";
 import { placeGift } from "@/lib/gifts/apply";
 import { AiRequestError as ImageError } from "@/lib/ai/client";
 import { ZOOMS, type Zoom } from "@/lib/camera/camera";
-import { sideDockMin, stackDockHeight, usePlayLayout } from "@/lib/playLayout";
+import { usePlayLayout } from "@/lib/playLayout";
 import { tidyLine } from "@/lib/dialogue/typewriter";
 import type { WorldObject } from "@/lib/stage/objects";
 import type { EnvironmentTypeId } from "@/lib/types";
@@ -225,11 +227,6 @@ export default function PlayPage() {
   const rawLine = renderLine(current ?? (isDemoWorld && !placeDescription ? DEMO_INTRO : introLine(placeDescription, envType)), locale);
   // No stray blank lines (AI replies sometimes have them): the text starts at the top of the dock.
   const shownLine = { ...rawLine, text: tidyLine(rawLine.text) };
-  // Lines already read in this exchange (scroll up in the dock to reread them).
-  const history = queue.slice(Math.max(0, lineIndex - 8), lineIndex).map((l) => {
-    const r = renderLine(l, locale);
-    return { speaker: r.speaker, text: tidyLine(r.text) };
-  });
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const ai = useAiStatus();
@@ -265,15 +262,14 @@ export default function PlayPage() {
   const playRef = useRef<HTMLDivElement>(null);
   const layout = usePlayLayout(playRef, PAGE_BOTTOM_GAP);
   const wide = layout.shape === "side";
-  // Phones see the whole demo cast at once until the player picks a zoom of their own (nothing is saved).
-  const zoom: Zoom = settings.cameraZoom ?? (isDemoWorld && !wide ? "wide" : "normal");
+  // The whole room is on screen until the player picks a zoom of their own ("wide" fits it: camera.ts).
+  const zoom: Zoom = settings.cameraZoom ?? "wide";
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
   const getZoom = useCallback(() => zoomRef.current, []);
-  const headerH = layout.headerH;
-  /** Desktop: character details open in the secondary panel under the play area. */
-  const [detailsOpen, setDetailsOpen] = useState(false);
-  const detailsRef = useRef<HTMLElement>(null);
+  const online = useOnline();
+  /** Width of the picture as drawn: the dialogue dock lines up with it on wide screens. */
+  const [stageW, setStageW] = useState(0);
 
   // ---- Stage: positions, movement, emotions (Step 2). Paused with the game.
   const [frozen, setFrozen] = useState(false);
@@ -1246,6 +1242,10 @@ export default function PlayPage() {
       activityOf(id, stage, { person: (x) => castRef.current.find((c) => c.id === x)?.name.trim() || t("common.someone"), object: (x) => objectName(x) || t("common.someone") }, elsewhereOf(id)),
     [stage, objectName, elsewhereOf, t],
   );
+  const activityLabel = (id: string) => {
+    const a = activityFor(id);
+    return t(`play.activity.${a.key}`, { scene: "scene" in a ? a.scene : "", name: "name" in a ? a.name : "", object: "object" in a ? a.object : "" });
+  };
 
   // ---- Which tip, about whom (the demo names its own cast; elsewhere the first two people here).
   const tipId = isDemoWorld && !sandbox ? nextTip(tips, { demo: true, canTalk: onStage.length >= 2 }) : null;
@@ -1290,7 +1290,13 @@ export default function PlayPage() {
   };
   const hovered = hoverObj && !drag.dragging ? (stage.objectById(hoverObj) ?? null) : null;
 
-  if (!hydrated) return <LoadingState label={t("common.loadingSave")} />;
+  // The loading screen is already dark (data-cinema), so Play never flashes the paper theme first.
+  if (!hydrated)
+    return (
+      <main data-cinema className="flex flex-1 flex-col">
+        <LoadingState label={t("common.loadingSave")} />
+      </main>
+    );
 
   if (!world) {
     return (
@@ -1418,66 +1424,44 @@ export default function PlayPage() {
   // Phones: keep the stage pinned at the top while a developer panel is open below the dock.
   const pinStage = !wide && !!sidePanels;
   const playH = layout.height;
-  // Stacked: the dock keeps a fixed share under the viewport. Side by side: the viewport may use the full
-  // height (minus the keyboard hint) and the dock matches it.
-  const dockH = stackDockHeight(playH);
-  // The keyboard hint lives in the Pause menu now, so the play area gets the full height.
-  const hintH = 0;
-  // Stacked during a conversation: the character row (disabled then anyway) gives its room to the choices;
-  // character info stays one tap away from the conversation header.
-  /** Small windows: tighter dock, and "Talk to…" moves into the dock header. */
-  const compactDock = layout.short || (!wide && playH < 600);
-  const hidePad = !!talk.session && (!wide || layout.short);
-  // The viewport's own pixel frame sits outside the height it is given.
-  const viewportMax = playH ? (wide ? playH - hintH : playH - dockH - 8) - layout.frame : undefined;
+  // One column: the stage on top, the dialogue dock under it. The stage takes what the dock leaves
+  // (the camera picks the zoom: "wide" fits the whole room), the dock takes the rest down to the window edge.
+  const DOCK_MIN = wide ? 216 : 272;
+  const PLAY_GAP = 16;
+  const viewportMax = playH ? playH - DOCK_MIN - PLAY_GAP : undefined;
 
-  /** Character info: the details panel under the play area (side by side) or the drawer (phones). */
+  /** Character info: always a window over the game (never a panel that pushes the stage away). */
   const openInfo = (tab?: SideTab) => {
     if (tab) setInfoTab({ tab, n: Date.now() });
-    if (!wide) {
-      setSheetOpen(true);
-      return;
-    }
-    setDetailsOpen(true);
-    // Bring the top of the panel up to just under the middle of the window: the scene stays partly in view.
-    requestAnimationFrame(() => {
-      const el = detailsRef.current;
-      if (!el) return;
-      const top = el.getBoundingClientRect().top;
-      if (top > window.innerHeight * 0.85) window.scrollBy({ top: top - window.innerHeight * 0.55, behavior: reducedMotion ? "auto" : "smooth" });
-    });
+    setSheetOpen(true);
   };
 
   return (
-    <main data-layout="wide" className={`content-grid flex-1 ${layout.short ? "pt-1.5" : "pt-2 sm:pt-3"}`} style={{ paddingBottom: `max(${PAGE_BOTTOM_GAP}px, env(safe-area-inset-bottom, 0px))` }}>
-      {/* HUD */}
-      <div className={`content-block flex items-center justify-between gap-3 ${layout.short ? "mb-1.5" : "mb-2"}`}>
-        <div className="min-w-0">
-          {!layout.short && (
-            <p className="truncate font-label text-[10px] uppercase" style={{ color: world.accent }}>
-              {worldName}
-            </p>
-          )}
-          <h1 className={`truncate font-head font-bold ${layout.short ? "text-lg" : "text-xl sm:text-2xl"}`}>{envName}</h1>
+    <main data-cinema data-layout="wide" className="flex flex-1 flex-col" style={{ paddingBottom: `max(${PAGE_BOTTOM_GAP}px, env(safe-area-inset-bottom, 0px))` }}>
+      {/* Slim bar: where you are, the Journal and the Menu. Nothing else competes with the scene. */}
+      <header className="flex h-14 shrink-0 items-center gap-2 px-3 sm:px-6" data-play-bar>
+        <div className="flex min-w-0 flex-1 items-baseline gap-3">
+          <h1 className="truncate text-base font-semibold text-[var(--color-ink)]">{envName}</h1>
+          <span className="hidden truncate text-sm text-[var(--color-ink-mute)] sm:inline">{worldName}</span>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="hidden font-label text-[10px] uppercase text-ink-mute md:inline" title={t("settings.aiStoryDesc")}>
-            {useAi ? t("play.writer.ai") : t("play.writer.builtin")}
+        {!online ? (
+          <span className="flex items-center gap-1.5 text-sm text-[var(--color-ink-mute)]" data-offline>
+            <PixelIcon name="offline" size={12} />
+            {t("nav.offline")}
           </span>
-          {scene.kind === "map" && scene.layout.reviewed && (
-            <PixelButton size="sm" variant="ghost" icon="pencil" onClick={() => setAreaOpen(true)} aria-label={t("playArea.edit")} data-edit-play-area>
-              <span className="hidden xl:inline">{t("playArea.title")}</span>
-            </PixelButton>
-          )}
-          <PixelButton size="sm" variant="magic" icon="book" onClick={() => setLogOpen(true)} aria-label={t("play.storyLog")}>
-            <span className="hidden min-[420px]:inline">{t("play.storyLog")}</span>
-            <span className="bg-lavender-hi px-1 text-[11px] text-label tabular-nums">{save.log.length}</span>
-          </PixelButton>
-          <PixelButton size="sm" variant="primary" icon="pause" onClick={() => setPauseOpen(true)} aria-label={t("play.pauseMenu")} className="min-w-11">
-            <span className="hidden sm:inline">{t("play.pause")}</span>
-          </PixelButton>
-        </div>
-      </div>
+        ) : (
+          <SyncBadge compact />
+        )}
+        <button type="button" className="cine-quiet" onClick={() => setLogOpen(true)} aria-label={`${t("play.journal")} (${save.log.length})`} data-journal>
+          <PixelIcon name="book" size={12} />
+          <span>{t("play.journal")}</span>
+          {save.log.length > 0 && <span className="cine-count">{save.log.length}</span>}
+        </button>
+        <button type="button" className="cine-quiet" onClick={() => setPauseOpen(true)} aria-label={t("play.pauseMenu")} data-menu>
+          <PixelIcon name="pause" size={12} />
+          <span className="hidden sm:inline">{t("play.menu")}</span>
+        </button>
+      </header>
 
       {scene.kind === "builtin" && scene.missingMapId && (
         <SceneNotice tone="warn" action={<PixelLink href="/builder" size="sm" variant="ghost" icon="map">{t("playArea.openBuilder")}</PixelLink>}>
@@ -1496,17 +1480,6 @@ export default function PlayPage() {
       )}
       {scene.kind === "map" && <SceneEditor open={areaOpen} map={scene.map} onClose={() => setAreaOpen(false)} cast={save.characters.map((c) => ({ id: c.id, name: c.name.trim() || t("common.unnamed") }))} scenes={scenes.list.filter((sc) => sc.id !== sceneId).map((sc) => ({ id: sc.id, name: sceneLabel(sc) }))} />}
 
-      {isDemo && !sandbox && (
-        <p className="content-block plain-pad-x mb-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 bg-butter-hi py-2 text-base text-ink-soft shadow-[inset_4px_0_0_var(--color-butter-lo)]">
-          <PixelIcon name="star" size={12} className="shrink-0 text-label" />
-          {/* The text keeps a real width (never one character per line); the button wraps under it on phones. */}
-          <span className="min-w-[12rem] flex-1 basis-48">{t("play.demoNotice")}</span>
-          <PixelButton size="sm" variant="calm" icon="user" onClick={() => gameActions.addSampleCast(locale)} className="max-w-full px-2" data-sample-cast>
-            {t("play.sampleCast")}
-          </PixelButton>
-        </p>
-      )}
-
       {/* Play area: the world and the dialogue dock as one screen (lib/playLayout.ts). Side by side on wide
           windows, stacked on tall ones, and sized to end at the window's bottom edge so the scene and the
           response choices are visible together. What doesn't fit scrolls inside the dock, not the page. */}
@@ -1516,12 +1489,12 @@ export default function PlayPage() {
             <SceneTitleCard k={titleKey} title={envName} subtitle={worldName} />
             <WorldViewport
               apiRef={viewportApi}
-              hud={<CastFocusBar cast={focusCast} selectedId={selected?.id ?? null} elsewhere={elsewhereOf} activity={activityFor} onFocus={focusCharacter} />}
+              quiet
+              onViewSize={(sz) => setStageW(sz.width)}
               art={scene.kind === "loading" ? environmentArt[world.id][envType] : scene.art}
               imageWidth={scene.kind === "map" ? scene.map.width : undefined}
               label={t("play.viewportAlt", { place: envName, world: worldName })}
               frame={world.frame}
-              tag={here.placeholder ? t("explore.picker.placeholderTag") : t("common.placeholder")}
               stage={stage}
               focusId={cameraFocusId}
               zoom={zoom}
@@ -1542,6 +1515,7 @@ export default function PlayPage() {
                   selectedId={selected?.id ?? null}
                   speakerId={speakerId}
                   bubble={{ lineId, speaker: shownLine.speaker, typer, more, onAdvance: advance }}
+                  hideBubble
                   drag={drag.store}
                   showNav={!!settings.testPanel}
                   chooser={talk.session?.phase === "SELECT_TARGET" ? { actorId: talk.session.actorId, choices: onStage.filter((c) => c.id !== talk.session!.actorId).map((c) => c.id) } : null}
@@ -1597,31 +1571,32 @@ export default function PlayPage() {
           </>
         ) : null;
         const dock = (
-          <DialogueBox
+          <PlayDock
             speaker={busy ? t("scene.narrator") : shownLine.speaker}
+            speakerChar={busy || !speakerId ? null : (cast.find((c) => c.id === speakerId) ?? null)}
             text={busy ? "" : shownLine.text}
             typer={typer}
             onAdvance={advance}
             lineId={lineId}
-            history={busy ? [] : history}
-            targetName={selectedName}
-            onAction={act}
             index={lineIndex}
             total={Math.max(1, queue.length)}
             busy={busy}
             note={note}
-            hideActions={talking}
-            actionsDisabled={!!talk.session}
-            compact={compactDock}
-            headerAction={
-              compactDock && !talk.session ? (
-                <PixelButton size="sm" variant="primary" icon="chat" disabled={!selected || onStage.length < 2} onClick={() => selected && talk.beginSelect(selected.id)} className="!min-h-9 shrink-0 px-2 text-[13px]" data-talk-to>
-                  {t("talk.chooseButton")}
-                </PixelButton>
-              ) : undefined
-            }
             extra={moments}
-            talkFirst={showTip}
+            talking={talking}
+            actionsDisabled={!!talk.session}
+            targetName={selectedName}
+            onAction={act}
+            cast={focusCast}
+            selectedId={selected?.id ?? null}
+            onSelect={focusCharacter}
+            elsewhere={elsewhereOf}
+            activity={activityLabel}
+            mood={selected ? tx(`moods.${(story.characters[selected.id] ?? neutralState()).mood}`) : null}
+            onInfo={() => openInfo()}
+            onTalkTo={!talk.session && selected && onStage.length >= 2 ? () => talk.beginSelect(selected.id) : null}
+            castDisabled={cast.length === 0 || busy || !!talk.session}
+            phone={!wide}
             talk={
               <>
                 {showTip && tipView && (
@@ -1640,20 +1615,9 @@ export default function PlayPage() {
                     onKeepPlaying={() => tipsActions.done("makeOwn")}
                   />
                 )}
-                <TalkStrip talk={talk} cast={onStage} selectedId={selected?.id ?? null} touch={touch} idle={!compactDock} hint={!showTip && !tips.done.includes("talk")} />
-                <ConversationPanel talk={talk} cast={onStage} story={story} lineInProgress={lineInProgress || busy} aiMode={aiTalk} onInfo={hidePad ? () => openInfo() : undefined} />
+                <TalkStrip talk={talk} cast={onStage} selectedId={selected?.id ?? null} touch={touch} idle={false} hint={false} />
+                <ConversationPanel talk={talk} cast={onStage} story={story} lineInProgress={lineInProgress || busy} aiMode={aiTalk} onInfo={() => openInfo()} />
               </>
-            }
-            footer={
-              hidePad ? null : <ControlPad
-                name={selectedName}
-                mood={selected ? tx(`moods.${(story.characters[selected.id] ?? neutralState()).mood}`) : null}
-                onPrev={() => cycle(-1)}
-                onNext={() => cycle(1)}
-                onInfo={() => (wide && detailsOpen ? setDetailsOpen(false) : openInfo())}
-                infoOpen={wide && detailsOpen}
-                disabled={cast.length === 0 || busy || !!talk.session}
-              />
             }
           />
         );
@@ -1661,54 +1625,21 @@ export default function PlayPage() {
           <div
             ref={playRef}
             data-play-area={layout.shape}
-            className="content-block"
-            style={wide || !playH ? undefined : pinStage ? { minHeight: playH } : { height: playH }}
+            className="flex flex-col items-center sm:px-6"
+            style={{ gap: PLAY_GAP, ...(!playH ? {} : pinStage ? { minHeight: playH } : { height: playH }) }}
           >
-            {wide ? (
-              <>
-                {/* Primary alignment: the viewport and the dock share one row, so their top and bottom edges line
-                    up; the keyboard hint sits under both, never inside one column. */}
-                <div className="grid items-start" style={{ gap: "var(--grid-gap)", gridTemplateColumns: `minmax(0, 1fr) var(${layout.short ? "--sidebar-w-short" : "--sidebar-w"})` }}>
-                  <div className="min-w-0">{viewport}</div>
-                  <div className="relative min-w-0 self-stretch" style={{ minHeight: playH ? sideDockMin(playH) : 360 }}>
-                    <div className="absolute inset-0">{dock}</div>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div className="flex h-full min-h-0 flex-col gap-2">
-                <div className={pinStage ? "sticky z-30" : undefined} style={pinStage ? { top: headerH } : undefined}>
-                  {viewport}
-                </div>
-                <div className="min-h-0 flex-1" style={pinStage ? { flex: "0 0 auto", height: dockH } : { minHeight: Math.min(dockH, 300) }}>
-                  {dock}
-                </div>
-                {sidePanels && <div className="content-stack mt-2">{sidePanels}</div>}
-              </div>
-            )}
+            <div className={`w-full shrink-0 ${pinStage ? "sticky top-0 z-30" : ""}`}>{viewport}</div>
+            <div className="min-h-0 w-full flex-1 px-3 sm:px-0" style={{ maxWidth: wide && stageW ? Math.max(stageW, 720) : undefined, maxHeight: wide ? 360 : undefined, flex: pinStage ? "0 0 auto" : undefined, height: pinStage ? 420 : undefined }}>
+              {dock}
+            </div>
+            {!wide && sidePanels && <div className="content-stack mt-2 w-full px-3">{sidePanels}</div>}
           </div>
         );
       })()}
 
-      {/* Desktop: character details and developer panels live under the play area, opened on demand. */}
-      {wide && (detailsOpen || sidePanels) && (
-        <section ref={detailsRef} aria-label={t("play.details")} className="content-block mt-6 grid items-start gap-x-4 gap-y-8 scroll-mt-24 lg:grid-cols-2 2xl:grid-cols-3" data-character-details>
-          {detailsOpen && (
-            <div className="flex min-w-0 flex-col gap-3">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="min-w-0 font-head text-lg font-bold leading-tight">
-                  {t("play.details")}
-                  <span className="block text-sm font-normal text-ink-soft">{t("play.detailsHint", { name: selectedName ?? t("common.unnamed") })}</span>
-                </h2>
-                <PixelButton size="sm" variant="ghost" icon="close" onClick={() => setDetailsOpen(false)} className="shrink-0 px-2" data-details-close>
-                  {t("play.sidebar.hide")}
-                </PixelButton>
-              </div>
-              <div className="pt-4">
-                <CharacterInfoPanel character={selected} cast={cast} story={story} isDemo={isDemo && !sandbox} onEditMemory={editMemoryFor} photoWorldId={keepPhotosWorld} onDeletePhoto={deletePhotoFor} showTab={infoTab} />
-              </div>
-            </div>
-          )}
+      {/* Developer panels (dev mode only) live under the play area on wide screens. */}
+      {wide && sidePanels && (
+        <section aria-label={t("play.details")} className="mt-6 grid items-start gap-x-4 gap-y-8 px-6 lg:grid-cols-2 2xl:grid-cols-3" data-dev-panels>
           {sidePanels}
         </section>
       )}
@@ -1832,7 +1763,7 @@ export default function PlayPage() {
       <Modal
         open={logOpen}
         onClose={() => setLogOpen(false)}
-        title={t("play.storyLog")}
+        title={t("play.journal")}
         closeLabel={t("common.close")}
         size="lg"
         footer={
@@ -1846,35 +1777,35 @@ export default function PlayPage() {
           </>
         }
       >
-        <div role="tablist" aria-label={t("play.storyLog")} className="mb-3 flex gap-2">
+        <div role="tablist" aria-label={t("play.journal")} className="mb-4 flex gap-1">
           {(["all", "convos"] as const).map((k) => (
-            <PixelButton key={k} role="tab" aria-selected={logTab === k} size="sm" variant={logTab === k ? "accent" : "ghost"} onClick={() => setLogTab(k)} data-log-tab={k}>
+            <button key={k} type="button" role="tab" aria-selected={logTab === k} className="cine-quiet" onClick={() => setLogTab(k)} data-log-tab={k}>
               {t(`autoTalk.history.tab.${k}` as "autoTalk.history.tab.all")}
-              {k === "convos" && <span className="ml-1 bg-lavender-hi px-1 text-[11px] text-label tabular-nums">{story.agency?.convos?.history?.length ?? 0}</span>}
-            </PixelButton>
+              {k === "convos" && <span className="cine-count">{story.agency?.convos?.history?.length ?? 0}</span>}
+            </button>
           ))}
         </div>
         {logTab === "convos" ? (
           <ConvoHistory records={story.agency?.convos?.history ?? []} cast={save.characters} locale={locale} />
         ) : save.log.length === 0 ? (
-          <p className="text-lg text-ink-soft">{t("play.log.empty")}</p>
+          <p className="cine-journal text-lg text-ink-soft">{t("play.log.empty")}</p>
         ) : (
-          <ol className="flex flex-col gap-3">
+          <ol className="cine-journal flex flex-col divide-y divide-[var(--color-line)]" data-journal-entries>
             {[...save.log].reverse().map((e) => {
               const r = renderLine(e, locale);
               return (
-                <li key={e.id} className="bg-well px-3 py-2 shadow-[inset_4px_0_0_var(--color-lavender)]">
-                  <p className="font-label text-[10px] uppercase text-rose">
+                <li key={e.id} className="py-3 first:pt-0">
+                  <p className="text-[13px] text-[var(--color-ink-mute)]" style={{ fontFamily: "var(--font-ui)" }}>
                     {r.speaker} · {new Date(e.at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
-                    {"source" in e && e.source === "ai" && <span className="ml-1 bg-lavender-hi px-1 text-label">AI</span>}
-                    {"source" in e && e.source === "mock" && <span className="ml-1 bg-butter-hi px-1 text-ink" title={t("talk.ai.testTag")}>TEST</span>}
+                    {"source" in e && e.source === "ai" && <span className="ml-1.5">· AI</span>}
+                    {"source" in e && e.source === "mock" && <span className="ml-1.5" title={t("talk.ai.testTag")}>· TEST</span>}
                     {"convo" in e && e.convo && (
-                      <button type="button" className="ml-1 bg-mint-hi px-1 text-ink underline-offset-2 hover:underline" onClick={() => setLogTab("convos")} data-log-convo={e.convo}>
+                      <button type="button" className="ml-1.5 text-[var(--color-label)] underline-offset-2 hover:underline" onClick={() => setLogTab("convos")} data-log-convo={e.convo}>
                         {t("autoTalk.history.tag")}
                       </button>
                     )}
                   </p>
-                  <p className="text-lg leading-snug">{r.text}</p>
+                  <p className="mt-1 text-[19px] leading-relaxed text-[var(--color-ink)]">{r.text}</p>
                 </li>
               );
             })}
@@ -1894,6 +1825,14 @@ export default function PlayPage() {
           <PixelButton variant="primary" icon="play" onClick={() => setPauseOpen(false)} data-autofocus>
             {t("play.resume")}
           </PixelButton>
+          {isDemo && !sandbox && (
+            <div className="flex flex-col gap-2 rounded-[4px] bg-[var(--color-well)] p-3" data-demo-notice>
+              <p className="text-sm text-ink-soft">{t("play.demoNotice")}</p>
+              <PixelButton size="sm" variant="secondary" icon="user" onClick={() => gameActions.addSampleCast(locale)} data-sample-cast>
+                {t("play.sampleCast")}
+              </PixelButton>
+            </div>
+          )}
           <PixelButton
             variant="secondary"
             icon="gear"
@@ -1910,6 +1849,23 @@ export default function PlayPage() {
           <PixelButton variant="secondary" icon="map" onClick={() => router.push("/builder")}>
             {t("play.editSetting")}
           </PixelButton>
+          {scene.kind === "map" && scene.layout.reviewed && (
+            <PixelButton
+              variant="secondary"
+              icon="pencil"
+              onClick={() => {
+                setPauseOpen(false);
+                setAreaOpen(true);
+              }}
+              data-edit-play-area
+            >
+              {t("playArea.edit")}
+            </PixelButton>
+          )}
+          <div className="flex items-center justify-between gap-3 pt-1" data-menu-language>
+            <span className="text-sm text-ink-soft">{t("language.label")}</span>
+            <LanguageSwitch />
+          </div>
           <PixelButton
             variant="ghost"
             icon="undo"
@@ -1930,12 +1886,12 @@ export default function PlayPage() {
             {t("play.quit")}
           </PixelButton>
           {!isDemo && !sandbox && (
-            <div className="border-t-[3px] border-dashed border-line pt-3">
+            <div className="border-t border-line pt-3">
               <AutonomyFrequency value={frequency} />
             </div>
           )}
           {isDemoWorld && !sandbox && (
-            <div className="flex flex-col gap-2 border-t-[3px] border-dashed border-line pt-3" data-demo-reset>
+            <div className="flex flex-col gap-2 border-t border-line pt-3" data-demo-reset>
               {confirmReset ? (
                 <>
                   <p className="font-head text-base font-bold">{t("quickstart.resetTitle")}</p>
@@ -1957,11 +1913,11 @@ export default function PlayPage() {
             </div>
           )}
           {tips.skipped || tips.done.length > 0 ? (
-            <button type="button" onClick={tipsActions.reset} className="px-focus text-center font-label text-[10px] uppercase text-ink-soft underline decoration-dotted underline-offset-4 hover:text-ink" data-tips-again>
+            <button type="button" onClick={tipsActions.reset} className="px-focus text-center text-sm text-ink-soft underline underline-offset-4 hover:text-ink" data-tips-again>
               {t("tips.showAgain")}
             </button>
           ) : null}
-          {!touch && <p className="text-center font-label text-[10px] uppercase leading-relaxed text-ink-mute">{t("play.keyboardHint")}</p>}
+          {!touch && <p className="text-center text-[13px] leading-relaxed text-ink-mute">{t("play.keyboardHint")}</p>}
           <p className="text-center text-sm text-ink-soft">{t("play.autosaveNote")}</p>
         </nav>
       </Modal>

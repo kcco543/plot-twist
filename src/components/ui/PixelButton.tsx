@@ -74,6 +74,7 @@ export function PixelButton({
     <button
       type={type}
       className={`px-btn ${SIZES[size]} ${className}`}
+      data-variant={variant}
       style={{ ...buttonStyle(variant), ...style }}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
@@ -98,7 +99,7 @@ export function PixelLink({
   ...rest
 }: Common & { href: string; "aria-label"?: string }) {
   return (
-    <Link href={href} className={`px-btn ${SIZES[size]} ${className}`} style={{ ...buttonStyle(variant), ...style }} {...rest}>
+    <Link href={href} className={`px-btn ${SIZES[size]} ${className}`} data-variant={variant} style={{ ...buttonStyle(variant), ...style }} {...rest}>
       <Inner icon={icon} iconRight={iconRight} size={size}>
         {children}
       </Inner>

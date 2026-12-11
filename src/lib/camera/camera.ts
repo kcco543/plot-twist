@@ -49,11 +49,17 @@ export function snapScale(s: number, dpr = 1): number {
  */
 export function zoomScales(world: Size, maxView: Size, phone: boolean, dpr = 1): Record<Zoom, number> {
   const readable = phone ? 1.75 : 3;
-  const minimum = phone ? 1.25 : 1.75;
+  // Phones may go down to 1× so a whole built-in room (320 px wide) fits a 360–390 px screen uncropped.
+  const minimum = phone ? 1 : 1.75;
   const fit = Math.min(maxView.width / world.width, maxView.height / world.height);
   const normal = snapScale(Math.max(readable, Math.floor(fit * dpr) / dpr), dpr);
   const close = snapScale(normal * 1.5, dpr);
-  const wide = snapScale(Math.max(minimum, Math.min(normal, Math.max(normal / 1.5, Math.floor(fit * dpr) / dpr))), dpr);
+  // Wide shows the whole room when it can stay readable. Whole device pixels per art pixel when that
+  // loses little (crisp); otherwise the exact fit, still drawn nearest-neighbour (never blurred).
+  const fitInt = Math.floor(fit * dpr) / dpr;
+  const fitted = fitInt >= fit * 0.85 ? fitInt : Math.floor(fit * 1000) / 1000;
+  // Phones always fit the whole room (the player sees everyone); wider screens never zoom out past 2/3 of normal.
+  const wide = Math.max(minimum, Math.min(normal, phone ? fitted : Math.max(normal / 1.5, fitted)));
   return { wide: Math.min(wide, normal), normal, close: Math.max(close, normal) };
 }
 

@@ -568,7 +568,9 @@
       "sitting": "Sitting",
       "leaving": "Walking away",
       "idle": "Standing around"
-    }
+    },
+    "journal": "Journal",
+    "menu": "Menu"
   },
   "scene": {
     "narrator": "Narrator",

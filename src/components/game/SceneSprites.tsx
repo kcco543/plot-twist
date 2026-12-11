@@ -121,6 +121,7 @@ export function SceneLabels({
             style={{ left: `${(a.x / size.width) * 100}%`, top: `${((a.y + 2) / size.height) * 100}%`, zIndex: speaking ? 3 : active ? 2 : 1 }}
           >
             <span
+              data-name-tag={speaking ? "speaking" : active ? "active" : ""}
               className={`flex max-w-24 items-center gap-1 px-1 py-[1px] font-head text-[11px] font-bold leading-tight sm:text-xs ${
                 speaking ? "bg-pink-hi text-ink shadow-[inset_0_-2px_0_var(--color-pink)]" : active ? "bg-butter text-ink" : "bg-white/90 text-ink"
               }`}

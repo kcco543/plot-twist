@@ -568,7 +568,9 @@
       "sitting": "坐着",
       "leaving": "正在走开",
       "idle": "在一旁站着"
-    }
+    },
+    "journal": "手记",
+    "menu": "菜单"
   },
   "scene": {
     "narrator": "旁白",

@@ -89,6 +89,8 @@ export function WorldViewport({
   locked = false,
   sceneKey,
   hud,
+  quiet = false,
+  onViewSize,
 }: {
   apiRef?: Ref<ViewportApi>;
   art: ArtAsset;
@@ -122,6 +124,10 @@ export function WorldViewport({
   sceneKey: string;
   /** Drawn over the top-left of the view, outside the camera (the cast portraits). Never starts a pan. */
   hud?: ReactNode;
+  /** Minimal look (Play): no frame or checkerboard, camera controls folded behind one small button. */
+  quiet?: boolean;
+  /** The size of the picture as drawn (CSS px, capped to the view), so the page can align to it. */
+  onViewSize?: (size: { width: number; height: number }) => void;
 }) {
   const { t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
@@ -392,16 +398,23 @@ export function WorldViewport({
   const w = art.width * scale;
   const h = art.height * scale;
   const zi = ZOOMS.indexOf(zoom);
+  const [camOpen, setCamOpen] = useState(false);
+  const shownW = scale ? Math.min(boxW, Math.round(w)) : 0;
+  const onViewSizeRef = useRef(onViewSize);
+  onViewSizeRef.current = onViewSize;
+  useEffect(() => {
+    if (shownW && viewH) onViewSizeRef.current?.({ width: shownW, height: viewH });
+  }, [shownW, viewH]);
 
   return (
-    <div className="px-frame px-shadow" style={{ "--frame": `var(--frame-${frame})` } as CSSProperties}>
+    <div className={quiet ? "relative" : "px-frame px-shadow"} style={quiet ? undefined : ({ "--frame": `var(--frame-${frame})` } as CSSProperties)}>
       <div
         ref={box}
         data-stage-view
         data-camera-zoom={zoom}
         data-camera-mode={mode}
         data-camera-scale={scale || undefined}
-        className="px-checker relative w-full overflow-hidden"
+        className={`${quiet ? "" : "px-checker "}relative w-full overflow-hidden`}
         style={{ height: viewH || undefined, aspectRatio: viewH ? undefined : `${art.width} / ${art.height}`, touchAction: canPan ? "none" : "pan-y", cursor: canPan && !locked ? "grab" : undefined }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -424,8 +437,24 @@ export function WorldViewport({
         )}
         {/* The portrait row (top left) leaves room for the camera controls (top right), so neither covers a name tag near the floor. */}
         {scale > 0 && hud && <div className="pointer-events-none absolute left-1.5 top-1.5 z-40 w-[min(calc(100%-11.5rem),30rem)] sm:w-[min(calc(100%-15rem),30rem)]">{hud}</div>}
-        {scale > 0 && tag && art.placeholder && <span className="pointer-events-none absolute right-1.5 top-[2.9rem] z-30 bg-white/90 px-1.5 py-0.5 font-label text-[9px] uppercase leading-none text-ink-soft">{tag}</span>}
-        {scale > 0 && (
+        {scale > 0 && tag && art.placeholder && !quiet && <span className="pointer-events-none absolute right-1.5 top-[2.9rem] z-30 bg-white/90 px-1.5 py-0.5 font-label text-[9px] uppercase leading-none text-ink-soft">{tag}</span>}
+        {scale > 0 && quiet && (
+          <QuietCamera
+            open={camOpen}
+            onToggle={() => setCamOpen((o) => !o)}
+            following={following}
+            followLabel={followLabel ?? t("camera.follow")}
+            onFree={goFree}
+            onFollow={recenter}
+            zoomLabel={t(`camera.zooms.${zoom}`)}
+            canOut={zi > 0}
+            canIn={zi < ZOOMS.length - 1}
+            onOut={() => onZoom(ZOOMS[Math.max(0, zi - 1)])}
+            onIn={() => onZoom(ZOOMS[Math.min(ZOOMS.length - 1, zi + 1)])}
+            right={Math.max(8, Math.round((boxW - shownW) / 2) + 8)}
+          />
+        )}
+        {scale > 0 && !quiet && (
           <div data-camera-controls className="absolute right-1.5 top-1.5 z-40 flex items-stretch gap-1" role="group" aria-label={t("camera.controls")}>
             {following ? (
               <button type="button" onClick={goFree} title={t("camera.freeHint")} aria-label={t("camera.freeHint")} className="px-focus flex min-h-9 items-center gap-1 bg-white/90 px-2 font-label text-[10px] uppercase text-ink-soft shadow-[inset_0_-3px_0_rgb(0_0_0/0.12)]" data-camera-free>
@@ -452,6 +481,73 @@ export function WorldViewport({
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Play's folded camera controls: one small "camera" button in the corner of the picture. Opening it shows
+ * Free / Follow and the zoom steps. A tap opens it (never hover-only), and while the camera is in Free
+ * mode the "Follow" button stays out, because that is state the player needs to see.
+ */
+function QuietCamera({
+  open,
+  onToggle,
+  following,
+  followLabel,
+  onFree,
+  onFollow,
+  zoomLabel,
+  canOut,
+  canIn,
+  onOut,
+  onIn,
+  right,
+}: {
+  open: boolean;
+  onToggle: () => void;
+  following: boolean;
+  followLabel: string;
+  onFree: () => void;
+  onFollow: () => void;
+  zoomLabel: string;
+  canOut: boolean;
+  canIn: boolean;
+  onOut: () => void;
+  onIn: () => void;
+  right: number;
+}) {
+  const { t } = useI18n();
+  const chip = "px-focus grid min-h-9 min-w-9 place-items-center rounded-[4px] bg-[#171918]/80 text-[#edebe4] hover:bg-[#171918] disabled:opacity-40";
+  return (
+    <div data-camera-controls className="absolute top-2 z-40 flex items-center gap-1" style={{ right }} role="group" aria-label={t("camera.controls")}>
+      {!following && (
+        <button type="button" onClick={onFollow} title={t("camera.followHint")} className={`${chip} gap-1.5 px-2.5 text-[13px] font-medium`} data-camera-follow>
+          <PixelIcon name="eye" size={12} />
+          <span>{followLabel}</span>
+        </button>
+      )}
+      {open && (
+        <>
+          {following && (
+            <button type="button" onClick={onFree} title={t("camera.freeHint")} aria-label={t("camera.freeHint")} className={`${chip} px-2.5 text-[13px] font-medium`} data-camera-free>
+              {t("camera.free")}
+            </button>
+          )}
+          <button type="button" disabled={!canOut} onClick={onOut} aria-label={t("camera.zoomOut")} className={chip} data-camera-zoom-out>
+            <PixelIcon name="minus" size={12} />
+          </button>
+          <span className="grid min-h-9 min-w-14 place-items-center rounded-[4px] bg-[#171918]/80 px-2 text-[13px] text-[#edebe4]" aria-live="polite" data-camera-zoom-label>
+            {zoomLabel}
+          </span>
+          <button type="button" disabled={!canIn} onClick={onIn} aria-label={t("camera.zoomIn")} className={chip} data-camera-zoom-in>
+            <PixelIcon name="plus" size={12} />
+          </button>
+        </>
+      )}
+      <button type="button" onClick={onToggle} aria-expanded={open} aria-label={t("camera.controls")} title={t("camera.controls")} className={`${chip} ${open ? "" : "opacity-70 hover:opacity-100"}`} data-camera-toggle>
+        <PixelIcon name={open ? "close" : "camera"} size={12} />
+      </button>
     </div>
   );
 }

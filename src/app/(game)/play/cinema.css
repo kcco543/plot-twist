@@ -1,0 +1,263 @@
+/*
+ * CINEMA — Play Mode's quiet, dark interface ("Rich game world. Minimal interface.")
+ * --------------------------------------------------------------------------
+ * Applies only while the Play screen is open: every rule is scoped to
+ * [data-cinema] (the Play <main>) or to body:has([data-cinema]), so menus
+ * that open in a portal on <body> (Journal, Menu, Character, Settings)
+ * follow it too. Other screens keep the paper/pastel brand until the
+ * design system is extracted from this benchmark.
+ *
+ * Token remap: the existing components read --color-* tokens, so redefining
+ * them here restyles nested pieces (conversation panel, tips, menus) without
+ * forking them. World skins write their tokens on <html>; these are set on
+ * <body>, so they win for everything inside it.
+ *
+ * Contrast (WCAG, on #242725 surface): text #EDEBE4 13.3:1, soft #BDBFB7 8.6:1,
+ * muted #92968F 5.1:1, accent #A3AE90 6.6:1. On the #171918 canvas all are higher.
+ */
+
+html:has([data-cinema]) {
+  background-color: #171918;
+  background-image: none;
+  color-scheme: dark;
+}
+
+body:has([data-cinema]) {
+  /* Paper → cinema palette */
+  --color-bg: #171918;
+  --color-surface: #242725;
+  --color-well: #1d201e;
+  --color-line: #353935;
+  --color-ink: #edebe4;
+  --color-ink-soft: #bdbfb7;
+  --color-ink-mute: #92968f;
+  --color-outline: #4a4f49;
+  --color-label: #a3ae90;
+  --color-rose: #a3ae90;
+  --color-mint-deep: #a3ae90;
+  --color-coral-deep: #e2a48f;
+  --color-plum: #0d0e0d;
+
+  /* Candy colours become quiet surfaces; the one accent stays sage. */
+  --color-lavender-lo: #a3ae90;
+  --color-lavender: #3a3e39;
+  --color-lavender-hi: #2b2f2c;
+  --color-periwinkle-lo: #a3ae90;
+  --color-periwinkle: #3a3e39;
+  --color-periwinkle-hi: #2b2f2c;
+  --color-pink-lo: #a3ae90;
+  --color-pink: #3a3e39;
+  --color-pink-hi: #2b2f2c;
+  --color-peach-lo: #a3ae90;
+  --color-peach: #3a3e39;
+  --color-peach-hi: #2b2f2c;
+  --color-mint-lo: #a3ae90;
+  --color-mint: #3a3e39;
+  --color-mint-hi: #2b2f2c;
+  --color-butter-lo: #a3ae90;
+  --color-butter: #a3ae90;
+  --color-butter-hi: #2b2f2c;
+  --color-teal: #3a3e39;
+  --color-coral: #4a3530;
+
+  --pt-background: #171918;
+  --pt-surface: #242725;
+  --pt-panel: #242725;
+  --pt-primary: #a3ae90;
+  --pt-secondary: #92968f;
+  --pt-accent: #a3ae90;
+  --pt-text: #edebe4;
+  --pt-muted-text: #92968f;
+  --pt-border: #353935;
+  --pt-border-highlight: #a3ae90;
+  --pt-shadow: transparent;
+  --pt-focus: #a3ae90;
+  --pt-hover: #2b2f2c;
+  --pt-selected: #a3ae90;
+  --pt-disabled: #2b2f2c;
+  --shadow-rgb: 0, 0, 0;
+  --bg-pattern: none;
+  --motif-corner-a: none;
+  --motif-corner-b: none;
+
+  /* Type: a clean sans for the interface; the pixel face only in the world and for dialogue. */
+  --font-ui: var(--font-inter), var(--font-noto-sc), system-ui, sans-serif;
+  --font-pixel: var(--font-pixelify), var(--font-noto-sc), system-ui, sans-serif;
+  --font-journal: var(--font-newsreader), var(--font-noto-serif-sc), "Songti SC", Georgia, serif;
+  --font-body: var(--font-ui);
+  --font-head: var(--font-ui);
+  --font-label: var(--font-ui);
+  --font-display: var(--font-ui);
+
+  background-color: #171918;
+  background-image: none;
+  color: var(--color-ink);
+  font-size: 1rem;
+  -webkit-font-smoothing: antialiased;
+  image-rendering: auto;
+}
+
+/* Inside the game world (name tags, ambient bubbles, marks) the pixel face stays. */
+body:has([data-cinema]) [data-camera-world],
+body:has([data-cinema]) .cine-pixel {
+  --font-body: var(--font-pixel);
+  --font-head: var(--font-pixel);
+  --font-label: var(--font-pixel);
+  font-family: var(--font-pixel);
+}
+body:has([data-cinema]) .cine-journal { font-family: var(--font-journal); }
+
+/* No decorative capitals or letter-spacing in the interface. */
+body:has([data-cinema]) .uppercase,
+body:has([data-cinema]) .font-label { text-transform: none; letter-spacing: 0; }
+
+/* ---- Frames: no 9-slice art, no drop shadows, no corner ornaments ---- */
+body:has([data-cinema]) .px-frame {
+  border: 0;
+  border-image: none;
+  background-color: var(--color-surface);
+  border-radius: 4px;
+}
+body:has([data-cinema]) .px-shadow,
+body:has([data-cinema]) .px-lift,
+body:has([data-cinema]) .px-selected { filter: none; }
+body:has([data-cinema]) .px-panel::before,
+body:has([data-cinema]) .px-panel::after,
+body:has([data-cinema]) .px-portrait::after { content: none; }
+body:has([data-cinema]) .px-checker { background-image: none; background-color: var(--color-bg); }
+
+/* Nameplate tab → a plain heading. */
+body:has([data-cinema]) .px-tab {
+  border: 0;
+  border-image: none;
+  padding: 0;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--color-ink);
+}
+body:has([data-cinema]) .px-tab::after,
+body:has([data-cinema]) .px-tab::before { content: none; }
+
+/* ---- Buttons: flat, 4px radius. One filled primary per state; the rest are quiet. ---- */
+body:has([data-cinema]) .px-btn {
+  border: 1px solid var(--color-line);
+  border-image: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  font-weight: 500;
+  filter: none;
+  transform: none;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+body:has([data-cinema]) .px-btn[data-variant="primary"],
+body:has([data-cinema]) .px-btn[data-variant="accent"] {
+  background: #a3ae90;
+  border-color: #a3ae90;
+  color: #171918;
+}
+body:has([data-cinema]) .px-btn[data-variant="ghost"] { border-color: transparent; color: var(--color-ink-soft); }
+body:has([data-cinema]) .px-btn[data-variant="danger"] { border-color: #e2a48f; color: #e2a48f; }
+@media (hover: hover) {
+  body:has([data-cinema]) .px-btn:hover:not(:disabled):not([aria-disabled="true"]) { transform: none; filter: none; background: #2b2f2c; border-color: #4a4f49; }
+  body:has([data-cinema]) .px-btn[data-variant="primary"]:hover:not(:disabled),
+  body:has([data-cinema]) .px-btn[data-variant="accent"]:hover:not(:disabled) { background: #b3bda1; border-color: #b3bda1; }
+}
+body:has([data-cinema]) .px-btn:active:not(:disabled):not([aria-disabled="true"]),
+body:has([data-cinema]) .px-btn[data-pressed="true"] { transform: none; border-image: none; background: #303431; }
+body:has([data-cinema]) .px-btn:disabled,
+body:has([data-cinema]) .px-btn[aria-disabled="true"] { border-image: none; background: transparent; border-color: var(--color-line); color: #6d716a; }
+body:has([data-cinema]) .px-btn:focus-visible,
+body:has([data-cinema]) .px-focus:focus-visible { outline: 2px solid #a3ae90; outline-offset: 2px; }
+
+body:has([data-cinema]) .px-input {
+  border: 1px solid var(--color-line);
+  border-image: none;
+  border-radius: 4px;
+  background: var(--color-well);
+  font-family: var(--font-ui);
+}
+body:has([data-cinema]) .px-input:focus { border-color: #a3ae90; }
+
+/* ---- Menus (portalled windows): no floating nameplate, a plain title row ---- */
+body:has([data-cinema]) [role="dialog"].px-frame { border: 1px solid var(--color-line); }
+body:has([data-cinema]) [role="dialog"] > .panel-tab-row {
+  position: static;
+  padding: 16px 16px 0;
+  align-items: center;
+}
+body:has([data-cinema]) [role="dialog"] > [data-modal-body] { padding: 16px; }
+body:has([data-cinema]) [role="dialog"] > .panel-tab-row .px-btn { border-color: transparent; }
+body:has([data-cinema]) [role="dialog"] > footer { padding: 12px 16px; }
+body:has([data-cinema]) [role="dialog"] footer { border-top: 1px solid var(--color-line); }
+
+/* Speech bubbles (ambient conversations): dark card, hairline edge, no candy shadow. */
+body:has([data-cinema]) .bubble { filter: none; }
+body:has([data-cinema]) .bubble-body {
+  box-shadow: 0 0 0 1px #4a4f49;
+  border-radius: 3px;
+}
+body:has([data-cinema]) .bubble-caret::after { background: #a3ae90; }
+
+/* Name tags under the characters: dark, quiet; the speaker gets the accent. */
+body:has([data-cinema]) [data-name-tag] {
+  background: rgb(23 25 24 / 0.78);
+  color: #edebe4;
+  box-shadow: none;
+  border-radius: 2px;
+}
+body:has([data-cinema]) [data-name-tag="active"] { background: rgb(23 25 24 / 0.9); box-shadow: inset 0 -2px 0 #a3ae90; }
+body:has([data-cinema]) [data-name-tag="speaking"] { background: #a3ae90; color: #171918; }
+body:has([data-cinema]) [data-name-tag="speaking"] svg { color: #171918; }
+
+/* Cloud status in the bar: only when it needs attention (saving, offline, failed, conflict). */
+[data-play-bar] [data-sync-phase] { background: transparent; color: var(--color-ink-mute); font-family: var(--font-ui); text-transform: none; letter-spacing: 0; }
+[data-play-bar] [data-sync-phase="unconfigured"],
+[data-play-bar] [data-sync-phase="signed-out"],
+[data-play-bar] [data-sync-phase="synced"] { display: none; }
+[data-play-bar] [data-sync-phase="error"],
+[data-play-bar] [data-sync-phase="conflict"] { color: #e2a48f; }
+
+/* ---- Play-only pieces ---- */
+.cine-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 4px;
+  color: var(--color-ink-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.cine-quiet:hover:not(:disabled) { background: #242725; color: var(--color-ink); }
+.cine-quiet:disabled { color: #6d716a; cursor: not-allowed; }
+.cine-quiet[aria-pressed="true"], .cine-quiet[aria-selected="true"] { color: var(--color-ink); background: #242725; }
+
+.cine-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 4px;
+  background: #a3ae90;
+  color: #171918;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background-color 120ms ease;
+}
+.cine-primary:hover:not(:disabled) { background: #b3bda1; }
+.cine-primary:disabled { background: #353935; color: #6d716a; cursor: not-allowed; }
+
+.cine-quiet:focus-visible,
+.cine-primary:focus-visible { outline: 2px solid #a3ae90; outline-offset: 2px; }
+
+/* Count next to "Journal": plain numerals, no badge. */
+.cine-count { color: var(--color-ink-mute); font-variant-numeric: tabular-nums; }

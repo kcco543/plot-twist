@@ -52,6 +52,7 @@ export function StageOverlay({
   showNav = false,
   objectHint,
   extra,
+  hideBubble = false,
 }: {
   stage: StageSim;
   characters: Character[];
@@ -66,6 +67,8 @@ export function StageOverlay({
   objectHint?: ComponentProps<typeof DragOverlay>["objectHint"];
   /** More overlay content in world coordinates (exit markers, open doors, the action menu). */
   extra?: React.ReactNode;
+  /** The line is shown in the dialogue dock instead (Play): no speech bubble for it on stage. */
+  hideBubble?: boolean;
 }) {
   const snap = useStageSnapshot(stage);
   const size = useStageSize();
@@ -76,7 +79,7 @@ export function StageOverlay({
       {extra}
       {drag && <DragLayer store={drag} actors={snap.actors} characters={characters} chooser={chooser} objects={stage.objects} objectHint={objectHint} />}
       <SceneLabels characters={characters} actors={snap.actors} selectedId={selectedId} speakingId={anchor ? speakerId : null} />
-      {anchor && <SpeechBubble {...bubble} anchor={anchor} />}
+      {anchor && !hideBubble && <SpeechBubble {...bubble} anchor={anchor} />}
     </>
   );
 }
