@@ -9,9 +9,9 @@ import { PixelStage } from "@/components/game/PixelStage";
 import { ArtImage } from "@/components/ui/ArtImage";
 import { Field } from "@/components/ui/Field";
 import { LoadingDots } from "@/components/ui/LoadingDots";
-import { Panel } from "@/components/ui/Panel";
 import { PixelButton, PixelLink, buttonStyle } from "@/components/ui/PixelButton";
 import { PixelIcon } from "@/components/ui/PixelIcon";
+import { Section } from "@/components/ui/Section";
 import { ThemePanel } from "@/components/theme/ThemePanel";
 import { defaultWorld, environmentArt } from "@/assets/manifest";
 import { ENVIRONMENT_TYPES } from "@/lib/environments";
@@ -91,15 +91,14 @@ export default function WorldBuilderPage() {
   );
 
   const previewPanel = (
-    <Panel
-      sparkles
-      title={t("builder.preview")}
-      titleRight={
-        <span className="mt-1 bg-well px-1.5 py-1 font-label text-[10px] uppercase text-ink-soft">
+    // The environment is the page's centrepiece: no frame around it, just a heading row.
+    <section aria-label={t("builder.preview")}>
+      <div className="mb-4 flex items-baseline justify-between gap-3">
+        <h2 className="lp-h2">{t("builder.preview")}</h2>
+        <span className="text-xs text-ink-mute">
           {!studio.loaded ? <LoadingDots /> : working && map ? t("builder.map.showingWhileDrawing", { n: versionOf(map.id) }) : map ? t("builder.map.version", { n: versionOf(map.id) }) : t("builder.sampleTag")}
         </span>
-      }
-    >
+      </div>
       <div className="flex flex-col gap-3">
         {map ? (
           <MapStage src={map.url} width={map.width} height={map.height} label={t("builder.previewAlt", { title })} frame={world?.frame ?? "card"}>
@@ -109,11 +108,11 @@ export default function WorldBuilderPage() {
         ) : (
           <div className="relative">
             <PixelStage art={placeholderArt(save.worldId, type)} label={t("builder.previewAlt", { title })} frame={world?.frame ?? "card"}>
-              <span className="absolute left-1 top-1 bg-white/90 px-1 py-[1px] font-label text-[6px] uppercase leading-none text-ink">{title}</span>
+              <span className="sr-only">{title}</span>
             </PixelStage>
             {drawing}
             {/* Never let the built-in art pass for a map made from the player's words. */}
-            <p data-sample-notice className="mt-2 flex items-start gap-2 bg-well px-3 py-2 text-sm leading-snug text-ink-soft shadow-[inset_4px_0_0_var(--color-line)]">
+            <p data-sample-notice className="mt-3 flex items-start gap-2 text-sm leading-snug text-ink-mute">
               <PixelIcon name="image" size={12} className="mt-0.5 shrink-0 text-label" />
               {t("builder.sampleNotice", { place: envName })}
             </p>
@@ -121,7 +120,7 @@ export default function WorldBuilderPage() {
         )}
 
         {outdated && !working && (
-          <p className="flex items-start gap-2 bg-butter-hi px-3 py-2 text-base leading-snug shadow-[inset_4px_0_0_var(--color-butter-lo)]">
+          <p className="flex items-start gap-2 border-l-2 border-[var(--lp-sage)] py-1 pl-3 text-sm leading-snug text-ink-soft">
             <PixelIcon name="pencil" size={12} className="mt-1 shrink-0 text-label" />
             {t("builder.map.outdated")}
           </p>
@@ -131,7 +130,7 @@ export default function WorldBuilderPage() {
 
         {/* The map shown here is the one Play uses (the world save's selected map). */}
         {map && !working && (
-          <div data-play-map className="flex flex-wrap items-center gap-2 bg-mint-hi px-3 py-2 shadow-[inset_4px_0_0_var(--color-mint-deep)]">
+          <div data-play-map className="flex flex-wrap items-center gap-3 border-y border-line py-3">
             <PixelIcon name="check" size={12} className="shrink-0 text-mint-deep" />
             <span className="min-w-0 flex-1 text-base leading-snug">
               <span className="font-bold">
@@ -145,7 +144,7 @@ export default function WorldBuilderPage() {
           </div>
         )}
 
-        <p className="min-h-12 text-lg leading-snug text-ink-soft">
+        <p className="lp-story min-h-12 text-lg leading-snug text-ink-soft italic">
           {map ? `“${map.description}”` : description.trim() ? t("builder.notDrawnYet", { text: description.trim() }) : t("builder.quoteEmpty")}
         </p>
 
@@ -209,11 +208,11 @@ export default function WorldBuilderPage() {
                       aria-pressed={active}
                       title={m.edit ? m.edit.instruction : m.description}
                       aria-label={t("builder.map.showVersion", { n })}
-                      className={`px-focus relative block w-24 sm:w-28 ${active ? "shadow-[0_0_0_3px_var(--color-butter-lo)]" : "opacity-80 shadow-[0_0_0_2px_var(--color-line)] hover:opacity-100"}`}
+                      className={`px-focus relative block w-24 overflow-hidden rounded-[var(--r-2)] transition-opacity duration-150 sm:w-28 ${active ? "shadow-[0_0_0_2px_var(--lp-sage)]" : "opacity-70 shadow-[0_0_0_1px_var(--color-line)] hover:opacity-100"}`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={m.url} alt="" className={`${isNativeSize(m.width) ? "pixelated " : ""}block w-full object-cover`} style={{ aspectRatio: `${m.width} / ${m.height}` }} />
-                      <span className="absolute bottom-0.5 left-0.5 flex items-center gap-0.5 bg-white/90 px-1 font-label text-[9px] uppercase leading-tight text-ink">
+                      <span className="absolute bottom-0.5 left-0.5 flex items-center gap-0.5 rounded-[2px] bg-black/60 px-1 text-[10px] leading-tight text-white/85">
                         v{n}
                         {m.parentId && (
                           <span title={t("builder.edit.editedTag")}>
@@ -229,7 +228,7 @@ export default function WorldBuilderPage() {
           </div>
         )}
       </div>
-    </Panel>
+    </section>
   );
 
   return (
@@ -239,9 +238,10 @@ export default function WorldBuilderPage() {
           {t("builder.intro")}
         </ScreenHeader>
 
-        <div className="grid layout-gap lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-          <div className="flex min-w-0 flex-col gap-8">
-            <Panel title={t("builder.description")}>
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.68fr)_minmax(0,1.5fr)] lg:gap-12">
+          <div className="flex min-w-0 flex-col gap-10">
+            <section>
+              <h2 className="lp-h2 mb-4">{t("builder.description")}</h2>
               <Field
                 label={t("builder.describeLabel")}
                 multiline
@@ -260,9 +260,6 @@ export default function WorldBuilderPage() {
                   {map && !working && <span className="text-sm text-ink-mute">{t("builder.map.iterateHint")}</span>}
                 </div>
                 {kit && <p className="text-sm leading-snug text-ink-mute" data-map-kit>{t("builder.map.kitHint")}</p>}
-                <PixelLink href="/builder/map-lab" size="sm" variant="ghost" icon="map" className="self-start" data-open-map-lab>
-                  {t("mapLab.open")}
-                </PixelLink>
                 {!kit && status && !status.image && (
                   <p className="flex items-start gap-2 text-sm leading-snug text-ink-soft" role="note">
                     <PixelIcon name="offline" size={12} className="mt-1 shrink-0 text-coral-deep" />
@@ -273,7 +270,7 @@ export default function WorldBuilderPage() {
                 )}
                 {(kit || status?.image) && !description.trim() && <p className="text-sm text-ink-mute">{t("builder.map.needDescription")}</p>}
                 {studio.error && !working && (
-                  <div role="alert" className="flex flex-wrap items-center gap-3 bg-peach-hi px-3 py-2 text-base shadow-[inset_4px_0_0_var(--color-peach-lo)]">
+                  <div role="alert" className="flex flex-wrap items-center gap-3 border-l-2 border-[var(--lp-danger)] py-1 pl-3 text-sm">
                     <span className="min-w-0 flex-1">{t("builder.map.failed", { reason: tx(`ai.errors.${studio.error}`) })}</span>
                     {canGenerate && (
                       <PixelButton size="sm" variant="ghost" icon="undo" onClick={generate}>
@@ -284,13 +281,14 @@ export default function WorldBuilderPage() {
                   </div>
                 )}
               </div>
-            </Panel>
+            </section>
 
             {/* On phones the preview sits right under the description, before the type picker. */}
             <div ref={phonePreviewRef} className="scroll-mt-24 lg:hidden">{previewPanel}</div>
 
-            <Panel title={t("builder.type")}>
-              <div role="radiogroup" aria-label={t("builder.type")} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+            <section>
+              <h2 className="lp-h2 mb-4">{t("builder.type")}</h2>
+              <div role="radiogroup" aria-label={t("builder.type")} className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
                 {ENVIRONMENT_TYPES.map((env) => {
                   const active = env === type;
                   return (
@@ -300,26 +298,31 @@ export default function WorldBuilderPage() {
                       aria-checked={active}
                       title={t(`environments.${env}.hint` as const)}
                       onClick={() => gameActions.updateEnvironment({ type: env })}
-                      className={`px-frame px-focus relative flex flex-col text-left ${active ? "px-selected" : "px-lift"}`}
-                      style={{ "--frame": `var(--frame-${active ? "gold-card" : "card"})` } as React.CSSProperties}
+                      className="lp-world group relative flex flex-col text-left outline-none"
                     >
-                      <div className="relative">
-                        <ArtImage art={environmentArt[save.worldId ?? defaultWorld][env]} alt="" showTag={false} fit="native" focus={THUMB_FOCUS[env]} className="w-full border-2 border-outline/40" />
-                        {active && (
-                          <span className="absolute right-1 top-1 grid size-5 animate-pop place-items-center bg-butter text-ink shadow-[1px_1px_0_var(--color-butter-lo)]">
-                            <PixelIcon name="check" size={9} />
-                          </span>
-                        )}
+                      <div className="lp-world-art relative overflow-hidden rounded-[var(--r-2)]">
+                        <ArtImage art={environmentArt[save.worldId ?? defaultWorld][env]} alt="" showTag={false} fit="native" focus={THUMB_FOCUS[env]} className="w-full" />
                       </div>
-                      <span className={`pt-2 font-head text-base font-bold leading-tight ${active ? "text-label" : "text-ink"}`}>{t(`environments.${env}.name` as const)}</span>
-                      <span className="text-sm leading-snug text-ink-soft">{t(`environments.${env}.hint` as const)}</span>
+                      <span className={`flex items-center gap-1.5 pt-2.5 text-[15px] font-medium leading-tight ${active ? "text-ink" : "text-ink-soft"}`}>
+                        {t(`environments.${env}.name` as const)}
+                        {active && <PixelIcon name="check" size={10} className="text-label" />}
+                      </span>
+                      <span className="mt-0.5 text-[13px] leading-snug text-ink-mute">{t(`environments.${env}.hint` as const)}</span>
                     </button>
                   );
                 })}
               </div>
-            </Panel>
+            </section>
 
-            <ThemePanel />
+            {/* Technical and optional tools wait in Advanced (progressive disclosure). */}
+            <Section title={t("common.advanced")} meta={t("builder.advancedHint")}>
+              <div className="flex flex-col gap-6">
+                <PixelLink href="/builder/map-lab" size="sm" variant="secondary" icon="map" className="self-start" data-open-map-lab>
+                  {t("mapLab.open")}
+                </PixelLink>
+                <ThemePanel />
+              </div>
+            </Section>
           </div>
 
           <div className="sticky-col hidden min-w-0 lg:block">{previewPanel}</div>

@@ -14,13 +14,13 @@ export function TemplatePreview({ character, children, compact = false }: { char
   const about = character.personality.trim() || character.background.trim();
   return (
     <div className="flex min-w-0 gap-3">
-      <div className="px-checker shrink-0 self-start border-2 border-outline/40">
-        <ArtImage art={artFor(character).portrait} alt="" showTag={false} className={compact ? "w-16" : "w-20 sm:w-24"} />
+      <div className="shrink-0 self-start overflow-hidden rounded-[var(--r-2)] bg-well">
+        <ArtImage art={artFor(character).portrait} alt="" showTag={false} className={compact ? "w-12" : "w-20 sm:w-24"} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="font-head text-lg font-bold leading-tight text-ink [overflow-wrap:anywhere]">{name}</p>
-        {sub && <p className="text-sm text-ink-soft [overflow-wrap:anywhere]">{sub}</p>}
-        {about && !compact && <p className="line-clamp-2 text-base leading-snug text-ink [overflow-wrap:anywhere]">{about}</p>}
+        <p className="text-[15px] font-medium leading-tight text-ink [overflow-wrap:anywhere]">{name}</p>
+        {sub && <p className="text-xs text-ink-mute [overflow-wrap:anywhere]">{sub}</p>}
+        {about && !compact && <p className="line-clamp-2 text-sm leading-snug text-ink-soft [overflow-wrap:anywhere]">{about}</p>}
         {children}
       </div>
     </div>

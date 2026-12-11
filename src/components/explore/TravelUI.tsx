@@ -1,5 +1,7 @@
 "use client";
 
+import { pixelCover, pixelReveal } from "@/components/motion/PixelTransition";
+
 /**
  * Leaving an area: the confirmation, the fade to black, and choosing (or
  * creating) where the exit leads. All in the game's own pixel windows (the
@@ -80,27 +82,41 @@ export function LeaveAreaDialog({
  * is blocked by the play screen. `children` shows on the black (loading text).
  */
 export function FadeCurtain({ shown, reducedMotion, children }: { shown: boolean; reducedMotion: boolean; children?: React.ReactNode }) {
+  // Moving between locations uses the same pixel dissolve as moving between screens
+  // (MOTION-SYSTEM.md §4): cells fill in over the old place, the curtain swaps underneath,
+  // then cells clear to show what's next. Reduced motion: the curtain just appears.
   const [mounted, setMounted] = useState(shown);
   useEffect(() => {
-    if (shown) setMounted(true);
-    else {
-      const id = window.setTimeout(() => setMounted(false), reducedMotion ? 0 : 420);
-      return () => window.clearTimeout(id);
+    let live = true;
+    if (shown) {
+      if (reducedMotion) setMounted(true);
+      else
+        void pixelCover().then(() => {
+          if (!live) return;
+          setMounted(true);
+          requestAnimationFrame(() => pixelReveal());
+        });
+    } else if (mounted) {
+      if (reducedMotion) setMounted(false);
+      else
+        void pixelCover().then(() => {
+          if (!live) return;
+          setMounted(false);
+          requestAnimationFrame(() => pixelReveal());
+        });
     }
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on each shown change only
   }, [shown, reducedMotion]);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    if (!mounted) return setVisible(false);
-    const id = requestAnimationFrame(() => setVisible(shown));
-    return () => cancelAnimationFrame(id);
-  }, [mounted, shown]);
   if (!mounted) return null;
   return (
     <div
       aria-hidden={!shown}
       data-fade-curtain={shown ? "in" : "out"}
-      className="fixed inset-0 z-[45] grid place-items-center bg-[#0b0910]"
-      style={{ opacity: visible ? 1 : 0, transition: reducedMotion ? "none" : "opacity 380ms ease-in-out", pointerEvents: shown ? "auto" : "none" }}
+      className="fixed inset-0 z-[45] grid place-items-center bg-[var(--lp-canvas)]"
+      style={{ pointerEvents: shown ? "auto" : "none" }}
     >
       {children}
     </div>

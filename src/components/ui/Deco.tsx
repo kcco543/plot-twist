@@ -5,9 +5,7 @@ import type { CSSProperties } from "react";
  * inherits currentColor, so a parent's text color tints it.
  */
 
-const SPARKLE = ["..#..", "..#..", "##.##", "..#..", "..#.."];
 const DIAMOND = ["..#..", ".###.", "#####", ".###.", "..#.."];
-const DOT = ["##", "##"];
 
 function Grid({ rows, size, className = "", style }: { rows: string[]; size: number; className?: string; style?: CSSProperties }) {
   const w = rows[0].length;
@@ -28,8 +26,10 @@ function Grid({ rows, size, className = "", style }: { rows: string[]; size: num
 }
 
 /** Four-point pixel sparkle. `twinkle` animates it (respects reduced motion). */
-export function Sparkle({ size = 10, twinkle = false, className = "", delay = 0 }: { size?: number; twinkle?: boolean; className?: string; delay?: number }) {
-  return <Grid rows={SPARKLE} size={size} className={`${twinkle ? "animate-twinkle" : ""} ${className}`} style={delay ? { animationDelay: `${delay}ms` } : undefined} />;
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- same signature as before, so callers need no change
+export function Sparkle(_props: { size?: number; twinkle?: boolean; className?: string; delay?: number }) {
+  // Retired in Living Pixels: no ornamental sparkles in the interface. Kept so callers need no change.
+  return null;
 }
 
 export function Gem({ size = 8, className = "" }: { size?: number; className?: string }) {
@@ -37,24 +37,13 @@ export function Gem({ size = 8, className = "" }: { size?: number; className?: s
 }
 
 /** A short dotted pixel rule with a gem in the middle; used under headings. */
-export function PixelDivider({ className = "" }: { className?: string }) {
-  return (
-    <span aria-hidden className={`flex items-center gap-1.5 ${className}`}>
-      <span className="text-pink"><Grid rows={DOT} size={4} /></span>
-      <span className="text-peach"><Grid rows={DOT} size={4} /></span>
-      <span className="text-butter-lo"><Gem size={10} /></span>
-      <span className="text-mint"><Grid rows={DOT} size={4} /></span>
-      <span className="text-periwinkle"><Grid rows={DOT} size={4} /></span>
-    </span>
-  );
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- same signature as before, so callers need no change
+export function PixelDivider(_props: { className?: string }) {
+  return null; // Retired: headings are separated by space, not ornaments.
 }
 
 /** Sparkles tucked into a framed surface's corners. Parent must be `relative`. */
-export function CornerSparkles({ tone = "text-butter-lo" }: { tone?: string }) {
-  return (
-    <span aria-hidden className={`pointer-events-none absolute inset-0 ${tone}`}>
-      <Sparkle size={10} twinkle className="absolute -right-1.5 -top-1.5" />
-      <Sparkle size={7} twinkle delay={900} className="absolute -bottom-1 -left-1 text-pink" />
-    </span>
-  );
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- same signature as before, so callers need no change
+export function CornerSparkles(_props: { tone?: string }) {
+  return null; // Retired with the sparkles.
 }

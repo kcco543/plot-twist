@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { PixelIcon } from "./PixelIcon";
 
-/** Menu window: plum frame, pink nameplate title, Esc / backdrop to close. Bottom sheet on phones. */
+/** Dialog (Living Pixels §6): hairline surface, plain title row, Esc / backdrop to close. Rises in 300ms; a bottom sheet on phones. */
 export function Modal({
   open,
   onClose,
@@ -50,7 +50,7 @@ export function Modal({
       className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
-      <button aria-label={closeLabel} className="absolute inset-0 cursor-default bg-plum/40 backdrop-blur-[2px]" onClick={onClose} tabIndex={-1} />
+      <button aria-label={closeLabel} className="lp-backdrop absolute inset-0 cursor-default" onClick={onClose} tabIndex={-1} />
       <div
         ref={ref}
         role="dialog"
@@ -68,7 +68,7 @@ export function Modal({
           </button>
         </div>
         <div className="panel-pad-x min-h-0 flex-1 overflow-y-auto overscroll-contain pt-6 pb-3" data-modal-body>{children}</div>
-        {footer && <footer className="panel-pad-x flex shrink-0 flex-wrap justify-end gap-3 border-t-[3px] border-dashed border-line pt-3 pb-1">{footer}</footer>}
+        {footer && <footer className="panel-pad-x flex shrink-0 flex-wrap justify-end gap-3 border-t border-line pt-3 pb-1">{footer}</footer>}
       </div>
     </div>,
     document.body,

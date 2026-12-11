@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Newsreader, Noto_Sans_SC, Noto_Serif_SC, Pixelify_Sans, Press_Start_2P, Silkscreen, ZCOOL_QingKe_HuangYou } from "next/font/google";
 import { AppEffects } from "@/components/AppEffects";
+import { PixelTransition } from "@/components/motion/PixelTransition";
 import { DevAnnotations } from "@/components/dev/DevAnnotations";
 import { CloudSavesHost } from "@/components/sync/CloudSavesModal";
 import { WorldThemeApplier } from "@/components/theme/WorldThemeApplier";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme/apply";
 import "./globals.css";
+import "./living-pixels.css";
 
 // Latin pixel faces
 const pressStart = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-press-start" });
@@ -29,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#30273f",
+  themeColor: "#161816",
   viewportFit: "cover",
   width: "device-width",
   initialScale: 1,
@@ -47,6 +49,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <WorldThemeApplier />
         {children}
         <CloudSavesHost />
+        <PixelTransition />
         {/* Design annotation toolbar: `next dev` only, never in production builds. */}
         {process.env.NODE_ENV === "development" && <DevAnnotations />}
       </body>

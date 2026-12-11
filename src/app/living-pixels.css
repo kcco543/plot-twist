@@ -1,0 +1,494 @@
+/*
+ * LIVING PIXELS: the one design system for every PLOT TWIST! screen.
+ * "Rich illustrations. Quiet interfaces. Meaningful motion."
+ * --------------------------------------------------------------------------
+ * Loaded after globals.css. globals.css still holds the older component
+ * classes (.px-btn, .px-frame, .px-input, .bubble…) in Tailwind's
+ * "components" layer. This file is unlayered, so its rules win over those
+ * classes and over Tailwind utilities, without forking any component.
+ * Rules here only set colour, type, borders and motion. They never set
+ * padding or size, so a component's own spacing utilities still apply.
+ *
+ * Colour tokens are written on <body>. World skins write theirs on <html>
+ * (src/lib/theme), so a world can still colour its illustrations and map,
+ * but never re-skin the interface.
+ *
+ * Full reference: docs/DESIGN-SYSTEM.md and docs/MOTION-SYSTEM.md.
+ */
+
+/* ===================================================================
+   1. TOKENS
+   =================================================================== */
+:root {
+  /* Spacing scale: 4 / 8 / 16 / 24 / 32 / 48 / 64 / 96 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 16px;
+  --sp-4: 24px;
+  --sp-5: 32px;
+  --sp-6: 48px;
+  --sp-7: 64px;
+  --sp-8: 96px;
+
+  /* Corners: almost square. Pixel art sets the shapes, so the interface stays plain. */
+  --r-1: 2px;
+  --r-2: 4px;
+  --r-3: 6px;
+
+  /* Motion. Durations (docs/MOTION-SYSTEM.md §2) */
+  --dur-press: 100ms;
+  --dur-hover: 150ms;
+  --dur-menu: 220ms;
+  --dur-dialog: 300ms;
+  --dur-page: 400ms;
+  --dur-pixel: 520ms;
+  --dur-story: 760ms;
+  /* Easing: smooth for interface, stepped for anything drawn in pixels. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-pixel: steps(6, end);
+
+  /* Layout */
+  --content-max: 72rem;
+  --reading-max: 40rem;
+}
+@media (min-width: 1024px) {
+  :root { --page-gutter: 48px; }
+}
+
+html {
+  background-color: #161816;
+  background-image: none;
+  color-scheme: dark;
+}
+
+body {
+  /* ---- Surfaces (dark is the one default theme) ---- */
+  --lp-canvas: #161816;
+  --lp-surface: #1e211f;
+  --lp-raised: #262a27;
+  --lp-line: #2f332f;
+  --lp-line-strong: #41463f;
+  /* ---- Text ---- */
+  --lp-text: #edebe4;
+  --lp-text-soft: #bdbfb7;
+  --lp-text-mute: #92968f;
+  --lp-text-faint: #6d716a;
+  /* ---- Accents: one for the interface, one kept for story moments only ---- */
+  --lp-sage: #a3ae90;
+  --lp-sage-hi: #b8c2a6;
+  --lp-sage-ink: #161816;
+  --lp-ember: #d9a66b; /* twists, relationship changes, narrative highlights */
+  --lp-danger: #e2a48f;
+
+  /* Map the older brand tokens onto the system, so every existing component follows. */
+  --color-bg: var(--lp-canvas);
+  --color-surface: var(--lp-surface);
+  --color-well: #1a1d1b;
+  --color-line: var(--lp-line);
+  --color-ink: var(--lp-text);
+  --color-ink-soft: var(--lp-text-soft);
+  --color-ink-mute: var(--lp-text-mute);
+  --color-outline: var(--lp-line-strong);
+  --color-label: var(--lp-sage);
+  --color-rose: var(--lp-sage);
+  --color-mint-deep: var(--lp-sage);
+  --color-coral-deep: var(--lp-danger);
+  --color-plum: #0b0c0b;
+
+  /* The candy colours become quiet surfaces; the one accent stays sage. */
+  --color-lavender-lo: var(--lp-sage);
+  --color-lavender: var(--lp-line-strong);
+  --color-lavender-hi: var(--lp-raised);
+  --color-periwinkle-lo: var(--lp-sage);
+  --color-periwinkle: var(--lp-line-strong);
+  --color-periwinkle-hi: var(--lp-raised);
+  --color-pink-lo: var(--lp-sage);
+  --color-pink: var(--lp-line-strong);
+  --color-pink-hi: var(--lp-raised);
+  --color-peach-lo: var(--lp-ember);
+  --color-peach: var(--lp-line-strong);
+  --color-peach-hi: var(--lp-raised);
+  --color-mint-lo: var(--lp-sage);
+  --color-mint: var(--lp-line-strong);
+  --color-mint-hi: var(--lp-raised);
+  --color-butter-lo: var(--lp-sage);
+  --color-butter: var(--lp-sage);
+  --color-butter-hi: var(--lp-raised);
+  --color-teal: var(--lp-line-strong);
+  --color-coral: #4a3530;
+
+  --pt-background: var(--lp-canvas);
+  --pt-surface: var(--lp-surface);
+  --pt-panel: var(--lp-surface);
+  --pt-primary: var(--lp-sage);
+  --pt-secondary: var(--lp-text-mute);
+  --pt-accent: var(--lp-sage);
+  --pt-text: var(--lp-text);
+  --pt-muted-text: var(--lp-text-mute);
+  --pt-border: var(--lp-line);
+  --pt-border-highlight: var(--lp-sage);
+  --pt-shadow: transparent;
+  --pt-focus: var(--lp-sage);
+  --pt-hover: var(--lp-raised);
+  --pt-selected: var(--lp-sage);
+  --pt-disabled: var(--lp-raised);
+  --shadow-rgb: 0, 0, 0;
+  --bg-pattern: none;
+  --motif-corner-a: none;
+  --motif-corner-b: none;
+
+  /* ---- Typography ----
+     brand: a pixel wordmark (Logo only) · ui: Inter · pixel: in-world only · story: Newsreader */
+  --font-brand: var(--font-silkscreen), var(--font-noto-sc), ui-monospace, monospace;
+  --font-ui: var(--font-inter), var(--font-noto-sc), "PingFang SC", system-ui, sans-serif;
+  --font-pixel: var(--font-pixelify), var(--font-noto-sc), system-ui, sans-serif;
+  --font-story: var(--font-newsreader), var(--font-noto-serif-sc), "Songti SC", Georgia, serif;
+  --font-body: var(--font-ui);
+  --font-head: var(--font-ui);
+  --font-label: var(--font-ui);
+  --font-display: var(--font-ui);
+  --font-shout: var(--font-brand);
+
+  background-color: var(--lp-canvas);
+  background-image: none;
+  color: var(--lp-text);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  image-rendering: auto;
+  font-feature-settings: "cv11", "ss01";
+}
+html[lang="zh-CN"] body { line-height: 1.7; }
+
+::selection { background: var(--lp-sage); color: var(--lp-sage-ink); }
+
+/* Scrollbars: thin and dark everywhere. */
+* { scrollbar-color: var(--lp-line-strong) transparent; scrollbar-width: thin; }
+
+/* ===================================================================
+   2. TYPOGRAPHY
+   =================================================================== */
+/* Pixel type lives inside the game world only: name tags, bubbles, map labels. */
+[data-camera-world],
+.cine-pixel,
+.lp-pixel {
+  --font-body: var(--font-pixel);
+  --font-head: var(--font-pixel);
+  --font-label: var(--font-pixel);
+  font-family: var(--font-pixel);
+}
+.lp-story,
+.cine-journal { font-family: var(--font-story); }
+
+/* No decorative capitals, letter-spacing or offset text shadows in the interface. */
+.uppercase,
+.font-label { text-transform: none; letter-spacing: 0; }
+.font-label { font-weight: 500; }
+.font-label.text-\[10px\],
+.font-label.text-\[11px\] { font-size: 12px; }
+.font-display { letter-spacing: -0.01em; }
+[style*="text-shadow"] { text-shadow: none !important; }
+
+/* The one capitalised voice: a small eyebrow above page titles. Used once per screen. */
+.lp-eyebrow {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lp-text-mute);
+}
+html[lang="zh-CN"] .lp-eyebrow { letter-spacing: 0.12em; }
+.lp-title {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+  color: var(--lp-text);
+  text-wrap: balance;
+}
+html[lang="zh-CN"] .lp-title { letter-spacing: 0; line-height: 1.25; }
+.lp-lede {
+  max-width: var(--reading-max);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--lp-text-soft);
+  text-wrap: pretty;
+}
+.lp-h2 {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--lp-text);
+}
+.lp-meta { font-size: 0.8125rem; color: var(--lp-text-mute); }
+.lp-hair { height: 1px; background: var(--lp-line); border: 0; }
+
+/* ===================================================================
+   3. SURFACES: no 9-slice frames, no drop shadows, no corner ornaments
+   =================================================================== */
+.px-frame {
+  border: 1px solid var(--lp-line);
+  border-image: none;
+  background-color: var(--lp-surface);
+  border-radius: var(--r-3);
+  image-rendering: auto;
+}
+/* A surface inside a surface loses its fill: one level of containers only. */
+.px-frame .px-frame:not([role="dialog"]):not(.px-btn) {
+  background-color: transparent;
+  border-color: var(--lp-line);
+}
+.px-shadow,
+.px-lift,
+.px-selected { filter: none; }
+.px-lift { transition: border-color var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out); }
+@media (hover: hover) {
+  .px-lift:hover { transform: translateY(-2px); filter: none; border-color: var(--lp-line-strong); }
+}
+.px-selected { border-color: var(--lp-sage) !important; box-shadow: 0 0 0 1px var(--lp-sage); }
+.px-panel::before,
+.px-panel::after,
+.px-portrait::after { content: none; }
+.px-checker { background-image: none; background-color: #121412; }
+
+/* Nameplate tab → a plain small heading. */
+.px-tab {
+  border: 0;
+  border-image: none;
+  padding: 0;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--lp-text);
+  filter: none;
+}
+.px-tab::after,
+.px-tab::before { content: none !important; }
+.px-tab > svg { display: none; }
+
+/* Paper bands, scallops, world ambience: retired. */
+.paper-band { background: transparent; }
+.paper-band::before,
+.px-scallop::before { content: none; }
+.skin-ambient { display: none; }
+
+/* ===================================================================
+   4. BUTTONS: one filled primary per view; everything else is quiet
+   =================================================================== */
+.px-btn {
+  border: 1px solid var(--lp-line-strong);
+  border-image: none;
+  border-radius: var(--r-2);
+  background: transparent;
+  color: var(--lp-text);
+  font-family: var(--font-ui);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  filter: none;
+  transform: none;
+  image-rendering: auto;
+  transition:
+    background-color var(--dur-hover) var(--ease-out),
+    border-color var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+.px-btn[data-variant="primary"] {
+  background: var(--lp-sage);
+  border-color: var(--lp-sage);
+  color: var(--lp-sage-ink);
+  font-weight: 600;
+}
+.px-btn[data-variant="accent"] { border-color: var(--lp-sage); color: var(--lp-text); }
+.px-btn[data-variant="ghost"] { border-color: transparent; color: var(--lp-text-soft); }
+.px-btn[data-variant="danger"] { border-color: color-mix(in srgb, var(--lp-danger) 55%, transparent); color: var(--lp-danger); }
+@media (hover: hover) {
+  .px-btn:hover:not(:disabled):not([aria-disabled="true"]) { transform: none; filter: none; background: var(--lp-raised); border-color: var(--lp-line-strong); color: var(--lp-text); }
+  .px-btn[data-variant="primary"]:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--lp-sage-hi); border-color: var(--lp-sage-hi); color: var(--lp-sage-ink); }
+  .px-btn[data-variant="danger"]:hover:not(:disabled) { color: var(--lp-danger); border-color: var(--lp-danger); }
+}
+/* Press: a 1px settle, 100ms. Tactile without bouncing. */
+.px-btn:active:not(:disabled):not([aria-disabled="true"]),
+.px-btn[data-pressed="true"] { transform: translateY(1px); border-image: none; filter: none; }
+.px-btn:disabled,
+.px-btn[aria-disabled="true"] { border-image: none; background: transparent; border-color: var(--lp-line); color: var(--lp-text-faint); filter: none; }
+.px-btn[data-variant="primary"]:disabled { background: var(--lp-raised); border-color: var(--lp-raised); color: var(--lp-text-faint); }
+.px-btn:focus-visible,
+.px-focus:focus-visible,
+.bubble:focus-visible,
+.px-range:focus-visible { outline: 2px solid var(--lp-sage); outline-offset: 2px; }
+.px-btn svg { opacity: 0.85; }
+
+/* Tabs: text with an underline, not a row of buttons. */
+[role="tab"].px-btn { border-color: transparent; border-radius: 0; color: var(--lp-text-mute); background: transparent; box-shadow: inset 0 -1px 0 var(--lp-line); }
+[role="tab"].px-btn[aria-selected="true"] { color: var(--lp-text); box-shadow: inset 0 -2px 0 var(--lp-sage); background: transparent; }
+@media (hover: hover) {
+  [role="tab"].px-btn:hover:not([aria-selected="true"]) { background: transparent; border-color: transparent; color: var(--lp-text); }
+}
+.px-tabbar { gap: 0; }
+
+/* Segmented choices and switches: the selection is an outline, never a candy fill. */
+[role="radio"].px-btn { color: var(--lp-text-soft); border-color: var(--lp-line); }
+[role="radio"].px-btn[aria-checked="true"] { color: var(--lp-text); border-color: var(--lp-sage); background: var(--lp-raised); }
+[role="switch"].px-btn { color: var(--lp-text-mute); border-color: var(--lp-line-strong); }
+[role="switch"].px-btn[aria-checked="true"] { color: var(--lp-sage-ink); background: var(--lp-sage); border-color: var(--lp-sage); }
+
+/* ===================================================================
+   5. FORMS
+   =================================================================== */
+.px-input {
+  border: 1px solid var(--lp-line);
+  border-image: none;
+  border-radius: var(--r-2);
+  background: #121412;
+  color: var(--lp-text);
+  font-family: var(--font-ui);
+  image-rendering: auto;
+  transition: border-color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out);
+}
+.px-input:hover { border-color: var(--lp-line-strong); }
+.px-input:focus { border-color: var(--lp-sage); background: #101210; }
+.px-input::placeholder { color: var(--lp-text-faint); }
+select.px-input { background-image: none; }
+
+/* Slider: hairline track, sage fill, small square handle (a pixel, not a candy). */
+.px-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--lp-sage) 0 var(--fill), var(--lp-line-strong) var(--fill) 100%);
+  box-shadow: none;
+}
+.px-range::-moz-range-track { height: 2px; background: linear-gradient(to right, var(--lp-sage) 0 var(--fill), var(--lp-line-strong) var(--fill) 100%); box-shadow: none; }
+.px-range::-webkit-slider-thumb {
+  width: 14px; height: 14px; margin-top: -6px;
+  background: var(--lp-text); border: 0; border-radius: var(--r-1); box-shadow: 0 0 0 3px var(--lp-canvas);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.px-range:active::-webkit-slider-thumb { transform: scale(1.15); }
+.px-range::-moz-range-thumb { width: 14px; height: 14px; background: var(--lp-text); border: 0; border-radius: var(--r-1); }
+.px-range[data-unset="true"]::-webkit-slider-thumb { background: var(--lp-line-strong); border: 0; }
+.px-range[data-unset="true"]::-moz-range-thumb { background: var(--lp-line-strong); border: 0; }
+.px-range[data-unset="true"]::-webkit-slider-runnable-track,
+.px-range[data-unset="true"]::-moz-range-track { background: var(--lp-line); }
+
+/* ===================================================================
+   6. DIALOGS AND POPOVERS
+   =================================================================== */
+[role="dialog"].px-frame { border: 1px solid var(--lp-line-strong); background-color: var(--lp-surface); }
+[role="dialog"] > .panel-tab-row { position: static; padding: var(--sp-3) var(--sp-3) 0 var(--sp-4); align-items: center; }
+[role="dialog"] > .panel-tab-row .px-tab { font-size: 1rem; }
+[role="dialog"] > [data-modal-body] { padding: var(--sp-3) var(--sp-4) var(--sp-4); }
+[role="dialog"] > .panel-tab-row .px-btn { border-color: transparent; }
+[role="dialog"] > footer { padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--lp-line); border-top-style: solid; }
+
+/* Dialog expansion: rises 8px and settles, 300ms. Phones: a bottom sheet slides up. */
+@keyframes lp-dialog-in { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes lp-sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lp-fade-in { from { opacity: 0; } to { opacity: 1; } }
+[role="dialog"].animate-pop { animation: lp-dialog-in var(--dur-dialog) var(--ease-out) both; }
+@media (max-width: 639px) {
+  [role="dialog"].animate-pop { animation-name: lp-sheet-in; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+}
+.lp-backdrop { background: rgb(8 9 8 / 0.62); animation: lp-fade-in var(--dur-menu) var(--ease-out) both; }
+
+/* Menus and popovers: open from where they were tapped. */
+@keyframes lp-pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+.animate-pop:not([role="dialog"]) { animation: lp-pop-in var(--dur-menu) var(--ease-out) both; }
+
+/* ===================================================================
+   7. IN-WORLD PIECES: speech bubbles and name tags
+   =================================================================== */
+.bubble { filter: none; }
+.bubble-body { box-shadow: 0 0 0 1px var(--lp-line-strong); border-radius: 3px; }
+.bubble-caret::after { background: var(--lp-sage); }
+[data-name-tag] { background: rgb(22 24 22 / 0.8); color: var(--lp-text); box-shadow: none; border-radius: 2px; }
+[data-name-tag="active"] { background: rgb(22 24 22 / 0.9); box-shadow: inset 0 -2px 0 var(--lp-sage); }
+[data-name-tag="speaking"] { background: var(--lp-sage); color: var(--lp-sage-ink); }
+[data-name-tag="speaking"] svg { color: var(--lp-sage-ink); }
+
+/* ===================================================================
+   8. MOTION PRIMITIVES (docs/MOTION-SYSTEM.md)
+   =================================================================== */
+/* Page arrival: content settles 8px upward under the pixel transition. */
+@keyframes lp-page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.lp-page-in { animation: lp-page-in var(--dur-page) var(--ease-out) both; }
+
+/* Text reveal: words rise out of a soft mask, one after another (TextReveal). */
+@keyframes lp-word-in { from { opacity: 0; transform: translateY(0.35em); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.lp-word { display: inline-block; animation: lp-word-in var(--dur-story) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms + var(--d, 0ms)); }
+
+/* Group reveal: a collection's items arrive in sequence (cards, worlds, cast). */
+@keyframes lp-item-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.lp-stagger > * { animation: lp-item-in var(--dur-page) var(--ease-out) both; }
+.lp-stagger > :nth-child(2) { animation-delay: 50ms; }
+.lp-stagger > :nth-child(3) { animation-delay: 100ms; }
+.lp-stagger > :nth-child(4) { animation-delay: 150ms; }
+.lp-stagger > :nth-child(5) { animation-delay: 200ms; }
+.lp-stagger > :nth-child(6) { animation-delay: 250ms; }
+.lp-stagger > :nth-child(n + 7) { animation-delay: 300ms; }
+
+/* Idle breathing for pixel characters: a 1px stepped rise every few seconds. */
+@keyframes lp-breathe { 0%, 70%, 100% { transform: translateY(0); } 78%, 92% { transform: translateY(-1px); } }
+.lp-breathe { animation: lp-breathe 4.2s steps(1, end) infinite; animation-delay: var(--breathe-delay, 0ms); }
+.parade-actor { animation: none; }
+
+/* Expansion: disclosure content (details, advanced sections) opens 220ms. */
+@keyframes lp-expand { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+details[open] > :not(summary) { animation: lp-expand var(--dur-menu) var(--ease-out) both; }
+details > summary { cursor: pointer; }
+.lp-chevron { transition: transform var(--dur-menu) var(--ease-out); }
+details[open] > summary .lp-chevron { transform: rotate(90deg); }
+
+/* Reduced motion: transitions become instant, ambient loops stop, reveals just appear. */
+@media (prefers-reduced-motion: reduce) {
+  .lp-page-in, .lp-word, .lp-stagger > *, .lp-breathe, [role="dialog"].animate-pop, details[open] > :not(summary) { animation: none !important; }
+}
+html[data-motion="reduced"] :is(.lp-page-in, .lp-word, .lp-stagger > *, .lp-breathe) { animation: none !important; }
+
+/* ===================================================================
+   9. BRAND
+   =================================================================== */
+.lp-logo-bang { transform-origin: 50% 90%; transition: transform var(--dur-menu) steps(3, end); }
+@media (hover: hover) {
+  a:hover .lp-logo-bang, .lp-logo:hover .lp-logo-bang { transform: rotate(14deg) translateY(1px); }
+}
+/* Chinese has no true italic: never fake-slant it. */
+html[lang="zh-CN"] .italic { font-style: normal; }
+
+/* ===================================================================
+   10. COLLECTIONS: worlds, saves, characters share one tile language
+   =================================================================== */
+.lp-world-art { box-shadow: 0 0 0 1px var(--lp-line); transition: box-shadow var(--dur-hover) var(--ease-out), transform var(--dur-menu) var(--ease-out); }
+.lp-world-art img { transition: filter var(--dur-menu) var(--ease-out); filter: saturate(0.82) brightness(0.92); }
+@media (hover: hover) {
+  .lp-world:hover .lp-world-art { box-shadow: 0 0 0 1px var(--lp-line-strong); transform: translateY(-2px); }
+  .lp-world:hover .lp-world-art img { filter: none; }
+}
+.lp-world[aria-checked="true"] .lp-world-art { box-shadow: 0 0 0 2px var(--lp-sage); }
+.lp-world[aria-checked="true"] .lp-world-art img { filter: none; }
+.lp-world:focus-visible .lp-world-art { outline: 2px solid var(--lp-sage); outline-offset: 4px; }
+/* World lights: off most of the time, on for a beat, stepped. */
+@keyframes lp-light { 0%, 62%, 100% { opacity: 0; } 66%, 84% { opacity: 1; } 88% { opacity: 0.4; } }
+.lp-world-light { opacity: 0; image-rendering: pixelated; animation: lp-light 5.5s steps(1, end) infinite; animation-delay: var(--light-delay, 0s); }
+@media (prefers-reduced-motion: reduce) { .lp-world-light { animation: none; opacity: 0.8; } }
+html[data-motion="reduced"] .lp-world-light { animation: none; opacity: 0.8; }
+/* Fields get room to breathe (the old frame border used to provide it). */
+input.px-input, select.px-input { min-height: 44px; padding: 8px 12px; }
+textarea.px-input { padding: 10px 12px; }
+/* Dashed "scrapbook" outlines become plain hairlines. */
+.border-dashed { border-style: solid; }
+
+/* Small labels laid over pixel art (map tags, marks, tips): a dark translucent chip, never a white sticker. */
+[class*="bg-white"]:not(input):not(select):not(textarea) { background-color: rgb(16 18 16 / 0.78) !important; }
+input[class*="bg-white"], select[class*="bg-white"] { background-color: #121412 !important; }

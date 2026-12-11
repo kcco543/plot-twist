@@ -1,3 +1,5 @@
+> **Superseded in Living Pixels (v2).** The current system is [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) and [MOTION-SYSTEM.md](MOTION-SYSTEM.md). This page is kept for its pixel-art asset standards (sizes, palettes, sprite rules), which still apply.
+
 # PLOT TWIST! design system — "Pastel daylight" (v0.3)
 
 > You create the characters. They create the chaos.

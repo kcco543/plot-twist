@@ -1,6 +1,6 @@
 "use client";
 
-import { Panel } from "@/components/ui/Panel";
+import { Section } from "@/components/ui/Section";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { Field } from "@/components/ui/Field";
@@ -25,7 +25,7 @@ export function BoundaryEditor({ character, onChange }: { character: Character; 
   const add = (strength: CharacterBoundary["strength"]) => set([...list, { id: makeId("bd"), strength, kind: "secret", text: "", topics: "" }]);
 
   return (
-    <Panel title={t("studio.boundaries.title")}>
+    <Section title={t("studio.boundaries.title")} meta={String(list.length)}>
       <div className="flex flex-col gap-4" data-boundaries>
         <p className="text-base leading-snug text-ink-soft">{t("studio.boundaries.intro")}</p>
         <ul className="grid gap-2 text-sm text-ink-soft sm:grid-cols-2">
@@ -40,7 +40,7 @@ export function BoundaryEditor({ character, onChange }: { character: Character; 
         </ul>
         {list.length === 0 && <p className="text-sm text-ink-mute">{t("studio.boundaries.empty")}</p>}
         {list.map((b, i) => (
-          <div key={b.id} className="flex flex-col gap-3 border-2 border-dashed border-line p-3" data-boundary={b.strength}>
+          <div key={b.id} className="flex flex-col gap-3 border-l-2 border-line py-1 pl-4" data-boundary={b.strength}>
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-label text-xs uppercase tracking-wide text-label">{t("studio.boundaries.item", { n: i + 1 })}</span>
               <div role="radiogroup" aria-label={t("studio.boundaries.strength")} className="flex gap-1">
@@ -92,6 +92,6 @@ export function BoundaryEditor({ character, onChange }: { character: Character; 
           </div>
         )}
       </div>
-    </Panel>
+    </Section>
   );
 }

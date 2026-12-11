@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { ActionBar, ScreenHeader } from "@/components/ScreenHeader";
 import { CharacterEditor, type StudioTab } from "@/components/game/CharacterEditor";
 import { TemplatePreview } from "@/components/library/TemplateCard";
 import { useWorldName } from "@/components/worlds/worldNames";
 import { LoadingState } from "@/components/ui/LoadingDots";
 import { Modal } from "@/components/ui/Modal";
-import { Panel } from "@/components/ui/Panel";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { CharacterStage } from "@/components/game/CharacterStage";
 import { PixelButton, PixelLink } from "@/components/ui/PixelButton";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { gameActions } from "@/lib/gameStore";
@@ -67,20 +68,15 @@ export default function CharacterLibraryPage() {
         {!hydrated ? (
           <LoadingState label={t("common.loading")} />
         ) : templates.length === 0 ? (
-          <Panel className="mx-auto max-w-xl">
-            <div className="flex flex-col items-center gap-4 px-2 py-8 text-center">
-              <PixelIcon name="book" size={40} className="animate-bob text-label" />
-              <h2 className="font-head text-2xl font-bold">{t("library.emptyTitle")}</h2>
-              <p className="text-lg text-ink-soft">{t("library.emptyBody")}</p>
-              <PixelButton variant="primary" icon="plus" onClick={create}>
-                {t("library.createNew")}
-              </PixelButton>
-            </div>
-          </Panel>
+          <EmptyState title={t("library.emptyTitle")} body={t("library.emptyBody")}>
+            <PixelButton variant="primary" icon="plus" onClick={create}>
+              {t("library.createNew")}
+            </PixelButton>
+          </EmptyState>
         ) : (
-          <div className="grid layout-gap lg:grid-cols-[18rem_minmax(0,1fr)]">
+          <div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
             <aside className="sticky-col min-w-0">
-              <p className="mb-2 font-label text-xs uppercase text-ink-soft">{templates.length === 1 ? t("library.countOne") : t("library.count", { count: templates.length })}</p>
+              <p className="mb-3 text-xs text-ink-mute">{templates.length === 1 ? t("library.countOne") : t("library.count", { count: templates.length })}</p>
               <ul className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0" aria-label={t("library.list")}>
                 {templates.map((tpl) => {
                   const active = tpl.id === selected?.id;
@@ -92,8 +88,7 @@ export default function CharacterLibraryPage() {
                           setPickedId(tpl.id);
                         }}
                         aria-current={active ? "true" : undefined}
-                        className="px-frame px-focus block w-60 text-left lg:w-full"
-                        style={{ "--frame": `var(--frame-${active ? "gold-card" : "card"})` } as CSSProperties}
+                        className={`px-focus block w-60 rounded-[var(--r-2)] px-2 py-1.5 text-left transition-colors duration-150 lg:w-full ${active ? "bg-[var(--lp-raised)]" : "hover:bg-[var(--lp-surface)]"}`}
                       >
                         <TemplatePreview character={tpl} compact />
                       </button>
@@ -101,7 +96,7 @@ export default function CharacterLibraryPage() {
                   );
                 })}
               </ul>
-              <PixelButton variant="accent" size="sm" icon="plus" onClick={create} className="mt-3 w-full">
+              <PixelButton variant="secondary" size="sm" icon="plus" onClick={create} className="mt-3 w-full">
                 {t("library.createNew")}
               </PixelButton>
             </aside>
@@ -109,16 +104,17 @@ export default function CharacterLibraryPage() {
             {selected && (
               <section aria-label={t("library.editingOriginal")} className="min-w-0">
                 {status && (
-                  <p role="status" className="mb-4 bg-butter-hi px-3 py-2 text-base shadow-[inset_4px_0_0_var(--color-butter-lo)]">
+                  <p role="status" className="lp-page-in mb-4 border-l-2 border-[var(--lp-sage)] py-1 pl-3 text-sm text-ink-soft">
                     {status}
                   </p>
                 )}
-                <div className="mb-5 flex flex-col gap-3 bg-lavender-hi px-3 py-3 shadow-[inset_0_0_0_2px_var(--color-lavender)]" data-original-editor>
+                <CharacterStage character={selected}>
+                <div className="flex flex-col gap-3 px-5 py-4" data-original-editor>
                   <div>
-                    <p className="flex items-center gap-2 font-label text-xs uppercase tracking-wide text-label">
+                    <p className="flex items-center gap-2 text-sm font-medium text-ink">
                       <PixelIcon name="book" size={11} /> {t("library.editingOriginal")}
                     </p>
-                    <p className="mt-1 text-base leading-snug text-ink-soft">{t("library.originalEditNote")}</p>
+                    <p className="mt-1 text-sm leading-snug text-ink-mute">{t("library.originalEditNote")}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {worldName ? (
@@ -133,6 +129,7 @@ export default function CharacterLibraryPage() {
                     </PixelButton>
                   </div>
                 </div>
+                </CharacterStage>
                 <CharacterEditor key={selected.id} library character={selected} tab={tab} onTab={setTab} onChange={(patch) => libraryActions.update(selected.id, patch)} />
               </section>
             )}

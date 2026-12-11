@@ -28,7 +28,8 @@
     "retry": "重试",
     "save": "保存",
     "undo": "撤销",
-    "remove": "移除"
+    "remove": "移除",
+    "advanced": "高级"
   },
   "language": {
     "label": "语言",
@@ -351,7 +352,8 @@
     },
     "sampleTag": "内置示例",
     "sampleNotice": "这是游戏内置的「{place}」示例图，并不是根据你的描述生成的。点击生成地图，才会按你的文字绘制。",
-    "notDrawnYet": "你的描述（尚未生成）：“{text}”"
+    "notDrawnYet": "你的描述（尚未生成）：“{text}”",
+    "advancedHint": "地图实验室，以及这个世界的外观。可选。"
   },
   "environments": {
     "interior": {

@@ -2,39 +2,31 @@
 
 import { useI18n } from "@/i18n";
 
-/** The wordmark is always Latin. In Chinese, a subtitle is added under it. */
+/**
+ * The PLOT TWIST! wordmark: the one place the brand pixel face (Silkscreen)
+ * is used. Flat, no candy shadows. The "!" is the single sage mark, and on
+ * hover it tips over, the smallest possible plot twist.
+ * In Chinese a subtitle in the interface face sits underneath.
+ */
 export function Logo({ size = "lg" }: { size?: "sm" | "lg" }) {
   const { t } = useI18n();
   if (size === "sm") {
     return (
-      <span className="font-shout text-[11px] leading-none text-ink sm:text-sm" style={{ textShadow: "2px 2px 0 var(--color-pink)" }}>
-        PLOT <span className="text-label">TWIST!</span>
+      <span className="lp-logo font-brand text-[13px] font-normal leading-none tracking-[0.02em] text-ink sm:text-[15px]">
+        PLOT TWIST<span className="lp-logo-bang inline-block text-label">!</span>
       </span>
     );
   }
   const subtitle = t("title.subtitle");
   return (
-    <div className="flex select-none flex-col items-center">
-      <h1 className="text-center font-shout leading-[1.05]" aria-label="PLOT TWIST!">
-        <span
-          className="block text-[42px] text-ink min-[400px]:text-5xl sm:text-7xl lg:text-8xl"
-          style={{ textShadow: "4px 4px 0 var(--color-pink), 8px 8px 0 var(--color-lavender)" }}
-        >
-          PLOT
-        </span>
-        <span
-          className="mt-2 inline-block -rotate-3 text-[42px] text-label min-[400px]:text-5xl sm:mt-4 sm:text-7xl lg:text-8xl"
-          style={{ textShadow: "4px 4px 0 var(--color-butter), 8px 8px 0 var(--color-peach)" }}
-        >
-          TWIST
-          <span className="inline-block rotate-12 text-rose" style={{ textShadow: "4px 4px 0 var(--color-butter)" }}>
-            !
-          </span>
+    <div className="lp-logo flex select-none flex-col items-start">
+      <h1 aria-label="PLOT TWIST!" className="font-brand text-[44px] font-normal leading-[0.92] tracking-[0.01em] text-ink min-[400px]:text-[52px] sm:text-[84px] lg:text-[104px]">
+        <span className="block">PLOT</span>
+        <span className="block">
+          TWIST<span className="lp-logo-bang inline-block text-label">!</span>
         </span>
       </h1>
-      {subtitle && (
-        <p className="mt-4 rotate-2 bg-pink-hi px-3 py-1 font-display text-xl text-ink shadow-[3px_3px_0_var(--color-pink)] sm:text-2xl">{subtitle}</p>
-      )}
+      {subtitle && <p className="mt-3 text-lg font-medium tracking-[0.2em] text-ink-soft sm:text-xl">{subtitle}</p>}
     </div>
   );
 }

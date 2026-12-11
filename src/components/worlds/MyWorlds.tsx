@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LoadingState } from "@/components/ui/LoadingDots";
 import { Modal } from "@/components/ui/Modal";
-import { Panel } from "@/components/ui/Panel";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { Sparkle } from "@/components/ui/Deco";
@@ -122,16 +122,16 @@ export function MyWorlds({ showHeading = true }: { showHeading?: boolean }) {
         {showHeading ? (
           <div className="min-w-0">
             <h2
-              className="flex items-center gap-2 font-display text-[26px] font-bold leading-tight text-ink sm:text-[34px]"
+              className="lp-title flex items-center gap-2"
               style={{ textShadow: "2px 2px 0 var(--color-lavender-hi), 3px 3px 0 var(--color-lavender)" }}
             >
               <Sparkle size={12} twinkle className="text-butter-lo" />
               {t("myWorlds.heading")}
             </h2>
-            <p className="mt-1 max-w-xl text-lg leading-snug text-ink-soft">{t("myWorlds.intro")}</p>
+            <p className="lp-lede mt-3">{t("myWorlds.intro")}</p>
           </div>
         ) : (
-          <p className="max-w-xl text-lg leading-snug text-ink-soft">{t("myWorlds.intro")}</p>
+          <p className="lp-lede">{t("myWorlds.intro")}</p>
         )}
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <PixelButton variant="ghost" size="sm" icon="upload" loading={importing} onClick={() => fileInput.current?.click()} data-testid="my-worlds-import">
@@ -152,7 +152,7 @@ export function MyWorlds({ showHeading = true }: { showHeading?: boolean }) {
               setImporting(false);
             }}
           />
-          <PixelButton variant="magic" icon="plus" onClick={create} className="w-full sm:w-auto">
+          <PixelButton variant="secondary" icon="plus" onClick={create} className="w-full sm:w-auto">
             {t("myWorlds.create")}
           </PixelButton>
         </div>
@@ -206,18 +206,13 @@ export function MyWorlds({ showHeading = true }: { showHeading?: boolean }) {
       {!hydrated ? (
         <LoadingState label={t("common.loadingSave")} />
       ) : worlds.length === 0 ? (
-        <Panel>
-          <div className="flex flex-col items-center gap-4 px-2 py-8 text-center">
-            <PixelIcon name="globe" size={40} className="text-ink-mute" />
-            <h3 className="font-head text-2xl font-bold">{t("myWorlds.emptyTitle")}</h3>
-            <p className="text-lg text-ink-soft">{t("myWorlds.emptyBody")}</p>
-            <PixelButton variant="primary" icon="plus" onClick={create}>
-              {t("myWorlds.create")}
-            </PixelButton>
-          </div>
-        </Panel>
+        <EmptyState title={t("myWorlds.emptyTitle")} body={t("myWorlds.emptyBody")}>
+          <PixelButton variant="primary" icon="plus" onClick={create}>
+            {t("myWorlds.create")}
+          </PixelButton>
+        </EmptyState>
       ) : (
-        <ul className="grid grid-cols-1 gap-6 min-[620px]:grid-cols-2 lg:grid-cols-3" aria-label={t("myWorlds.heading")}>
+        <ul className="lp-stagger grid grid-cols-1 gap-x-6 gap-y-12 min-[620px]:grid-cols-2 lg:grid-cols-3" aria-label={t("myWorlds.heading")}>
           {worlds.map((w) => (
             <li key={w.id} className="flex">
               <WorldSaveCard

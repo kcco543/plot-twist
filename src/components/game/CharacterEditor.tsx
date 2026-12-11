@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { Field } from "@/components/ui/Field";
-import { Panel } from "@/components/ui/Panel";
+import { Section } from "@/components/ui/Section";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { TabPanel, Tabs } from "@/components/ui/Tabs";
 import { AnalysisPanel } from "./AnalysisPanel";
@@ -108,6 +108,9 @@ export function CharacterEditor({
     );
   };
 
+  /** "2 / 4" beside a section heading: how much of it the player has written. */
+  const written = (fields: FieldDef[]) => `${fields.filter((f) => character[f.key].trim()).length} / ${fields.length}`;
+
   const editText = (key: CharacterTextField) => {
     setTab("profile");
     requestAnimationFrame(() => {
@@ -136,14 +139,14 @@ export function CharacterEditor({
         ]}
       />
 
-      <TabPanel id="profile" base={base} active={tab === "profile"} className="flex flex-col gap-8">
-        <p className="flex items-start gap-2 text-base leading-snug text-ink-soft">
+      <TabPanel id="profile" base={base} active={tab === "profile"} className="flex flex-col">
+        <p className="mb-6 flex items-start gap-2 text-sm leading-relaxed text-ink-mute">
           <PixelIcon name="lock" size={12} className="mt-1 shrink-0 text-label" />
           <span>
             {t("studio.methodsNote")} {t("character.lock.hint")}
           </span>
         </p>
-        <Panel title={t("studio.sections.identity")}>
+        <Section title={t("studio.sections.identity")} defaultOpen meta={written(IDENTITY)}>
           <div className="flex flex-col gap-6 md:flex-row md:items-start">
             {library ? (
               <PortraitSlot character={character} onChange={(portrait) => onChange({ portrait })} onClearArt={() => onChange({ art: null, portraits: undefined })} />
@@ -157,12 +160,16 @@ export function CharacterEditor({
               {field(IDENTITY[3])}
             </div>
           </div>
-        </Panel>
-        {SECTIONS.map((s) => (
-          <Panel key={s.title} title={tx(`studio.sections.${s.title}`)}>
-            <div className="grid gap-4 md:grid-cols-2">{s.fields.filter((f) => !(library && f.key === "relationships")).map(field)}</div>
-          </Panel>
-        ))}
+        </Section>
+        {/* The deeper layers wait behind their headings until the player opens them. */}
+        {SECTIONS.map((s) => {
+          const fields = s.fields.filter((f) => !(library && f.key === "relationships"));
+          return (
+            <Section key={s.title} title={tx(`studio.sections.${s.title}`)} meta={written(fields)}>
+              <div className="grid gap-x-6 gap-y-5 md:grid-cols-2">{fields.map(field)}</div>
+            </Section>
+          );
+        })}
         <BoundaryEditor character={character} onChange={onChange} />
       </TabPanel>
 

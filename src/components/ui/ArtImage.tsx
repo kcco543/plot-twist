@@ -42,9 +42,10 @@ export function ArtImage({
         className={`pixelated absolute inset-0 h-full w-full ${fit === "native" ? "object-none" : fit === "cover" ? "object-cover" : "object-contain"}`}
         style={focus ? { objectPosition: focus } : undefined}
       />
-      {showTag && art.placeholder && (
+      {/* Placeholder art is flagged for the team in development only; players never see the badge. */}
+      {showTag && art.placeholder && process.env.NODE_ENV === "development" && (
         <span
-          className={`absolute right-1 ${tagPosition === "top" ? "top-1" : "bottom-1"} bg-white/90 px-1.5 py-0.5 font-label text-[9px] uppercase leading-none text-ink-soft`}
+          className={`absolute right-1 ${tagPosition === "top" ? "top-1" : "bottom-1"} rounded-[2px] bg-black/55 px-1.5 py-0.5 text-[10px] leading-none text-white/70`}
         >
           {tagLabel}
         </span>

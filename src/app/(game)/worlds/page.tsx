@@ -23,7 +23,7 @@ export default function WorldSelectPage() {
         <ScreenHeader kicker={t("worlds.kicker")} title={t("worlds.heading")}>
           {t("worlds.intro")}
         </ScreenHeader>
-        <div role="radiogroup" aria-label={t("worlds.group")} className="grid layout-gap grid-cols-1 min-[560px]:grid-cols-2 xl:grid-cols-4">
+        <div role="radiogroup" aria-label={t("worlds.group")} className="lp-stagger grid grid-cols-1 gap-x-6 gap-y-12 min-[560px]:grid-cols-2 xl:grid-cols-4">
           {WORLDS.map((w) => (
             <WorldCard key={w.id} world={w} selected={save.worldId === w.id} saves={savesOf(w.id)} onSelect={() => gameActions.selectWorld(w.id)} />
           ))}
@@ -33,10 +33,10 @@ export default function WorldSelectPage() {
         <PixelLink href="/" variant="ghost" icon="left">
           {t("common.title")}
         </PixelLink>
-        <p className="order-first w-full text-center font-label text-xs uppercase text-ink-soft sm:order-none sm:w-auto" aria-live="polite">
+        <p className="order-first w-full text-center text-sm text-ink-mute sm:order-none sm:w-auto" aria-live="polite">
           {selected ? (
             <>
-              {t("worlds.selectedLabel")} <span style={{ color: selected.accent }}>{tx(`worlds.list.${selected.id}.name`)}</span>
+              {t("worlds.selectedLabel")} <span className="lp-story text-base italic text-ink">{tx(`worlds.list.${selected.id}.name`)}</span>
             </>
           ) : (
             t("worlds.none")

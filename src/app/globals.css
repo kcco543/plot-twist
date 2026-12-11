@@ -63,6 +63,11 @@
   --font-display: var(--font-pixelify), var(--font-zcool), var(--font-noto-sc), system-ui, sans-serif;
   --font-body: var(--font-pixelify), var(--font-noto-sc), system-ui, sans-serif;
   --font-label: var(--font-silkscreen), var(--font-noto-sc), ui-monospace, monospace;
+  /* Living Pixels faces (living-pixels.css maps the four above onto --font-ui). */
+  --font-brand: var(--font-silkscreen), var(--font-noto-sc), ui-monospace, monospace;
+  --font-ui: var(--font-inter), var(--font-noto-sc), "PingFang SC", system-ui, sans-serif;
+  --font-story: var(--font-newsreader), var(--font-noto-serif-sc), "Songti SC", Georgia, serif;
+  --font-pixel: var(--font-pixelify), var(--font-noto-sc), system-ui, sans-serif;
 
   --animate-blink: blink 3.2s steps(1) infinite;
   --animate-cursor: cursor 1s steps(1) infinite;

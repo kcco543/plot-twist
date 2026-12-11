@@ -28,7 +28,8 @@
     "retry": "Try again",
     "save": "Save",
     "undo": "Undo",
-    "remove": "Remove"
+    "remove": "Remove",
+    "advanced": "Advanced"
   },
   "language": {
     "label": "Language",
@@ -351,7 +352,8 @@
     },
     "sampleTag": "Built-in sample",
     "sampleNotice": "This is the game's built-in sample art for “{place}”. It was not made from your description. Generate a map to draw one from your words.",
-    "notDrawnYet": "Your description (not drawn yet): “{text}”"
+    "notDrawnYet": "Your description (not drawn yet): “{text}”",
+    "advancedHint": "Map Lab, look and feel of this world. Optional."
   },
   "environments": {
     "interior": {

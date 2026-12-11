@@ -2,7 +2,6 @@
 
 import { LOCALES, useI18n } from "@/i18n";
 import { buttonStyle } from "./ui/PixelButton";
-import { PixelIcon } from "./ui/PixelIcon";
 
 /**
  * EN / 中 switch. Changes only the interface language, instantly, with no reload;
@@ -12,7 +11,6 @@ export function LanguageSwitch({ full = false }: { full?: boolean }) {
   const { locale, setLocale, t } = useI18n();
   return (
     <div role="radiogroup" aria-label={t("language.label")} className="flex items-center gap-1 min-[360px]:gap-1.5">
-      {!full && <PixelIcon name="globe" size={14} className="mr-0.5 hidden text-ink-soft sm:block" />}
       {LOCALES.map((l) => {
         const active = l === locale;
         return (

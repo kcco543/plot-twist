@@ -1,6 +1,5 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import { ArtImage } from "@/components/ui/ArtImage";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { PixelIcon } from "@/components/ui/PixelIcon";
@@ -34,12 +33,11 @@ export function CharacterRoster({
               <button
                 onClick={() => onSelect(c.id)}
                 aria-current={active ? "true" : undefined}
-                className="px-frame px-focus flex w-44 items-center gap-2 text-left lg:w-full"
-                style={{ "--frame": `var(--frame-${active ? "gold-card" : "card"})` } as CSSProperties}
+                className={`lp-roster-item px-focus flex w-44 items-center gap-3 rounded-[var(--r-2)] py-1.5 pl-2 pr-3 text-left transition-colors duration-150 lg:w-full ${active ? "bg-[var(--lp-raised)]" : "hover:bg-[var(--lp-surface)]"}`}
               >
-                <ArtImage art={artFor(c).sprite} alt="" showTag={false} className="w-12 shrink-0 bg-well" />
+                <ArtImage art={artFor(c).sprite} alt="" showTag={false} className={`w-10 shrink-0 ${active ? "lp-breathe" : "opacity-80"}`} />
                 <span className="min-w-0">
-                  <span className={`flex items-center gap-1 font-head text-base font-bold ${active ? "text-label" : "text-ink"}`}>
+                  <span className={`flex items-center gap-1 text-[15px] font-medium ${active ? "text-ink" : "text-ink-soft"}`}>
                     <span className="truncate">{c.name.trim() || t("common.unnamed")}</span>
                     {c.templateId && (
                       <span className="shrink-0 text-label" title={t("library.fromLibrary")}>
@@ -47,7 +45,7 @@ export function CharacterRoster({
                       </span>
                     )}
                   </span>
-                  <span className="block truncate text-sm text-ink-soft">{c.age.trim() ? t("common.ageValue", { age: c.age.trim() }) : t("common.ageUnknown")}</span>
+                  <span className="block truncate text-xs text-ink-mute">{c.age.trim() ? t("common.ageValue", { age: c.age.trim() }) : t("common.ageUnknown")}</span>
                 </span>
               </button>
             </li>
@@ -55,11 +53,11 @@ export function CharacterRoster({
         })}
       </ul>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
-        <PixelButton variant="accent" size="sm" icon="plus" onClick={onAdd} className="w-full">
+        <PixelButton variant="secondary" size="sm" icon="plus" onClick={onAdd} className="w-full">
           {onImport ? t("library.createNew") : t("studio.new")}
         </PixelButton>
         {onImport && (
-          <PixelButton variant="magic" size="sm" icon="book" onClick={onImport} className="w-full">
+          <PixelButton variant="ghost" size="sm" icon="book" onClick={onImport} className="w-full">
             {t("library.addFromLibrary")}
           </PixelButton>
         )}

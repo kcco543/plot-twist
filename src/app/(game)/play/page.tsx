@@ -1771,13 +1771,13 @@ export default function PlayPage() {
             <PixelButton size="sm" variant="ghost" icon="trash" disabled={save.log.length === 0} onClick={() => gameActions.clearLog()}>
               {t("play.log.clear")}
             </PixelButton>
-            <PixelButton size="sm" variant="accent" onClick={() => setLogOpen(false)}>
+            <PixelButton size="sm" variant="secondary" onClick={() => setLogOpen(false)}>
               {t("common.close")}
             </PixelButton>
           </>
         }
       >
-        <div role="tablist" aria-label={t("play.journal")} className="mb-4 flex gap-1">
+        <div role="tablist" aria-label={t("play.journal")} className="mb-4 flex gap-1 border-b border-line">
           {(["all", "convos"] as const).map((k) => (
             <button key={k} type="button" role="tab" aria-selected={logTab === k} className="cine-quiet" onClick={() => setLogTab(k)} data-log-tab={k}>
               {t(`autoTalk.history.tab.${k}` as "autoTalk.history.tab.all")}
@@ -1788,24 +1788,30 @@ export default function PlayPage() {
         {logTab === "convos" ? (
           <ConvoHistory records={story.agency?.convos?.history ?? []} cast={save.characters} locale={locale} />
         ) : save.log.length === 0 ? (
-          <p className="cine-journal text-lg text-ink-soft">{t("play.log.empty")}</p>
+          <p className="cine-journal py-6 text-lg italic text-ink-soft">{t("play.log.empty")}</p>
         ) : (
           <ol className="cine-journal flex flex-col divide-y divide-[var(--color-line)]" data-journal-entries>
             {[...save.log].reverse().map((e) => {
               const r = renderLine(e, locale);
               return (
-                <li key={e.id} className="py-3 first:pt-0">
-                  <p className="text-[13px] text-[var(--color-ink-mute)]" style={{ fontFamily: "var(--font-ui)" }}>
-                    {r.speaker} · {new Date(e.at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
-                    {"source" in e && e.source === "ai" && <span className="ml-1.5">· AI</span>}
-                    {"source" in e && e.source === "mock" && <span className="ml-1.5" title={t("talk.ai.testTag")}>· TEST</span>}
+                // Editorial archive: the time in its own narrow column, then who, then the line in the story serif.
+                <li key={e.id} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 py-4 first:pt-1 sm:grid-cols-[4.5rem_minmax(0,1fr)]">
+                  <time className="pt-1 text-xs tabular-nums text-[var(--color-ink-mute)]" style={{ fontFamily: "var(--font-ui)" }} dateTime={new Date(e.at).toISOString()}>
+                    {new Date(e.at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
+                  </time>
+                  <div className="min-w-0">
+                  <p className="text-[13px] text-[var(--color-ink-soft)]" style={{ fontFamily: "var(--font-ui)" }}>
+                    {r.speaker}
+                    {"source" in e && e.source === "ai" && <span className="ml-1.5 text-[var(--color-ink-mute)]">· AI</span>}
+                    {"source" in e && e.source === "mock" && <span className="ml-1.5 text-[var(--color-ink-mute)]" title={t("talk.ai.testTag")}>· TEST</span>}
                     {"convo" in e && e.convo && (
                       <button type="button" className="ml-1.5 text-[var(--color-label)] underline-offset-2 hover:underline" onClick={() => setLogTab("convos")} data-log-convo={e.convo}>
                         {t("autoTalk.history.tag")}
                       </button>
                     )}
                   </p>
-                  <p className="mt-1 text-[19px] leading-relaxed text-[var(--color-ink)]">{r.text}</p>
+                  <p className="mt-1 max-w-[36rem] text-[19px] leading-relaxed text-[var(--color-ink)]">{r.text}</p>
+                  </div>
                 </li>
               );
             })}

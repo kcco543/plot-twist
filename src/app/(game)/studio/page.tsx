@@ -7,12 +7,13 @@ import { CharacterEditor, type StudioTab } from "@/components/game/CharacterEdit
 import { CharacterRoster } from "@/components/game/CharacterRoster";
 import { LoadingState } from "@/components/ui/LoadingDots";
 import { Modal } from "@/components/ui/Modal";
-import { Panel } from "@/components/ui/Panel";
 import { PixelButton, PixelLink } from "@/components/ui/PixelButton";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { LibraryPicker } from "@/components/library/LibraryPicker";
 import { OriginalModal } from "@/components/library/OriginalModal";
 import { WorldVersionBar } from "@/components/library/WorldVersionBar";
+import { CharacterStage } from "@/components/game/CharacterStage";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useWorldName } from "@/components/worlds/worldNames";
 import { gameActions, useSave } from "@/lib/gameStore";
 import { libraryActions, useLibrary, type CharacterTemplate } from "@/lib/library/characterLibrary";
@@ -73,7 +74,7 @@ export default function CharacterStudioPage() {
       <main className="content-grid flex-1 pt-8 sm:pt-10">
         <ScreenHeader kicker={t("studio.kicker")} title={t("studio.heading")}>
           {world ? (
-            <Rich template={t("studio.introWorld")} values={{ world: <span style={{ color: world.accent }}>{t(`worlds.list.${world.id}.name` as const)}</span> }} />
+            <Rich template={t("studio.introWorld")} values={{ world: <span className="lp-story italic text-ink">{t(`worlds.list.${world.id}.name` as const)}</span> }} />
           ) : (
             t("studio.intro")
           )}
@@ -82,34 +83,28 @@ export default function CharacterStudioPage() {
         {!hydrated ? (
           <LoadingState label={t("common.loadingSave")} />
         ) : save.characters.length === 0 ? (
-          <Panel className="mx-auto max-w-xl">
-            <div className="flex flex-col items-center gap-4 px-2 py-8 text-center">
-              <PixelIcon name="user" size={40} className="animate-bob text-label" />
-              <h2 className="font-head text-2xl font-bold">{t("studio.emptyTitle")}</h2>
-              <p className="text-lg text-ink-soft">{t("studio.emptyBody")}</p>
-              <div className="flex flex-wrap justify-center gap-3">
-                <PixelButton variant="primary" icon="plus" onClick={add}>
-                  {t("library.createNew")}
-                </PixelButton>
-                <PixelButton variant="magic" icon="book" onClick={() => setPicking(true)}>
-                  {t("library.addFromLibrary")}
-                </PixelButton>
-              </div>
-            </div>
-          </Panel>
+          <EmptyState title={t("studio.emptyTitle")} body={t("studio.emptyBody")}>
+            <PixelButton variant="primary" icon="plus" onClick={add}>
+              {t("library.createNew")}
+            </PixelButton>
+            <PixelButton variant="secondary" icon="book" onClick={() => setPicking(true)}>
+              {t("library.addFromLibrary")}
+            </PixelButton>
+          </EmptyState>
         ) : (
-          <div className="grid layout-gap lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <div className="grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
             <aside className="sticky-col min-w-0">
-              <p className="mb-2 font-label text-xs uppercase text-ink-soft">{t("studio.castCount", { count: save.characters.length })}</p>
+              <p className="mb-3 text-xs text-ink-mute">{t("studio.castCount", { count: save.characters.length })}</p>
               <CharacterRoster characters={save.characters} selectedId={selected?.id ?? null} onSelect={setPickedId} onAdd={add} onImport={() => setPicking(true)} />
             </aside>
             {selected && (
               <section aria-label={t("studio.editing", { name: selected.name || t("common.unnamed") })} className="min-w-0">
                 {status && (
-                  <p role="status" className="mb-4 bg-butter-hi px-3 py-2 text-base shadow-[inset_4px_0_0_var(--color-butter-lo)]">
+                  <p role="status" className="lp-page-in mb-4 border-l-2 border-[var(--lp-sage)] py-1 pl-3 text-sm text-ink-soft">
                     {status}
                   </p>
                 )}
+                <CharacterStage character={selected}>
                 <WorldVersionBar
                   character={selected}
                   cast={save.characters}
@@ -119,6 +114,7 @@ export default function CharacterStudioPage() {
                   onSaveTemplate={saveTemplate}
                   onRemove={() => setConfirmDelete(true)}
                 />
+                </CharacterStage>
                 <CharacterEditor
                   key={selected.id}
                   character={selected}
