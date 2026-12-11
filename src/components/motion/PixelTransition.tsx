@@ -9,10 +9,10 @@ import { usePathname } from "next/navigation";
  * A full-window grid of square cells in the canvas colour. On every route
  * change the new screen arrives through it: cells clear in a diagonal sweep
  * (top-left to bottom-right) with a little randomness, in 8 visible steps,
- * over --dur-pixel (520 ms). The cell size, timing and direction are the
+ * over --dur-pixel (300 ms). The cell size, timing and direction are the
  * same everywhere, so every screen change reads as the same gesture.
  *
- * `pixelCover()` runs the reverse first (cells fill in, 420 ms) and resolves
+ * `pixelCover()` runs the reverse first (cells fill in, 240 ms) and resolves
  * when the window is covered: use it before an important jump (entering the
  * game, opening a world) so the old screen dissolves out, not just the new one
  * in. Reduced motion: nothing is drawn.
@@ -20,8 +20,8 @@ import { usePathname } from "next/navigation";
 
 const CANVAS = "#161816";
 const STEPS = 8;
-const REVEAL_MS = 520;
-const COVER_MS = 420;
+const REVEAL_MS = 300;
+const COVER_MS = 240;
 
 type Phase = "idle" | "covering" | "covered" | "revealing";
 

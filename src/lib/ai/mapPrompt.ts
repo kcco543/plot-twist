@@ -1,4 +1,5 @@
 import type { EnvironmentTypeId, WorldId } from "@/lib/types";
+import { ART_COMPOSITION, ART_IDENTITY, ART_NEGATIVE_TEXT, ART_PIXEL, ART_PLAY, WORLD_PALETTE } from "@/lib/art/direction";
 
 /**
  * MAP ART DIRECTION — the prompt side of PIXEL_ART_STYLE_GUIDE.md
@@ -6,7 +7,8 @@ import type { EnvironmentTypeId, WorldId } from "@/lib/types";
  * exact same text, so what you read there is what the model receives)
  * --------------------------------------------------------------------------
  * Every generated map uses ONE fixed house style (MAP_STYLE) and ONE set of
- * composition rules (MAP_COMPOSITION). The player's description decides what
+ * composition rules (MAP_COMPOSITION), both assembled from the shared art
+ * direction in lib/art/direction.ts (the same rules sprites and items use). The player's description decides what
  * is in the map; the environment type decides the layout; the world adds a
  * palette and architecture flavour. None of them can change the style.
  *
@@ -16,28 +18,31 @@ import type { EnvironmentTypeId, WorldId } from "@/lib/types";
  * tall, and about two thirds of the picture is open, walkable ground.
  * Change the guide and these lines together.
  */
-export const MAP_STYLE = [
-  "Art style: handcrafted pixel art for a top-down RPG, low-to-medium detail, in a consistent three-quarter top-down view (the ground seen from about 60 degrees; walls, cliff faces and the front sides of objects are visible; every building, prop and tree uses the same camera angle).",
-  "Pixel scale: the whole scene is drawn on a 480 by 320 pixel canvas and enlarged with hard square pixels, so every pixel is a clearly visible square block of the same size everywhere. Build shapes from deliberate clusters of these big pixels. Do not add detail smaller than one of these pixels; it must not look like a high-resolution digital painting with a pixel filter.",
+/** 7. Technical: the map canvas and its scale (environment maps only). */
+export const MAP_TECHNICAL = [
+  "Canvas: the whole scene is drawn on a 480 by 320 pixel canvas and enlarged with hard square pixels, so every pixel is a clearly visible square block of the same size everywhere; it must not look like a high-resolution painting with a pixel filter.",
   "Scale on that canvas: a standing person would be about 28 pixels tall (about one eleventh of the image height). Doorways are about 18 pixels wide and 28 tall, a table about 30 pixels wide, a bench about 24, a tree canopy at most about 70 pixels wide, a path at least 40 pixels wide.",
-  "Outlines: selective dark warm-brown outlines one pixel thick around buildings, props and objects (never pure black); softer outlines in a darker shade of the local colour on ground details and distant scenery.",
-  "Shading: three to five flat tones per material with crisp steps between light and shadow, light from the upper left, cast shadows to the lower right as solid darker shapes. No gradients, no blur, no airbrush, no glow, no soft brush strokes, no anti-aliasing, no dithering noise.",
-  "Colour: warm, inviting and richly but not overly saturated, about 32 to 40 colours in total. Each terrain material has a clearly different colour and value (grass, dirt, sand, stone, wood floor, water). Walkable ground is lighter and calmer than the obstacles around it, and the background is calmer than the foreground.",
+  "Colour count: about 32 to 40 colours in total; each terrain material (grass, dirt, sand, stone, wood floor, water) has a clearly different colour and value.",
 ].join(" ");
 
+/** The house style every map is drawn in: identity + pixel rendering + technical scale (lib/art/direction.ts). */
+export const MAP_STYLE = [ART_IDENTITY, ART_PIXEL, MAP_TECHNICAL].join(" ");
+
 export const MAP_COMPOSITION = [
-  "Composition for play: about two thirds of the picture is open, walkable ground (floor, plaza, clearing, road) in large continuous connected shapes, mostly in the middle and lower part, with plenty of empty space for characters to stand and talk.",
-  "Terrain is organised into a few big readable regions first (for example one grass field, one stone plaza, one wide path joining them); only then add a few small clusters of variation such as a flower patch, a few tufts or a crack. No hundreds of tiny patches, no noisy texture, no busy transitions; walking surfaces stay visually quiet.",
+  ART_COMPOSITION,
+  ART_PLAY,
+  "About two thirds of the picture is open, walkable ground (floor, plaza, clearing, road) in large continuous connected shapes, mostly in the middle and lower part.",
+  "Terrain is organised into a few big readable regions first (for example one grass field, one stone plaza, one wide path joining them); only then add a few small clusters of variation such as a flower patch, a few tufts or a crack. Walking surfaces stay visually quiet.",
   "Obstacles (buildings, walls, shelves, cliffs, dense trees, water) sit around the edges, mostly along the top and the sides, with clear boundaries where the ground ends.",
   "One or two landmarks give the place its identity. Two to four separate interactive props (for example a bench, a well, a table, a chest, a signpost without writing) each stand on open ground with space around them.",
-  "Decoration is limited and grouped in three to five small clusters near the landmarks and edges, never sprinkled evenly over the whole map. No large tree canopies, roofs or foreground objects over the middle of the map or over paths; at most small foreground details in the bottom corners.",
+  "Decoration is grouped in three to five small clusters near the landmarks and edges, never sprinkled evenly. No large canopies, roofs or foreground objects over the middle of the map or over paths; at most small foreground details in the bottom corners.",
 ].join(" ");
 
 export const MAP_RULES = [
-  "Fill the whole landscape frame edge to edge with the environment; no border, no frame, no UI, no legend, no compass.",
+  "Create environment artwork only. Fill the whole landscape frame edge to edge; no border, frame, UI, buttons, legend or compass.",
   "Absolutely no text, letters, numbers, signs with writing, labels or watermarks anywhere in the image.",
   "No people, characters, animals or creatures standing on the ground unless the description explicitly asks for them; the game draws its own characters on top.",
-  "The environment and its layout are the subject.",
+  ART_NEGATIVE_TEXT,
 ].join(" ");
 
 /** How each environment type is laid out. Keys match EnvironmentTypeId. */
@@ -49,13 +54,17 @@ export const MAP_LAYOUT: Record<EnvironmentTypeId, string> = {
   dreamscape: "Layout: a dreamlike place: one or two large floating islands or wide cloud terraces with flat open ground, joined by broad paths or bridges, a few glowing flowers and crystals grouped at the edges.",
 };
 
-/** Light world flavor. Same style for every world; only the architecture and props change. */
-export const MAP_WORLD: Record<WorldId, string> = {
-  "western-fantasy": "Setting flavor: a storybook fantasy village with timber-framed cottages, stone wells and lanterns. Palette: warm greens, honey ochre, terracotta roofs, warm grey stone.",
-  modern: "Setting flavor: a cozy small modern neighborhood with cafés, potted plants, bicycles, vending machines and string lights. Palette: warm brick, sage green, cream paving, teal accents.",
-  "ancient-china": "Setting flavor: an ancient Chinese courtyard town with curved tiled roofs, red lanterns, moon gates, bamboo and stone bridges. Palette: vermilion, jade green, warm grey tiles, pale stone.",
-  otherworld: "Setting flavor: a whimsical otherworld with soft rounded houses, crystal flowers and gentle floating lights. Palette: warm mint and moss greens, cream, peach, lavender accents.",
+/** World flavour: architecture and props here, colour from the shared WORLD_PALETTE. Same rendering for every world. */
+const MAP_ARCHITECTURE: Record<WorldId, string> = {
+  "western-fantasy": "Setting flavor: a storybook fantasy village with timber-framed cottages, stone wells, market awnings and lanterns.",
+  modern: "Setting flavor: a lived-in modern neighbourhood with cafés, potted plants, bicycles, vending machines and string lights.",
+  "ancient-china": "Setting flavor: an ancient Chinese courtyard town with curved tiled roofs, lanterns, moon gates, bamboo and stone bridges.",
+  otherworld: "Setting flavor: an imaginative otherworld with rounded houses, crystal flowers, floating stones and gentle floating lights.",
 };
+
+export const MAP_WORLD: Record<WorldId, string> = Object.fromEntries(
+  (Object.keys(MAP_ARCHITECTURE) as WorldId[]).map((w) => [w, `${MAP_ARCHITECTURE[w]} ${WORLD_PALETTE[w]}`]),
+) as Record<WorldId, string>;
 
 export function mapPrompt(opts: { description: string; type: EnvironmentTypeId; world: WorldId | null }): string {
   const description = opts.description.trim().replace(/\s+/g, " ").slice(0, 600);

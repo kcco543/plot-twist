@@ -7,7 +7,6 @@ import { Modal } from "@/components/ui/Modal";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { PixelIcon } from "@/components/ui/PixelIcon";
-import { Sparkle } from "@/components/ui/Deco";
 import { migrateSave, nextStepFor } from "@/lib/gameStore";
 import { useHydrated } from "@/lib/persistentStore";
 import {
@@ -116,18 +115,31 @@ export function MyWorlds({ showHeading = true }: { showHeading?: boolean }) {
     return ok;
   };
 
+  const card = (w: WorldSave, layout: "feature" | "tile") => (
+    <WorldSaveCard
+      world={w}
+      layout={layout}
+      name={nameOf(w)}
+      current={active?.id === w.id}
+      cast={casts[w.id] ?? []}
+      thumbnail={w.mapId ? (thumbs[w.mapId] ?? null) : null}
+      busy={busy?.id === w.id ? busy.kind : null}
+      onContinue={() => continueWorld(w.id)}
+      onRename={(name) => rename(w, name)}
+      onDuplicate={() => void duplicate(w)}
+      onDelete={() => setConfirm(w)}
+      sync={cardSync(w)}
+      onExport={() => void exportWorlds([w.id], nameOf(w)).then(setStatus)}
+      onResolve={() => openCloudSaves()}
+    />
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         {showHeading ? (
           <div className="min-w-0">
-            <h2
-              className="lp-title flex items-center gap-2"
-              style={{ textShadow: "2px 2px 0 var(--color-lavender-hi), 3px 3px 0 var(--color-lavender)" }}
-            >
-              <Sparkle size={12} twinkle className="text-butter-lo" />
-              {t("myWorlds.heading")}
-            </h2>
+            <h2 className="lp-title">{t("myWorlds.heading")}</h2>
             <p className="lp-lede mt-3">{t("myWorlds.intro")}</p>
           </div>
         ) : (
@@ -158,9 +170,9 @@ export function MyWorlds({ showHeading = true }: { showHeading?: boolean }) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="-mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <SyncBadge />
-        {signedIn && sync.account && <span className="text-base text-ink-soft [overflow-wrap:anywhere]">{t("sync.signedInAs", { email: sync.account.email })}</span>}
+        {signedIn && sync.account && <span className="text-ink-soft [overflow-wrap:anywhere]">{t("sync.signedInAs", { email: sync.account.email })}</span>}
       </div>
 
       {signedIn && sync.conflicts.length > 0 && (
@@ -212,27 +224,26 @@ export function MyWorlds({ showHeading = true }: { showHeading?: boolean }) {
           </PixelButton>
         </EmptyState>
       ) : (
-        <ul className="lp-stagger grid grid-cols-1 gap-x-6 gap-y-12 min-[620px]:grid-cols-2 lg:grid-cols-3" aria-label={t("myWorlds.heading")}>
-          {worlds.map((w) => (
-            <li key={w.id} className="flex">
-              <WorldSaveCard
-                world={w}
-                name={nameOf(w)}
-                current={active?.id === w.id}
-                cast={casts[w.id] ?? []}
-                thumbnail={w.mapId ? (thumbs[w.mapId] ?? null) : null}
-                busy={busy?.id === w.id ? busy.kind : null}
-                onContinue={() => continueWorld(w.id)}
-                onRename={(name) => rename(w, name)}
-                onDuplicate={() => void duplicate(w)}
-                onDelete={() => setConfirm(w)}
-                sync={cardSync(w)}
-                onExport={() => void exportWorlds([w.id], nameOf(w)).then(setStatus)}
-                onResolve={() => openCloudSaves()}
-              />
-            </li>
+        <>
+          {/* The most recent world leads, full width; the rest follow in a supporting grid. */}
+          {worlds.slice(0, 1).map((w) => (
+            <div key={w.id} className="lp-page-in relative isolate mt-6 py-10">
+              {card(w, "feature")}
+            </div>
           ))}
-        </ul>
+          {worlds.length > 1 && (
+            <section aria-label={t("myWorlds.otherWorlds")} className="mt-8 flex flex-col gap-6">
+              <h3 className="lp-h2">{t("myWorlds.otherWorlds")}</h3>
+              <ul className="lp-stagger grid grid-cols-1 gap-x-8 gap-y-12 min-[620px]:grid-cols-2 lg:grid-cols-3" aria-label={t("myWorlds.heading")}>
+                {worlds.slice(1).map((w) => (
+                  <li key={w.id} className="flex">
+                    {card(w, "tile")}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
       )}
 
       <Modal

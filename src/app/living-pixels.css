@@ -1,6 +1,7 @@
 /*
- * LIVING PIXELS: the one design system for every PLOT TWIST! screen.
- * "Rich illustrations. Quiet interfaces. Meaningful motion."
+ * BRIGHT ADVENTURE (v3): the one design system for every PLOT TWIST! screen.
+ * "Keep the clarity. Bring back the color. Make the world feel alive."
+ * (Built on the Living Pixels v2 structure: same class names, light-first values.)
  * --------------------------------------------------------------------------
  * Loaded after globals.css. globals.css still holds the older component
  * classes (.px-btn, .px-frame, .px-input, .bubble…) in Tailwind's
@@ -40,8 +41,8 @@
   --dur-hover: 150ms;
   --dur-menu: 220ms;
   --dur-dialog: 300ms;
-  --dur-page: 400ms;
-  --dur-pixel: 520ms;
+  --dur-page: 280ms;
+  --dur-pixel: 300ms;
   --dur-story: 760ms;
   /* Easing: smooth for interface, stepped for anything drawn in pixels. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -57,97 +58,111 @@
 }
 
 html {
-  background-color: #161816;
+  background-color: #f9ebcf;
   background-image: none;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
-  /* ---- Surfaces (dark is the one default theme) ---- */
-  --lp-canvas: #161816;
-  --lp-surface: #1e211f;
-  --lp-raised: #262a27;
-  --lp-line: #2f332f;
-  --lp-line-strong: #41463f;
-  /* ---- Text ---- */
-  --lp-text: #edebe4;
-  --lp-text-soft: #bdbfb7;
-  --lp-text-mute: #92968f;
-  --lp-text-faint: #6d716a;
-  /* ---- Accents: one for the interface, one kept for story moments only ---- */
-  --lp-sage: #a3ae90;
-  --lp-sage-hi: #b8c2a6;
-  --lp-sage-ink: #161816;
-  --lp-ember: #d9a66b; /* twists, relationship changes, narrative highlights */
-  --lp-danger: #e2a48f;
+  /* ---- Brand palette (docs/DESIGN-SYSTEM.md §2). One dominant colour + one accent per composition. ---- */
+  --ba-sun: #f1cb4b;        /* Sunlight Yellow: brand fields, the one primary action */
+  --ba-sun-hi: #f7da72;
+  --ba-sun-tint: #fbe6a4;
+  --ba-paper: #f9ebcf;      /* Warm Paper: the canvas */
+  --ba-cream: #fff6e4;      /* reading surfaces, dialogs */
+  --ba-ink: #273c3d;        /* Deep Ink: text, strong outlines, immersive surfaces */
+  --ba-lagoon: #559c9d;     /* Lagoon Teal: large fields and art-side colour (no small text on it) */
+  --ba-teal: #2e6f71;       /* deep teal: functional accent (selection, focus, confirm), 5.6:1 on paper */
+  --ba-teal-tint: #d5e7dd;
+  --ba-terracotta: #d56f4b; /* story moments, twists (fills / large text) */
+  --ba-rust: #a9472a;       /* danger text and outlines, 5.1:1 on paper */
+  --ba-meadow: #829d57;
+  --ba-moss: #56702f;       /* success text */
+  --ba-night: #1f3133;      /* nocturnal scenes and focused tools */
+
+  /* ---- Roles (names kept from v2 so every component follows) ---- */
+  --lp-canvas: var(--ba-paper);
+  --lp-surface: var(--ba-cream);
+  --lp-raised: #f2dcb0;
+  --lp-line: #e3cda3;
+  --lp-line-strong: #b89c6e;
+  --lp-text: var(--ba-ink);         /* 9.6:1 on paper */
+  --lp-text-soft: #3f5556;          /* 7.2:1 */
+  --lp-text-mute: #5c6a61;          /* 4.9:1 */
+  --lp-text-faint: #8b8670;         /* disabled / placeholder only */
+  --lp-sage: var(--ba-teal);        /* the functional accent (was sage) */
+  --lp-sage-hi: #3a8285;
+  --lp-sage-ink: #fff6e4;
+  --lp-ember: var(--ba-terracotta); /* twists, relationship changes, narrative highlights */
+  --lp-danger: var(--ba-rust);
 
   /* Map the older brand tokens onto the system, so every existing component follows. */
   --color-bg: var(--lp-canvas);
   --color-surface: var(--lp-surface);
-  --color-well: #1a1d1b;
+  --color-well: #fffbf2;
   --color-line: var(--lp-line);
   --color-ink: var(--lp-text);
   --color-ink-soft: var(--lp-text-soft);
   --color-ink-mute: var(--lp-text-mute);
-  --color-outline: var(--lp-line-strong);
-  --color-label: var(--lp-sage);
-  --color-rose: var(--lp-sage);
-  --color-mint-deep: var(--lp-sage);
-  --color-coral-deep: var(--lp-danger);
-  --color-plum: #0b0c0b;
+  --color-outline: var(--ba-ink);
+  --color-label: var(--ba-teal);
+  --color-rose: var(--ba-terracotta);
+  --color-mint-deep: var(--ba-teal);
+  --color-coral-deep: var(--ba-rust);
+  --color-plum: var(--ba-ink);
 
-  /* The candy colours become quiet surfaces; the one accent stays sage. */
-  --color-lavender-lo: var(--lp-sage);
+  /* The old candy colours become meaningful tints: -hi a soft field, -lo its rule colour. */
+  --color-lavender-lo: var(--ba-teal);
   --color-lavender: var(--lp-line-strong);
-  --color-lavender-hi: var(--lp-raised);
-  --color-periwinkle-lo: var(--lp-sage);
+  --color-lavender-hi: #ece1d8;
+  --color-periwinkle-lo: var(--ba-teal);
   --color-periwinkle: var(--lp-line-strong);
-  --color-periwinkle-hi: var(--lp-raised);
-  --color-pink-lo: var(--lp-sage);
+  --color-periwinkle-hi: var(--ba-teal-tint);
+  --color-pink-lo: var(--ba-terracotta);
   --color-pink: var(--lp-line-strong);
-  --color-pink-hi: var(--lp-raised);
-  --color-peach-lo: var(--lp-ember);
+  --color-pink-hi: #f6d9c6;
+  --color-peach-lo: var(--ba-terracotta);
   --color-peach: var(--lp-line-strong);
-  --color-peach-hi: var(--lp-raised);
-  --color-mint-lo: var(--lp-sage);
+  --color-peach-hi: #f6d9c6;
+  --color-mint-lo: var(--ba-meadow);
   --color-mint: var(--lp-line-strong);
-  --color-mint-hi: var(--lp-raised);
-  --color-butter-lo: var(--lp-sage);
-  --color-butter: var(--lp-sage);
-  --color-butter-hi: var(--lp-raised);
-  --color-teal: var(--lp-line-strong);
-  --color-coral: #4a3530;
+  --color-mint-hi: #e4ebcd;
+  --color-butter-lo: #d9a93a;
+  --color-butter: var(--ba-sun);
+  --color-butter-hi: var(--ba-sun-tint);
+  --color-teal: var(--ba-lagoon);
+  --color-coral: var(--ba-terracotta);
 
   --pt-background: var(--lp-canvas);
   --pt-surface: var(--lp-surface);
   --pt-panel: var(--lp-surface);
-  --pt-primary: var(--lp-sage);
+  --pt-primary: var(--ba-sun);
   --pt-secondary: var(--lp-text-mute);
-  --pt-accent: var(--lp-sage);
+  --pt-accent: var(--ba-teal);
   --pt-text: var(--lp-text);
   --pt-muted-text: var(--lp-text-mute);
   --pt-border: var(--lp-line);
-  --pt-border-highlight: var(--lp-sage);
+  --pt-border-highlight: var(--ba-teal);
   --pt-shadow: transparent;
-  --pt-focus: var(--lp-sage);
+  --pt-focus: var(--ba-teal);
   --pt-hover: var(--lp-raised);
-  --pt-selected: var(--lp-sage);
+  --pt-selected: var(--ba-teal);
   --pt-disabled: var(--lp-raised);
-  --shadow-rgb: 0, 0, 0;
+  --shadow-rgb: 39, 60, 61;
   --bg-pattern: none;
   --motif-corner-a: none;
   --motif-corner-b: none;
 
   /* ---- Typography ----
-     brand: a pixel wordmark (Logo only) · ui: Inter · pixel: in-world only · story: Newsreader */
+     brand: the pixel wordmark (Logo only) · ui: Inter · display + story: Fraunces · pixel: in-world only */
   --font-brand: var(--font-silkscreen), var(--font-noto-sc), ui-monospace, monospace;
   --font-ui: var(--font-inter), var(--font-noto-sc), "PingFang SC", system-ui, sans-serif;
   --font-pixel: var(--font-pixelify), var(--font-noto-sc), system-ui, sans-serif;
-  --font-story: var(--font-newsreader), var(--font-noto-serif-sc), "Songti SC", Georgia, serif;
+  --font-story: var(--font-fraunces), var(--font-noto-serif-sc), "Songti SC", Georgia, serif;
   --font-body: var(--font-ui);
   --font-head: var(--font-ui);
   --font-label: var(--font-ui);
-  --font-display: var(--font-ui);
+  --font-display: var(--font-story);
   --font-shout: var(--font-brand);
 
   background-color: var(--lp-canvas);
@@ -163,9 +178,9 @@ body {
 }
 html[lang="zh-CN"] body { line-height: 1.7; }
 
-::selection { background: var(--lp-sage); color: var(--lp-sage-ink); }
+::selection { background: var(--ba-sun); color: var(--ba-ink); }
 
-/* Scrollbars: thin and dark everywhere. */
+/* Scrollbars: thin, warm. */
 * { scrollbar-color: var(--lp-line-strong) transparent; scrollbar-width: thin; }
 
 /* ===================================================================
@@ -181,7 +196,17 @@ html[lang="zh-CN"] body { line-height: 1.7; }
   font-family: var(--font-pixel);
 }
 .lp-story,
-.cine-journal { font-family: var(--font-story); }
+.cine-journal { font-family: var(--font-story); font-variation-settings: "SOFT" 50, "opsz" 24; }
+/* Big expressive display line (homepage, world introductions). */
+.ba-display {
+  font-family: var(--font-story);
+  font-weight: 800;
+  font-variation-settings: "SOFT" 100, "opsz" 144;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+html[lang="zh-CN"] .ba-display, html[lang="zh-CN"] .lp-title, html[lang="zh-CN"] .lp-h2 { letter-spacing: 0; font-weight: 700; }
 
 /* No decorative capitals, letter-spacing or offset text shadows in the interface. */
 .uppercase,
@@ -198,17 +223,19 @@ html[lang="zh-CN"] body { line-height: 1.7; }
   font-family: var(--font-ui);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--lp-text-mute);
+  font-weight: 700;
+  color: var(--ba-teal);
 }
 html[lang="zh-CN"] .lp-eyebrow { letter-spacing: 0.12em; }
 .lp-title {
-  font-family: var(--font-ui);
-  font-weight: 600;
-  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
-  line-height: 1.12;
-  letter-spacing: -0.022em;
+  font-family: var(--font-story);
+  font-weight: 700;
+  font-variation-settings: "SOFT" 100, "opsz" 96;
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
   color: var(--lp-text);
   text-wrap: balance;
 }
@@ -221,9 +248,10 @@ html[lang="zh-CN"] .lp-title { letter-spacing: 0; line-height: 1.25; }
   text-wrap: pretty;
 }
 .lp-h2 {
-  font-family: var(--font-ui);
-  font-weight: 600;
-  font-size: 1.125rem;
+  font-family: var(--font-story);
+  font-weight: 650;
+  font-variation-settings: "SOFT" 100, "opsz" 36;
+  font-size: 1.3rem;
   line-height: 1.3;
   letter-spacing: -0.01em;
   color: var(--lp-text);
@@ -238,7 +266,7 @@ html[lang="zh-CN"] .lp-title { letter-spacing: 0; line-height: 1.25; }
   border: 1px solid var(--lp-line);
   border-image: none;
   background-color: var(--lp-surface);
-  border-radius: var(--r-3);
+  border-radius: 10px;
   image-rendering: auto;
 }
 /* A surface inside a surface loses its fill: one level of containers only. */
@@ -253,11 +281,11 @@ html[lang="zh-CN"] .lp-title { letter-spacing: 0; line-height: 1.25; }
 @media (hover: hover) {
   .px-lift:hover { transform: translateY(-2px); filter: none; border-color: var(--lp-line-strong); }
 }
-.px-selected { border-color: var(--lp-sage) !important; box-shadow: 0 0 0 1px var(--lp-sage); }
+.px-selected { border-color: var(--ba-teal) !important; box-shadow: 0 0 0 1px var(--ba-teal); }
 .px-panel::before,
 .px-panel::after,
 .px-portrait::after { content: none; }
-.px-checker { background-image: none; background-color: #121412; }
+.px-checker { background-image: none; background-color: #f3e2bf; }
 
 /* Nameplate tab → a plain small heading. */
 .px-tab {
@@ -286,80 +314,90 @@ html[lang="zh-CN"] .lp-title { letter-spacing: 0; line-height: 1.25; }
 /* ===================================================================
    4. BUTTONS: one filled primary per view; everything else is quiet
    =================================================================== */
+/* Chunky, tactile buttons: a 2px ink outline and a hard "lip" underneath (a coloured
+   offset, not a floating shadow). Pressing pushes the button down onto its lip. */
 .px-btn {
-  border: 1px solid var(--lp-line-strong);
+  border: 2px solid var(--ba-ink);
   border-image: none;
-  border-radius: var(--r-2);
-  background: transparent;
-  color: var(--lp-text);
+  border-radius: 8px;
+  background: var(--ba-cream);
+  color: var(--ba-ink);
   font-family: var(--font-ui);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.005em;
   line-height: 1.2;
   filter: none;
   transform: none;
+  box-shadow: 0 2px 0 var(--ba-ink);
   image-rendering: auto;
   transition:
     background-color var(--dur-hover) var(--ease-out),
     border-color var(--dur-hover) var(--ease-out),
     color var(--dur-hover) var(--ease-out),
+    box-shadow var(--dur-press) var(--ease-out),
     transform var(--dur-press) var(--ease-out);
 }
-.px-btn[data-variant="primary"] {
-  background: var(--lp-sage);
-  border-color: var(--lp-sage);
-  color: var(--lp-sage-ink);
-  font-weight: 600;
-}
-.px-btn[data-variant="accent"] { border-color: var(--lp-sage); color: var(--lp-text); }
-.px-btn[data-variant="ghost"] { border-color: transparent; color: var(--lp-text-soft); }
-.px-btn[data-variant="danger"] { border-color: color-mix(in srgb, var(--lp-danger) 55%, transparent); color: var(--lp-danger); }
+/* The one primary action of a view: Sunlight Yellow. */
+.px-btn[data-variant="primary"] { background: var(--ba-sun); color: var(--ba-ink); box-shadow: 0 3px 0 var(--ba-ink); font-weight: 700; }
+/* Confirm / functional emphasis: deep teal. */
+.px-btn[data-variant="accent"],
+.px-btn[data-variant="success"] { background: var(--ba-teal); color: var(--ba-cream); }
+.px-btn[data-variant="ghost"] { border-color: transparent; background: transparent; box-shadow: none; color: var(--lp-text-soft); font-weight: 500; }
+.px-btn[data-variant="danger"] { border-color: var(--ba-rust); color: var(--ba-rust); box-shadow: 0 2px 0 var(--ba-rust); }
 @media (hover: hover) {
-  .px-btn:hover:not(:disabled):not([aria-disabled="true"]) { transform: none; filter: none; background: var(--lp-raised); border-color: var(--lp-line-strong); color: var(--lp-text); }
-  .px-btn[data-variant="primary"]:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--lp-sage-hi); border-color: var(--lp-sage-hi); color: var(--lp-sage-ink); }
-  .px-btn[data-variant="danger"]:hover:not(:disabled) { color: var(--lp-danger); border-color: var(--lp-danger); }
+  .px-btn:hover:not(:disabled):not([aria-disabled="true"]) { transform: translateY(-1px); filter: none; background: #fffbf2; color: var(--ba-ink); box-shadow: 0 3px 0 var(--ba-ink); }
+  .px-btn[data-variant="primary"]:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--ba-sun-hi); box-shadow: 0 4px 0 var(--ba-ink); }
+  .px-btn:is([data-variant="accent"], [data-variant="success"]):hover:not(:disabled) { background: var(--lp-sage-hi); color: var(--ba-cream); }
+  .px-btn[data-variant="ghost"]:hover:not(:disabled):not([aria-disabled="true"]) { background: rgb(39 60 61 / 0.07); box-shadow: none; transform: none; }
+  .px-btn[data-variant="danger"]:hover:not(:disabled) { color: var(--ba-cream); background: var(--ba-rust); border-color: var(--ba-rust); box-shadow: 0 3px 0 #6e2c19; }
 }
-/* Press: a 1px settle, 100ms. Tactile without bouncing. */
+/* Press: down onto the lip, 100ms. */
 .px-btn:active:not(:disabled):not([aria-disabled="true"]),
-.px-btn[data-pressed="true"] { transform: translateY(1px); border-image: none; filter: none; }
+.px-btn[data-pressed="true"] { transform: translateY(2px); box-shadow: 0 0 0 var(--ba-ink); border-image: none; filter: none; }
+.px-btn[data-variant="ghost"]:active:not(:disabled) { transform: none; }
 .px-btn:disabled,
-.px-btn[aria-disabled="true"] { border-image: none; background: transparent; border-color: var(--lp-line); color: var(--lp-text-faint); filter: none; }
-.px-btn[data-variant="primary"]:disabled { background: var(--lp-raised); border-color: var(--lp-raised); color: var(--lp-text-faint); }
+.px-btn[aria-disabled="true"] { border-image: none; background: transparent; border-color: var(--lp-line-strong); color: var(--lp-text-faint); box-shadow: none; filter: none; }
+.px-btn[data-variant="primary"]:disabled { background: var(--lp-raised); }
 .px-btn:focus-visible,
 .px-focus:focus-visible,
 .bubble:focus-visible,
-.px-range:focus-visible { outline: 2px solid var(--lp-sage); outline-offset: 2px; }
-.px-btn svg { opacity: 0.85; }
+.px-range:focus-visible { outline: 3px solid var(--ba-teal); outline-offset: 2px; }
+.px-btn svg { opacity: 0.9; }
 
 /* Tabs: text with an underline, not a row of buttons. */
 [role="tab"].px-btn { border-color: transparent; border-radius: 0; color: var(--lp-text-mute); background: transparent; box-shadow: inset 0 -1px 0 var(--lp-line); }
-[role="tab"].px-btn[aria-selected="true"] { color: var(--lp-text); box-shadow: inset 0 -2px 0 var(--lp-sage); background: transparent; }
+[role="tab"].px-btn[aria-selected="true"] { color: var(--ba-ink); box-shadow: inset 0 -3px 0 var(--ba-teal); background: transparent; }
 @media (hover: hover) {
-  [role="tab"].px-btn:hover:not([aria-selected="true"]) { background: transparent; border-color: transparent; color: var(--lp-text); }
+  [role="tab"].px-btn:hover:not([aria-selected="true"]) { background: transparent; border-color: transparent; color: var(--ba-ink); transform: none; box-shadow: inset 0 -1px 0 var(--lp-line-strong); }
 }
+[role="tab"].px-btn:active { transform: none; }
 .px-tabbar { gap: 0; }
 
-/* Segmented choices and switches: the selection is an outline, never a candy fill. */
-[role="radio"].px-btn { color: var(--lp-text-soft); border-color: var(--lp-line); }
-[role="radio"].px-btn[aria-checked="true"] { color: var(--lp-text); border-color: var(--lp-sage); background: var(--lp-raised); }
-[role="switch"].px-btn { color: var(--lp-text-mute); border-color: var(--lp-line-strong); }
-[role="switch"].px-btn[aria-checked="true"] { color: var(--lp-sage-ink); background: var(--lp-sage); border-color: var(--lp-sage); }
+/* Segmented choices and switches. */
+[role="radio"].px-btn { color: var(--lp-text-soft); border-width: 1.5px; border-color: var(--lp-line-strong); background: var(--ba-cream); box-shadow: none; font-weight: 500; }
+[role="radio"].px-btn[aria-checked="true"] { color: var(--ba-cream); border-color: var(--ba-ink); background: var(--ba-ink); font-weight: 600; }
+@media (hover: hover) {
+  [role="radio"].px-btn:hover:not([aria-checked="true"]):not(:disabled) { box-shadow: none; transform: none; border-color: var(--ba-ink); }
+  [role="radio"].px-btn[aria-checked="true"]:hover { background: var(--ba-ink); color: var(--ba-cream); box-shadow: none; transform: none; }
+}
+[role="switch"].px-btn { color: var(--lp-text-mute); border-width: 1.5px; border-color: var(--lp-line-strong); box-shadow: none; }
+[role="switch"].px-btn[aria-checked="true"] { color: var(--ba-cream); background: var(--ba-teal); border-color: var(--ba-teal); }
 
 /* ===================================================================
    5. FORMS
    =================================================================== */
 .px-input {
-  border: 1px solid var(--lp-line);
+  border: 1.5px solid var(--lp-line-strong);
   border-image: none;
-  border-radius: var(--r-2);
-  background: #121412;
-  color: var(--lp-text);
+  border-radius: 8px;
+  background: #fffbf2;
+  color: var(--ba-ink);
   font-family: var(--font-ui);
   image-rendering: auto;
-  transition: border-color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out);
+  transition: border-color var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out);
 }
-.px-input:hover { border-color: var(--lp-line-strong); }
-.px-input:focus { border-color: var(--lp-sage); background: #101210; }
+.px-input:hover { border-color: var(--ba-ink); }
+.px-input:focus { border-color: var(--ba-teal); box-shadow: 0 0 0 3px rgb(46 111 113 / 0.22); outline: none; }
 .px-input::placeholder { color: var(--lp-text-faint); }
 select.px-input { background-image: none; }
 
@@ -372,11 +410,11 @@ select.px-input { background-image: none; }
 .px-range::-moz-range-track { height: 2px; background: linear-gradient(to right, var(--lp-sage) 0 var(--fill), var(--lp-line-strong) var(--fill) 100%); box-shadow: none; }
 .px-range::-webkit-slider-thumb {
   width: 14px; height: 14px; margin-top: -6px;
-  background: var(--lp-text); border: 0; border-radius: var(--r-1); box-shadow: 0 0 0 3px var(--lp-canvas);
+  background: var(--ba-ink); border: 0; border-radius: var(--r-1); box-shadow: 0 0 0 3px var(--lp-canvas);
   transition: transform var(--dur-press) var(--ease-out);
 }
 .px-range:active::-webkit-slider-thumb { transform: scale(1.15); }
-.px-range::-moz-range-thumb { width: 14px; height: 14px; background: var(--lp-text); border: 0; border-radius: var(--r-1); }
+.px-range::-moz-range-thumb { width: 14px; height: 14px; background: var(--ba-ink); border: 0; border-radius: var(--r-1); }
 .px-range[data-unset="true"]::-webkit-slider-thumb { background: var(--lp-line-strong); border: 0; }
 .px-range[data-unset="true"]::-moz-range-thumb { background: var(--lp-line-strong); border: 0; }
 .px-range[data-unset="true"]::-webkit-slider-runnable-track,
@@ -385,7 +423,7 @@ select.px-input { background-image: none; }
 /* ===================================================================
    6. DIALOGS AND POPOVERS
    =================================================================== */
-[role="dialog"].px-frame { border: 1px solid var(--lp-line-strong); background-color: var(--lp-surface); }
+[role="dialog"].px-frame { border: 2px solid var(--ba-ink); background-color: var(--ba-cream); border-radius: 12px; box-shadow: 0 6px 0 rgb(39 60 61 / 0.22); }
 [role="dialog"] > .panel-tab-row { position: static; padding: var(--sp-3) var(--sp-3) 0 var(--sp-4); align-items: center; }
 [role="dialog"] > .panel-tab-row .px-tab { font-size: 1rem; }
 [role="dialog"] > [data-modal-body] { padding: var(--sp-3) var(--sp-4) var(--sp-4); }
@@ -400,7 +438,7 @@ select.px-input { background-image: none; }
 @media (max-width: 639px) {
   [role="dialog"].animate-pop { animation-name: lp-sheet-in; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 }
-.lp-backdrop { background: rgb(8 9 8 / 0.62); animation: lp-fade-in var(--dur-menu) var(--ease-out) both; }
+.lp-backdrop { background: rgb(31 49 51 / 0.48); animation: lp-fade-in var(--dur-menu) var(--ease-out) both; }
 
 /* Menus and popovers: open from where they were tapped. */
 @keyframes lp-pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
@@ -410,12 +448,13 @@ select.px-input { background-image: none; }
    7. IN-WORLD PIECES: speech bubbles and name tags
    =================================================================== */
 .bubble { filter: none; }
-.bubble-body { box-shadow: 0 0 0 1px var(--lp-line-strong); border-radius: 3px; }
-.bubble-caret::after { background: var(--lp-sage); }
-[data-name-tag] { background: rgb(22 24 22 / 0.8); color: var(--lp-text); box-shadow: none; border-radius: 2px; }
-[data-name-tag="active"] { background: rgb(22 24 22 / 0.9); box-shadow: inset 0 -2px 0 var(--lp-sage); }
-[data-name-tag="speaking"] { background: var(--lp-sage); color: var(--lp-sage-ink); }
-[data-name-tag="speaking"] svg { color: var(--lp-sage-ink); }
+.bubble-body { box-shadow: 0 0 0 2px var(--ba-ink); border-radius: 4px; }
+.bubble-caret::after { background: var(--ba-ink); }
+/* Name tags sit on the artwork: ink chips with cream text read on every map. */
+[data-name-tag] { background: rgb(31 49 51 / 0.82); color: #fff6e4; box-shadow: none; border-radius: 3px; }
+[data-name-tag="active"] { background: var(--ba-ink); box-shadow: inset 0 -2px 0 var(--ba-sun); }
+[data-name-tag="speaking"] { background: var(--ba-sun); color: var(--ba-ink); }
+[data-name-tag="speaking"] svg { color: var(--ba-ink); }
 
 /* ===================================================================
    8. MOTION PRIMITIVES (docs/MOTION-SYSTEM.md)
@@ -469,15 +508,12 @@ html[lang="zh-CN"] .italic { font-style: normal; }
 /* ===================================================================
    10. COLLECTIONS: worlds, saves, characters share one tile language
    =================================================================== */
-.lp-world-art { box-shadow: 0 0 0 1px var(--lp-line); transition: box-shadow var(--dur-hover) var(--ease-out), transform var(--dur-menu) var(--ease-out); }
-.lp-world-art img { transition: filter var(--dur-menu) var(--ease-out); filter: saturate(0.82) brightness(0.92); }
+.lp-world-art { box-shadow: 0 0 0 2px var(--ba-ink); transition: box-shadow var(--dur-hover) var(--ease-out), transform var(--dur-menu) var(--ease-out); }
 @media (hover: hover) {
-  .lp-world:hover .lp-world-art { box-shadow: 0 0 0 1px var(--lp-line-strong); transform: translateY(-2px); }
-  .lp-world:hover .lp-world-art img { filter: none; }
+  .lp-world:hover .lp-world-art { box-shadow: 0 0 0 2px var(--ba-ink), 0 6px 0 var(--world-accent, var(--ba-sun)); transform: translateY(-3px); }
 }
-.lp-world[aria-checked="true"] .lp-world-art { box-shadow: 0 0 0 2px var(--lp-sage); }
-.lp-world[aria-checked="true"] .lp-world-art img { filter: none; }
-.lp-world:focus-visible .lp-world-art { outline: 2px solid var(--lp-sage); outline-offset: 4px; }
+.lp-world[aria-checked="true"] .lp-world-art { box-shadow: 0 0 0 3px var(--ba-ink), 0 0 0 7px var(--ba-sun); }
+.lp-world:focus-visible .lp-world-art { outline: 3px solid var(--ba-teal); outline-offset: 6px; }
 /* World lights: off most of the time, on for a beat, stepped. */
 @keyframes lp-light { 0%, 62%, 100% { opacity: 0; } 66%, 84% { opacity: 1; } 88% { opacity: 0.4; } }
 .lp-world-light { opacity: 0; image-rendering: pixelated; animation: lp-light 5.5s steps(1, end) infinite; animation-delay: var(--light-delay, 0s); }
@@ -489,6 +525,28 @@ textarea.px-input { padding: 10px 12px; }
 /* Dashed "scrapbook" outlines become plain hairlines. */
 .border-dashed { border-style: solid; }
 
-/* Small labels laid over pixel art (map tags, marks, tips): a dark translucent chip, never a white sticker. */
-[class*="bg-white"]:not(input):not(select):not(textarea) { background-color: rgb(16 18 16 / 0.78) !important; }
-input[class*="bg-white"], select[class*="bg-white"] { background-color: #121412 !important; }
+/* Small labels laid over pixel art (map tags, marks, tips): warm cream chips. */
+[class*="bg-white"]:not(input):not(select):not(textarea) { background-color: rgb(255 246 228 / 0.94) !important; }
+input[class*="bg-white"], select[class*="bg-white"] { background-color: #fffbf2 !important; }
+
+/* ===================================================================
+   11. ILLUSTRATED BOUNDARIES (DESIGN-SYSTEM.md §6)
+   A section's top edge drawn as a pixel silhouette (grass tufts or soft hills),
+   in 4px art pixels, so colour fields meet like landscape, not like boxes.
+   Usage: <div class="ba-edge ba-edge--tufts" style="--edge: <next section colour>">
+   placed at the very top of the next section, pulled up by its own height.
+   =================================================================== */
+.ba-edge { display: block; height: 16px; margin-top: -16px; position: relative; background: var(--edge, var(--lp-canvas)); pointer-events: none; }
+.ba-edge--tufts { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='8' width='4' height='8'/%3E%3Crect x='4' y='8' width='4' height='8'/%3E%3Crect x='8' y='8' width='4' height='8'/%3E%3Crect x='12' y='4' width='4' height='12'/%3E%3Crect x='16' y='8' width='4' height='8'/%3E%3Crect x='20' y='8' width='4' height='8'/%3E%3Crect x='24' y='12' width='4' height='4'/%3E%3Crect x='28' y='12' width='4' height='4'/%3E%3Crect x='32' y='8' width='4' height='8'/%3E%3Crect x='36' y='8' width='4' height='8'/%3E%3Crect x='40' y='4' width='4' height='12'/%3E%3Crect x='44' y='0' width='4' height='16'/%3E%3Crect x='48' y='4' width='4' height='12'/%3E%3Crect x='52' y='8' width='4' height='8'/%3E%3Crect x='56' y='8' width='4' height='8'/%3E%3Crect x='60' y='8' width='4' height='8'/%3E%3Crect x='64' y='12' width='4' height='4'/%3E%3Crect x='68' y='8' width='4' height='8'/%3E%3Crect x='72' y='8' width='4' height='8'/%3E%3Crect x='76' y='8' width='4' height='8'/%3E%3Crect x='80' y='4' width='4' height='12'/%3E%3Crect x='84' y='8' width='4' height='8'/%3E%3Crect x='88' y='12' width='4' height='4'/%3E%3Crect x='92' y='12' width='4' height='4'/%3E%3Crect x='96' y='12' width='4' height='4'/%3E%3Crect x='100' y='8' width='4' height='8'/%3E%3Crect x='104' y='8' width='4' height='8'/%3E%3Crect x='108' y='4' width='4' height='12'/%3E%3Crect x='112' y='8' width='4' height='8'/%3E%3Crect x='116' y='8' width='4' height='8'/%3E%3Crect x='120' y='8' width='4' height='8'/%3E%3Crect x='124' y='8' width='4' height='8'/%3E%3C/svg%3E") repeat-x left bottom / 128px 16px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='8' width='4' height='8'/%3E%3Crect x='4' y='8' width='4' height='8'/%3E%3Crect x='8' y='8' width='4' height='8'/%3E%3Crect x='12' y='4' width='4' height='12'/%3E%3Crect x='16' y='8' width='4' height='8'/%3E%3Crect x='20' y='8' width='4' height='8'/%3E%3Crect x='24' y='12' width='4' height='4'/%3E%3Crect x='28' y='12' width='4' height='4'/%3E%3Crect x='32' y='8' width='4' height='8'/%3E%3Crect x='36' y='8' width='4' height='8'/%3E%3Crect x='40' y='4' width='4' height='12'/%3E%3Crect x='44' y='0' width='4' height='16'/%3E%3Crect x='48' y='4' width='4' height='12'/%3E%3Crect x='52' y='8' width='4' height='8'/%3E%3Crect x='56' y='8' width='4' height='8'/%3E%3Crect x='60' y='8' width='4' height='8'/%3E%3Crect x='64' y='12' width='4' height='4'/%3E%3Crect x='68' y='8' width='4' height='8'/%3E%3Crect x='72' y='8' width='4' height='8'/%3E%3Crect x='76' y='8' width='4' height='8'/%3E%3Crect x='80' y='4' width='4' height='12'/%3E%3Crect x='84' y='8' width='4' height='8'/%3E%3Crect x='88' y='12' width='4' height='4'/%3E%3Crect x='92' y='12' width='4' height='4'/%3E%3Crect x='96' y='12' width='4' height='4'/%3E%3Crect x='100' y='8' width='4' height='8'/%3E%3Crect x='104' y='8' width='4' height='8'/%3E%3Crect x='108' y='4' width='4' height='12'/%3E%3Crect x='112' y='8' width='4' height='8'/%3E%3Crect x='116' y='8' width='4' height='8'/%3E%3Crect x='120' y='8' width='4' height='8'/%3E%3Crect x='124' y='8' width='4' height='8'/%3E%3C/svg%3E") repeat-x left bottom / 128px 16px; }
+.ba-edge--hills { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='8' width='4' height='8'/%3E%3Crect x='4' y='8' width='4' height='8'/%3E%3Crect x='8' y='8' width='4' height='8'/%3E%3Crect x='12' y='8' width='4' height='8'/%3E%3Crect x='16' y='4' width='4' height='12'/%3E%3Crect x='20' y='4' width='4' height='12'/%3E%3Crect x='24' y='4' width='4' height='12'/%3E%3Crect x='28' y='4' width='4' height='12'/%3E%3Crect x='32' y='4' width='4' height='12'/%3E%3Crect x='36' y='0' width='4' height='16'/%3E%3Crect x='40' y='0' width='4' height='16'/%3E%3Crect x='44' y='0' width='4' height='16'/%3E%3Crect x='48' y='4' width='4' height='12'/%3E%3Crect x='52' y='4' width='4' height='12'/%3E%3Crect x='56' y='4' width='4' height='12'/%3E%3Crect x='60' y='8' width='4' height='8'/%3E%3Crect x='64' y='8' width='4' height='8'/%3E%3Crect x='68' y='8' width='4' height='8'/%3E%3Crect x='72' y='12' width='4' height='4'/%3E%3Crect x='76' y='12' width='4' height='4'/%3E%3Crect x='80' y='12' width='4' height='4'/%3E%3Crect x='84' y='12' width='4' height='4'/%3E%3Crect x='88' y='8' width='4' height='8'/%3E%3Crect x='92' y='8' width='4' height='8'/%3E%3Crect x='96' y='8' width='4' height='8'/%3E%3Crect x='100' y='8' width='4' height='8'/%3E%3Crect x='104' y='4' width='4' height='12'/%3E%3Crect x='108' y='4' width='4' height='12'/%3E%3Crect x='112' y='8' width='4' height='8'/%3E%3Crect x='116' y='8' width='4' height='8'/%3E%3Crect x='120' y='8' width='4' height='8'/%3E%3Crect x='124' y='8' width='4' height='8'/%3E%3C/svg%3E") repeat-x left bottom / 128px 16px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='8' width='4' height='8'/%3E%3Crect x='4' y='8' width='4' height='8'/%3E%3Crect x='8' y='8' width='4' height='8'/%3E%3Crect x='12' y='8' width='4' height='8'/%3E%3Crect x='16' y='4' width='4' height='12'/%3E%3Crect x='20' y='4' width='4' height='12'/%3E%3Crect x='24' y='4' width='4' height='12'/%3E%3Crect x='28' y='4' width='4' height='12'/%3E%3Crect x='32' y='4' width='4' height='12'/%3E%3Crect x='36' y='0' width='4' height='16'/%3E%3Crect x='40' y='0' width='4' height='16'/%3E%3Crect x='44' y='0' width='4' height='16'/%3E%3Crect x='48' y='4' width='4' height='12'/%3E%3Crect x='52' y='4' width='4' height='12'/%3E%3Crect x='56' y='4' width='4' height='12'/%3E%3Crect x='60' y='8' width='4' height='8'/%3E%3Crect x='64' y='8' width='4' height='8'/%3E%3Crect x='68' y='8' width='4' height='8'/%3E%3Crect x='72' y='12' width='4' height='4'/%3E%3Crect x='76' y='12' width='4' height='4'/%3E%3Crect x='80' y='12' width='4' height='4'/%3E%3Crect x='84' y='12' width='4' height='4'/%3E%3Crect x='88' y='8' width='4' height='8'/%3E%3Crect x='92' y='8' width='4' height='8'/%3E%3Crect x='96' y='8' width='4' height='8'/%3E%3Crect x='100' y='8' width='4' height='8'/%3E%3Crect x='104' y='4' width='4' height='12'/%3E%3Crect x='108' y='4' width='4' height='12'/%3E%3Crect x='112' y='8' width='4' height='8'/%3E%3Crect x='116' y='8' width='4' height='8'/%3E%3Crect x='120' y='8' width='4' height='8'/%3E%3Crect x='124' y='8' width='4' height='8'/%3E%3C/svg%3E") repeat-x left bottom / 128px 16px; }
+
+/* Colour fields (one dominant colour per composition). */
+.ba-field-sun { background: var(--ba-sun); color: var(--ba-ink); }
+.ba-field-teal { background: var(--ba-teal); color: var(--ba-cream); }
+.ba-field-ink { background: var(--ba-ink); color: var(--ba-cream); }
+/* On a yellow field the one primary action inverts to ink, so it never disappears into the field. */
+.ba-field-sun .px-btn[data-variant="primary"] { background: var(--ba-ink); color: var(--ba-cream); border-color: var(--ba-ink); box-shadow: 0 3px 0 #142425; }
+@media (hover: hover) { .ba-field-sun .px-btn[data-variant="primary"]:hover:not(:disabled) { background: #31494a; color: var(--ba-cream); box-shadow: 0 4px 0 #142425; } }
+.ba-field-sun .px-btn[data-variant="ghost"] { color: var(--ba-ink); }
+/* Dark fields: quiet links and secondary buttons switch to cream. */
+.ba-field-teal .px-btn:not([data-variant="primary"]), .ba-field-ink .px-btn:not([data-variant="primary"]) { background: transparent; color: var(--ba-cream); border-color: var(--ba-cream); box-shadow: 0 2px 0 rgb(0 0 0 / 0.25); }

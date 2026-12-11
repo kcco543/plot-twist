@@ -9,6 +9,8 @@
  *     yellow light, so lit areas glow and shaded areas recede
  *   - foliage is olive to mustard, the woods behind are deep olive and teal
  *   - one dark warm outline colour for everything solid
+ *   - Bright Adventure (lib/art/direction.ts): no near-black anywhere; the
+ *     deepest woodland and canopy tones are coloured (teal-ink), never grey-black
  * Ramps are darkest first. A cast shadow is one step down the same ramp.
  */
 import { hex, type RGB } from "./canvas";
@@ -37,8 +39,8 @@ export type Palette = {
 export const WESTERN_FANTASY: Palette = {
   grass: ramp("#33361c", "#56602a", "#828a2e", "#aaab34", "#cfc23c", "#ead867"),
   moss: ramp("#2f3420", "#4a5128", "#6b7330", "#8f9136", "#b7ae3e"),
-  leaf: ramp("#232a1d", "#34401f", "#506026", "#7a842d", "#aaa634", "#d6c650"),
-  deepwood: ramp("#171a16", "#1f2620", "#2a3528", "#3a4a32", "#4f6038"),
+  leaf: ramp("#21302a", "#34401f", "#506026", "#7a842d", "#aaa634", "#d6c650"),
+  deepwood: ramp("#182628", "#213230", "#2b3c30", "#3a4a32", "#4f6038"),
   dirt: ramp("#3f2a20", "#5e3d2b", "#7e5236", "#9d6a42", "#b98552"),
   stone: ramp("#5a4636", "#8a7055", "#b59a74", "#d8be92", "#f0dbab", "#faecc6"),
   rock: ramp("#2e2621", "#4a3d33", "#685645", "#8a755c", "#ad9677"),
@@ -50,7 +52,7 @@ export const WESTERN_FANTASY: Palette = {
   cloth: ramp("#5a2422", "#8c3a2c", "#b85438", "#e8d7ae", "#f6ead0"),
   glow: ramp("#8a4a1e", "#d08a2a", "#f2c055", "#fbe7a0"),
   fallen: ramp("#a04a24", "#cf7a2c", "#e4aa3c", "#f0d070"),
-  outline: hex("#24180f"),
+  outline: hex("#2b1d18"),
 };
 
 /** One step down the same material's ramp (cast shadows, shade). Unknown colours get a generic darker, warmer tone. */
@@ -95,8 +97,8 @@ export const ENCHANTED: Palette = {
   ...WESTERN_FANTASY,
   grass: ramp("#25362a", "#3d5a32", "#5f8338", "#8ca53c", "#b8c24a", "#dcdc74"),
   moss: ramp("#1f3229", "#2f4d3a", "#3f6b48", "#5a8c55", "#86b066"),
-  leaf: ramp("#142422", "#1d3631", "#28503f", "#3a6f4c", "#5c9256", "#a6c66a"),
-  deepwood: ramp("#0e1618", "#142124", "#1c2f30", "#27413c", "#355447"),
+  leaf: ramp("#17292c", "#1d3631", "#28503f", "#3a6f4c", "#5c9256", "#a6c66a"),
+  deepwood: ramp("#15232e", "#1a2c34", "#1f3534", "#27413c", "#355447"),
   water: ramp("#123441", "#1a5a63", "#24898a", "#3bb8aa", "#86e0c8", "#d6f6e6"),
   glow: ramp("#1f6d72", "#3fb3a8", "#8ae6c8", "#e4fff0"),
   fallen: ramp("#6a3e8a", "#9a5cb0", "#d08ac8", "#f2c4e0"),

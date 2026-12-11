@@ -6,6 +6,7 @@ import { PixelIcon } from "@/components/ui/PixelIcon";
 import { worldArt } from "@/assets/manifest";
 import { useI18n } from "@/i18n";
 import type { World } from "@/lib/worlds";
+import { worldToneStyle } from "@/lib/theme/worldTone";
 
 /**
  * One of the four world types, as an illustration-led tile (DESIGN-SYSTEM.md §7).
@@ -36,6 +37,7 @@ export function WorldCard({ world, selected, onSelect, saves = 0 }: { world: Wor
       onClick={onSelect}
       data-world-card={world.id}
       className="lp-world group relative flex h-full flex-col text-left outline-none"
+      style={worldToneStyle(world.id)}
     >
       <div className="lp-world-art relative overflow-hidden rounded-[var(--r-3)]">
         <ArtImage art={worldArt[world.id]} alt={t("worlds.illustration", { name })} tagLabel={t("common.placeholder")} fit="cover" className="aspect-[16/10] w-full" />

@@ -25,25 +25,48 @@ import { characterArt } from "@/assets/manifest";
 
 type Variant = "cover" | "strip";
 
-// ---- Palette: one dusk, shared by every use of the scene ----
-const SKY = ["#121822", "#151c27", "#19212d", "#1d2633", "#222c39", "#29323e", "#313843", "#3b3f47", "#4a4a4c", "#5d5650", "#756654", "#8d7558"];
-const STAR = "#c9cfc0";
-const MOON = "#e6e2d3";
-const CLOUD = ["#2a323d", "#333b45"];
-const FAR = "#232b33";
-const FAR_HI = "#2a323a";
-const MID = "#1d2520";
-const MID_HI = "#24302a";
-const ROOF = ["#3a2f2c", "#2f3436", "#40332b"];
-const WALL = ["#2b2a28", "#262a2a", "#2f2b26"];
-const WINDOW = "#d9a66b";
-const WINDOW_DIM = "#7b6142";
-const NEAR = "#151b17";
-const NEAR_HI = "#1b2420";
-const GRASS = "#2c3a2f";
-const WATER = ["#1a2230", "#1f2836", "#27303c"];
-const FIREFLY = "#d8e2a8";
-const FIREFLY_DIM = "#8a9468";
+// ---- Palettes. "day" (warm afternoon) is the Bright Adventure default; "dusk" is kept for night moments. ----
+type Palette = {
+  SKY: string[]; STARS: boolean; STAR: string; STAR_DIM: string;
+  MOON: string; MOON_SHADE: string; MOON_HALO: string; CLOUD: string[];
+  FAR: string; FAR_HI: string; MID: string; MID_HI: string; TREE: string;
+  ROOF: string[]; WALL: string[]; WINDOW: string; WINDOW_DIM: string;
+  NEAR: string; NEAR_HI: string; GRASS: string;
+  WATER: string[]; GLINT: string; SHIMMER: string;
+  FIREFLY: string; FIREFLY_DIM: string;
+  POST: string; LAMP: string; LAMP_DIM: string; GLOW: string; // GLOW: "r,g,b"
+  REEDS: string[]; SHADOW: string;
+};
+const PALETTES: Record<"day" | "dusk", Palette> = {
+  day: {
+    SKY: ["#5f9fae", "#66a6b3", "#6fadb8", "#79b4bb", "#86bbbd", "#94c1bd", "#a4c7bb", "#b6ccb5", "#c8d0aa", "#d9d29e", "#e8d290", "#f2cd7c"],
+    STARS: false, STAR: "#fff6dc", STAR_DIM: "#fff6dc",
+    MOON: "#fff3c8", MOON_SHADE: "#f7df91", MOON_HALO: "#f5e7ad",
+    CLOUD: ["#f4ead1", "#fffaee"],
+    FAR: "#7ea79b", FAR_HI: "#93b8a7", MID: "#6c9154", MID_HI: "#86a862", TREE: "#4d7444",
+    ROOF: ["#c8613f", "#3f7f84", "#b5553a"], WALL: ["#f3e3be", "#e8d2a4", "#f7eaca"],
+    WINDOW: "#3f6466", WINDOW_DIM: "#5d8582",
+    NEAR: "#5d7f3d", NEAR_HI: "#6e9246", GRASS: "#a2b85d",
+    WATER: ["#55a0a6", "#4a939b", "#40858f"], GLINT: "#e6f2dc", SHIMMER: "#cde7de",
+    FIREFLY: "#fff3c4", FIREFLY_DIM: "#f1cb4b",
+    POST: "#33494a", LAMP: "#f1cb4b", LAMP_DIM: "#d9a93a", GLOW: "241,203,75",
+    REEDS: ["#5b7f3e", "#4c6c35"], SHADOW: "rgba(39,60,61,0.28)",
+  },
+  dusk: {
+    SKY: ["#121822", "#151c27", "#19212d", "#1d2633", "#222c39", "#29323e", "#313843", "#3b3f47", "#4a4a4c", "#5d5650", "#756654", "#8d7558"],
+    STARS: true, STAR: "#c9cfc0", STAR_DIM: "#5a6068",
+    MOON: "#e6e2d3", MOON_SHADE: "#c7c2b2", MOON_HALO: "#3a4049",
+    CLOUD: ["#2a323d", "#333b45"],
+    FAR: "#232b33", FAR_HI: "#2a323a", MID: "#1d2520", MID_HI: "#24302a", TREE: "#1a221d",
+    ROOF: ["#3a2f2c", "#2f3436", "#40332b"], WALL: ["#2b2a28", "#262a2a", "#2f2b26"],
+    WINDOW: "#d9a66b", WINDOW_DIM: "#7b6142",
+    NEAR: "#151b17", NEAR_HI: "#1b2420", GRASS: "#2c3a2f",
+    WATER: ["#1a2230", "#1f2836", "#27303c"], GLINT: "#59606a", SHIMMER: "#3b4552",
+    FIREFLY: "#d8e2a8", FIREFLY_DIM: "#8a9468",
+    POST: "#2b2f2c", LAMP: "#d9a66b", LAMP_DIM: "#7b6142", GLOW: "217,166,107",
+    REEDS: ["#1f2a22", "#18201b"], SHADOW: "rgba(0,0,0,0.35)",
+  },
+};
 
 /** Deterministic PRNG (mulberry32): the scene is identical on every load. */
 function rng(seed: number) {
@@ -68,24 +91,26 @@ type Layout = { W: number; H: number; horizon: number; shore: number; ground: nu
  * laptops, 4× on large screens), so edges stay crisp and every sprite keeps
  * the same pixel size as the land around it.
  */
-function scaleFor(cssH: number, variant: Variant) {
+function scaleFor(cssH: number, variant: Variant, sky = true) {
   if (variant === "strip") return Math.max(2, Math.round(cssH / 100));
+  if (!sky) return Math.max(2, Math.min(5, Math.round(cssH / 135))); // landscape band: ~135 art pixels tall
   return Math.max(2, Math.min(6, Math.round(cssH / 300)));
 }
 
-function layoutFor(cssW: number, cssH: number, variant: Variant): Layout {
-  const s = scaleFor(cssH, variant);
+function layoutFor(cssW: number, cssH: number, variant: Variant, sky = true): Layout {
+  const s = scaleFor(cssH, variant, sky);
   const H = Math.ceil(cssH / s);
   const W = Math.ceil(cssW / s);
   const aspect = cssW / Math.max(1, cssH);
   // Portrait covers keep the land lower so the title has sky to sit in.
-  const horizon = Math.round(H * (variant === "strip" ? 0.5 : aspect < 0.8 ? 0.62 : 0.56));
-  const shore = Math.round(H * (variant === "strip" ? 0.8 : aspect < 0.8 ? 0.8 : 0.8));
+  // Without a sky the scene is a landscape band: hills start near its top edge, the bank sits low.
+  const horizon = Math.round(H * (!sky ? 0.4 : variant === "strip" ? 0.5 : aspect < 0.8 ? 0.62 : 0.56));
+  const shore = Math.round(H * (!sky ? 0.8 : variant === "strip" ? 0.8 : aspect < 0.8 ? 0.8 : 0.8));
   return { W, H, horizon, shore, ground: H };
 }
 
 /** Paints everything that never moves into an offscreen canvas, once. */
-function paintStatic(L: Layout) {
+function paintStatic(L: Layout, P: Palette, sky: boolean) {
   const c = document.createElement("canvas");
   c.width = L.W;
   c.height = L.H;
@@ -99,11 +124,12 @@ function paintStatic(L: Layout) {
 
   // Sky: stepped bands with a checker dither on every boundary (no smooth gradients).
   const skyH = L.shore;
-  const band = skyH / SKY.length;
-  for (let y = 0; y < skyH; y++) {
-    const i = Math.min(SKY.length - 1, Math.floor(y / band));
-    const edge = y - i * band > band - 2 && i < SKY.length - 1;
-    for (let x = 0; x < L.W; x++) px(x, y, edge && (x + y) % 2 === 0 ? SKY[i + 1] : SKY[i]);
+  const band = skyH / P.SKY.length;
+  // sky=false: the page's own colour field is the sky, and the hills' silhouette becomes the section boundary.
+  if (sky) for (let y = 0; y < skyH; y++) {
+    const i = Math.min(P.SKY.length - 1, Math.floor(y / band));
+    const edge = y - i * band > band - 2 && i < P.SKY.length - 1;
+    for (let x = 0; x < L.W; x++) px(x, y, edge && (x + y) % 2 === 0 ? P.SKY[i + 1] : P.SKY[i]);
   }
   // Moon, low and to the right, with a one-pixel halo ring.
   const mx = Math.round(L.W * 0.78);
@@ -111,18 +137,18 @@ function paintStatic(L: Layout) {
   for (let y = -6; y <= 6; y++)
     for (let x = -6; x <= 6; x++) {
       const d = Math.hypot(x, y);
-      if (d <= 4.6) px(mx + x, my + y, d > 3.6 && x + y > 2 ? "#c7c2b2" : MOON);
-      else if (d <= 6.2 && (x + y) % 2 === 0) px(mx + x, my + y, "#3a4049");
+      if (d <= 4.6) px(mx + x, my + y, d > 3.6 && x + y > 2 ? P.MOON_SHADE : P.MOON);
+      else if (d <= 6.2 && (x + y) % 2 === 0) px(mx + x, my + y, P.MOON_HALO);
     }
 
   // Far hills (two ridges).
   for (let x = 0; x < L.W; x++) {
     const top = Math.round(L.horizon - Math.round(16 * k) - ridge(x, L.W, 1.7, 14 * k));
-    for (let y = top; y < L.shore; y++) px(x, y, y === top ? FAR_HI : FAR);
+    for (let y = top; y < L.shore; y++) px(x, y, y === top ? P.FAR_HI : P.FAR);
   }
   for (let x = 0; x < L.W; x++) {
     const top = Math.round(L.horizon - 4 - ridge(x + 40, L.W, 4.1, 8 * k));
-    for (let y = top; y < L.shore; y++) px(x, y, y === top ? MID_HI : MID);
+    for (let y = top; y < L.shore; y++) px(x, y, y === top ? P.MID_HI : P.MID);
   }
 
   // Hillside village: a handful of houses on the mid ridge, left of centre.
@@ -134,11 +160,11 @@ function paintStatic(L: Layout) {
     const base = Math.round(L.horizon - 4 - ridge(hx + 40, L.W, 4.1, 8 * k)) + 1;
     const w = 7 + Math.round(r() * 4);
     const h = 5 + Math.round(r() * 3);
-    const wall = WALL[i % WALL.length];
+    const wall = P.WALL[i % P.WALL.length];
     px(hx, base - h, wall, w, h);
     // Stepped roof
-    for (let s = 0; s <= Math.ceil(w / 2); s++) px(hx - 1 + s, base - h - 1 - Math.min(s, w - s), ROOF[i % ROOF.length], Math.max(1, w + 2 - s * 2), 1);
-    for (let s = 0; s < 3; s++) px(hx - 1 + s, base - h - 1 - s, ROOF[i % ROOF.length], w + 2 - s * 2, 1);
+    for (let s = 0; s <= Math.ceil(w / 2); s++) px(hx - 1 + s, base - h - 1 - Math.min(s, w - s), P.ROOF[i % P.ROOF.length], Math.max(1, w + 2 - s * 2), 1);
+    for (let s = 0; s < 3; s++) px(hx - 1 + s, base - h - 1 - s, P.ROOF[i % P.ROOF.length], w + 2 - s * 2, 1);
     if (i % 2 === 0) px(hx + w - 2, base - h - 5, wall, 1, 3); // chimney
   }
 
@@ -147,7 +173,7 @@ function paintStatic(L: Layout) {
     const tx = Math.round(L.W * 0.6 + i * (L.W * 0.035) + r() * 3);
     const tb = Math.round(L.horizon - 4 - ridge(tx + 40, L.W, 4.1, 8 * k)) + 1;
     const th = 5 + Math.round(r() * 5);
-    for (let y = 0; y < th; y++) px(tx - Math.floor((y / th) * 2.5), tb - y, y % 3 === 0 ? MID_HI : "#1a221d", 1 + Math.floor((y / th) * 5), 1);
+    for (let y = 0; y < th; y++) px(tx - Math.floor((y / th) * 2.5), tb - y, y % 3 === 0 ? P.MID_HI : P.TREE, 1 + Math.floor((y / th) * 5), 1);
   }
 
   // Lake between the hills and the near bank: sky colours, darker.
@@ -155,22 +181,22 @@ function paintStatic(L: Layout) {
     for (let x = 0; x < L.W; x++) {
       const t = (y - L.horizon) / (L.shore - L.horizon);
       const lake = Math.round(L.horizon + 2 + ridge(x, L.W, 9.2, 2));
-      if (y >= lake) px(x, y, WATER[Math.min(2, Math.floor(t * 3))]);
+      if (y >= lake) px(x, y, P.WATER[Math.min(2, Math.floor(t * 3))]);
     }
   // Moon's reflection column
-  for (let y = L.horizon + 5; y < L.shore - 2; y += 2) px(mx - 1 + ((y >> 1) % 3), y, "#59606a", 2 + ((y >> 2) % 2), 1);
+  for (let y = L.horizon + 5; y < L.shore - 2; y += 2) px(mx - 1 + ((y >> 1) % 3), y, P.GLINT, 2 + ((y >> 2) % 2), 1);
 
   // Near bank, where the cast stands.
   for (let x = 0; x < L.W; x++) {
     const top = Math.round(L.shore - 2 - ridge(x + 13, L.W, 2.2, 2.5));
-    for (let y = top; y < L.H; y++) px(x, y, y === top ? GRASS : y < top + 3 ? NEAR_HI : NEAR);
+    for (let y = top; y < L.H; y++) px(x, y, y === top ? P.GRASS : y < top + 3 ? P.NEAR_HI : P.NEAR);
   }
   // Grass tufts and pebbles on the bank (static detail; motion stays rare).
   for (let i = 0; i < L.W / 3; i++) {
     const x = Math.floor(r() * L.W);
     const top = Math.round(L.shore - 2 - ridge(x + 13, L.W, 2.2, 2.5));
-    px(x, top - 1, GRASS);
-    if (r() > 0.6) px(x + 1, top - 2, GRASS);
+    px(x, top - 1, P.GRASS);
+    if (r() > 0.6) px(x + 1, top - 2, P.GRASS);
   }
   return c;
 }
@@ -183,8 +209,14 @@ export function LivingScene({
   className = "",
   cast = 4,
   actors,
+  time = "day",
+  sky = true,
 }: {
+  /** false: leave the sky transparent so the scene stands on the page's colour field. */
+  sky?: boolean;
   variant?: Variant;
+  /** "day": the warm Bright Adventure afternoon (default). "dusk": night, for nocturnal moments. */
+  time?: "day" | "dusk";
   className?: string;
   cast?: number;
   /** Sprite images to stand on the bank instead of the default cast (Character Studio). They hop once when they arrive. */
@@ -197,9 +229,10 @@ export function LivingScene({
     const canvas = ref.current;
     if (!canvas) return;
     const g = canvas.getContext("2d")!;
+    const P = PALETTES[time];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduced";
 
-    let L: Layout = layoutFor(300, 300, variant);
+    let L: Layout = layoutFor(300, 300, variant, sky);
     let still: HTMLCanvasElement | null = null;
     let windows: Window[] = [];
     let flies: Firefly[] = [];
@@ -216,14 +249,14 @@ export function LivingScene({
 
     const build = () => {
       const box = canvas.parentElement!.getBoundingClientRect();
-      L = layoutFor(box.width, box.height, variant);
-      const s = scaleFor(box.height, variant);
+      L = layoutFor(box.width, box.height, variant, sky);
+      const s = scaleFor(box.height, variant, sky);
       canvas.width = L.W;
       canvas.height = L.H;
       // Whole-pixel scale; the last partial art-pixel is cropped by the parent.
       canvas.style.width = `${L.W * s}px`;
       canvas.style.height = `${L.H * s}px`;
-      still = paintStatic(L);
+      still = paintStatic(L, P, sky);
       const r = rng(11);
       stars = Array.from({ length: Math.round(L.W / 6) }, () => ({ x: Math.floor(r() * L.W), y: Math.floor(r() * L.horizon * 0.62), tw: r() }));
       // Lit windows: found by sampling house walls from the static layer.
@@ -233,7 +266,7 @@ export function LivingScene({
         for (let y = Math.round(L.horizon * 0.6); y < L.horizon; y++) {
           const [rr, gg, bb] = sg.getImageData(x, y, 1, 1).data;
           const hex = `#${[rr, gg, bb].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
-          if (WALL.includes(hex) && r() > 0.55) {
+          if (P.WALL.includes(hex) && r() > 0.55) {
             windows.push({ x, y: y + 1, phase: r() });
             break;
           }
@@ -265,13 +298,14 @@ export function LivingScene({
     const draw = () => {
       if (!still) return;
       g.imageSmoothingEnabled = false;
+      g.clearRect(0, 0, L.W, L.H);
       g.drawImage(still, 0, 0);
       const t = frame / 12; // seconds at 12 fps
 
       // Stars: a few twinkle (one-frame dim) at a time.
-      for (const s of stars) {
+      if (P.STARS) for (const s of stars) {
         const on = reduce || Math.sin(t * 0.9 + s.tw * 40) > -0.85;
-        g.fillStyle = on ? STAR : "#5a6068";
+        g.fillStyle = on ? P.STAR : P.STAR_DIM;
         g.fillRect(s.x, s.y, 1, 1);
       }
 
@@ -288,7 +322,7 @@ export function LivingScene({
           [0.08, 0.9],
         ];
         rows.forEach(([a, b], ry) => {
-          g.fillStyle = ry < 2 ? CLOUD[1] : CLOUD[0];
+          g.fillStyle = ry < 2 ? P.CLOUD[1] : P.CLOUD[0];
           g.fillRect(x + Math.round(w * a), y + ry, Math.round(w * (b - a)), 1);
         });
       }
@@ -296,12 +330,12 @@ export function LivingScene({
       // Windows: warm, and now and then one flickers.
       for (const w of windows) {
         const flick = !reduce && Math.sin(t * 2.1 + w.phase * 60) > 0.97;
-        g.fillStyle = flick ? WINDOW_DIM : WINDOW;
+        g.fillStyle = flick ? P.WINDOW_DIM : P.WINDOW;
         g.fillRect(w.x, w.y, 1, 1);
       }
 
       // Lake shimmer: short highlight dashes slide slowly along the water.
-      g.fillStyle = "#3b4552";
+      g.fillStyle = P.SHIMMER;
       for (let i = 0; i < Math.round(L.W / 18); i++) {
         const y = L.horizon + 5 + ((i * 7) % Math.max(4, L.shore - L.horizon - 7));
         const x = Math.round(((i * 37 + (reduce ? 0 : t * (3 + (i % 3)))) % (L.W + 8)) - 4);
@@ -318,7 +352,7 @@ export function LivingScene({
         const breathe = hop || (!reduce && Math.floor(t + i * 0.7) % 4 === 0 && (frame + i * 3) % 12 < 5 ? 1 : 0);
         const faceLeft = pointer.x >= 0 ? pointer.x < s.x : i % 2 === 1;
         // Soft shadow
-        g.fillStyle = "rgba(0,0,0,0.35)";
+        g.fillStyle = P.SHADOW;
         g.fillRect(s.x - 7, top + 1, 14, 1);
         g.save();
         if (faceLeft) {
@@ -335,22 +369,22 @@ export function LivingScene({
       {
         const lx = Math.round(L.W * (actorKey ? 0.7 : L.W < 360 ? 0.92 : 0.75));
         const top = Math.round(L.shore - 2 - ridge(lx + 13, L.W, 2.2, 2.5));
-        g.fillStyle = "#2b2f2c";
+        g.fillStyle = P.POST;
         g.fillRect(lx, top - 22, 1, 22);
         g.fillRect(lx - 1, top - 23, 3, 1);
         const stutter = !reduce && Math.sin(t * 1.7) > 0.985;
         const glow = stutter ? 0 : reduce ? 1 : 0.75 + 0.25 * Math.sin(t * 0.8);
-        g.fillStyle = stutter ? WINDOW_DIM : WINDOW;
+        g.fillStyle = stutter ? P.LAMP_DIM : P.LAMP;
         g.fillRect(lx - 1, top - 26, 3, 3);
         // Dithered halo, two rings, alpha follows the breathing
-        g.fillStyle = `rgba(217,166,107,${0.16 * glow})`;
+        g.fillStyle = `rgba(${P.GLOW},${0.16 * glow})`;
         for (let y = -6; y <= 6; y++)
           for (let x = -6; x <= 6; x++) {
             const d = Math.hypot(x, y);
             if (d > 2 && d < 6.5 && (x + y) % 2 === 0) g.fillRect(lx + x, top - 25 + y, 1, 1);
           }
         // Light pooled on the ground
-        g.fillStyle = `rgba(217,166,107,${0.1 * glow})`;
+        g.fillStyle = `rgba(${P.GLOW},${0.1 * glow})`;
         g.fillRect(lx - 6, top, 13, 1);
       }
 
@@ -362,7 +396,7 @@ export function LivingScene({
           const x = Math.floor(rr() * L.W);
           const h = 3 + Math.floor(rr() * 7);
           const lean = gust && rr() > 0.3 ? 1 : 0;
-          g.fillStyle = rr() > 0.5 ? "#1f2a22" : "#18201b";
+          g.fillStyle = rr() > 0.5 ? P.REEDS[0] : P.REEDS[1];
           for (let y = 0; y < h; y++) g.fillRect(x + (y > h * 0.55 ? lean : 0), L.H - 1 - y, 1, 1);
         }
       }
@@ -386,7 +420,7 @@ export function LivingScene({
           f.y += (ty - f.y) * 0.05;
         }
         const lit = reduce || Math.sin(f.ph * 3) > -0.2;
-        g.fillStyle = lit ? FIREFLY : FIREFLY_DIM;
+        g.fillStyle = lit ? P.FIREFLY : P.FIREFLY_DIM;
         g.fillRect(Math.round(f.x), Math.round(f.y), 1, 1);
       }
     };
@@ -431,7 +465,7 @@ export function LivingScene({
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
     };
-  }, [variant, cast, actorKey]);
+  }, [variant, cast, actorKey, time, sky]);
 
   return (
     <div className={`absolute inset-0 overflow-hidden ${className}`}>

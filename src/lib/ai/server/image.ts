@@ -1,4 +1,5 @@
 import "server-only";
+import { ART_NEGATIVE, CHARACTER_RULES, ITEM_RULES, WORLD_OUTFIT } from "@/lib/art/direction";
 import OpenAI, { toFile } from "openai";
 import { IMAGE_MODEL, IMAGE_PROVIDER, imageConfigured } from "./config";
 import { AiError } from "./claude";
@@ -145,34 +146,18 @@ export function getImageProvider(): ImageProvider {
   throw new AiError("not_configured", `Unknown IMAGE_PROVIDER "${IMAGE_PROVIDER}"`);
 }
 
-const WORLD_STYLE: Record<string, string> = {
-  "western-fantasy": "fits a storybook western-fantasy adventure (tunics, cloaks, leather boots and belts)",
-  modern: "fits a cozy modern city",
-  "ancient-china": "fits a cozy ancient-Chinese courtyard town",
-  otherworld: "fits a whimsical pastel dreamland of floating islands",
-};
+const WORLD_STYLE: Record<string, string> = WORLD_OUTFIT;
 
-/** Art direction from docs/DESIGN_SYSTEM.md, so results match the game's sprites. */
+/** One character style for every world, from lib/art/direction.ts (the same rules the maps follow). */
 export function spritePrompt(opts: { appearance: string; world: string | null }) {
   return [
-    "Redraw the person or character in the reference image as a single full-body pixel-art game sprite.",
+    "Redraw the person or character in the reference image as a single full-body pixel-art game sprite for a mature narrative adventure game.",
     "Keep what makes them recognizable: hairstyle and hair color, face shape, skin tone, key clothing pieces and their colors, accessories.",
     opts.appearance.trim() ? `Player's description of their appearance (follow it where it differs): ${opts.appearance.trim().slice(0, 500)}` : "",
-    ...(opts.world === "western-fantasy"
-      ? [
-          // Matches the Western Fantasy map kit (PIXEL_ART_STYLE_GUIDE.md §17) and the default cast.
-          "Style: handcrafted adventure-RPG pixel art in a three-quarter top-down view. Chibi proportions about 2.5 heads tall, small dark eyes with a warm highlight.",
-          "Standing pose, facing the viewer with a slight top-down view, arms relaxed at the sides, feet together at the bottom. One character only, centered, filling most of the height.",
-          "Large clean pixel clusters on a coarse grid (as if drawn at 32×32 and scaled up), a 1-pixel dark warm brown outline (#24180f) around the silhouette, never pure black.",
-          "Earthy adventurer palette (cloth, leather, wool: teal, crimson, olive, ochre, warm browns), at most about 12 colors, 3-tone hue-shifted shading lit from the top-left: shadows deep and warm, highlights golden.",
-        ]
-      : [
-          "Style: charming, lighthearted 16-bit pixel art. Chibi proportions about 2 heads tall, big head, simple dot eyes with a small white shine, soft blush.",
-          "Standing pose, facing the viewer straight on with a very slight top-down view, arms relaxed at the sides, feet together at the bottom. One character only, centered, filling most of the height.",
-          "Large clean pixel clusters on a coarse grid (as if drawn at 32×32 and scaled up), a 1-pixel soft violet outline (#5b4a86) around the silhouette, never pure black.",
-          "Soft but colorful pastel palette, at most about 12 colors, 3-tone hue-shifted shading lit from the top-left: shadows cooler, highlights warmer.",
-        ]),
-    "No anti-aliasing, no gradients, no blur, no dithering noise, no text, no shadow on the ground, no background: fully transparent background.",
+    CHARACTER_RULES,
+    "Standing pose facing the viewer, arms relaxed at the sides, feet together at the bottom. One character only, centered, filling most of the height.",
+    "No text, no shadow on the ground, no background: fully transparent background.",
+    `Avoid: ${ART_NEGATIVE.slice(0, 6).join("; ")}.`,
     opts.world ? `The outfit ${WORLD_STYLE[opts.world] ?? "fits the game world"}, but keep the reference's clothing recognizable.` : "",
   ]
     .filter(Boolean)
@@ -185,8 +170,7 @@ export function giftPrompt(opts: { name: string; description: string; world: str
     "Draw ONE small object as a pixel-art game inventory item, centered, filling most of the square.",
     `The item is a gift called: "${opts.name.trim().slice(0, 40)}".`,
     opts.description.trim() ? `The player describes it as: "${opts.description.trim().slice(0, 240)}".` : "",
-    "Style: charming, cozy 16-bit pixel art, as if drawn at 32×32 and scaled up: large clean pixel clusters, a 1-pixel soft violet outline (#5b4a86), never pure black.",
-    "Soft pastel palette, at most about 10 colors, simple 3-tone shading lit from the top-left.",
+    ITEM_RULES,
     "No characters or people, no hands, no text or letters, no ground shadow, no background: fully transparent background.",
     opts.world ? `It ${WORLD_STYLE[opts.world] ?? "fits the game world"}.` : "",
   ]

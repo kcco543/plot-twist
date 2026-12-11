@@ -43,8 +43,11 @@
     "note": "Only the interface changes. Your characters and stories stay in the language you wrote them in."
   },
   "title": {
-    "tagline1": "You create the characters.",
-    "tagline2": "They create the chaos.",
+    "tagline1": "Create the characters.",
+    "tagline2": "Let their stories unfold.",
+    "worldsHeading": "Four worlds to begin in",
+    "worldsBody": "Pick one, fill it with people, and see what they do when you are not looking.",
+    "worldsCta": "Choose a world",
     "subtitle": "",
     "start": "Start Game",
     "load": "Load Game",
@@ -632,6 +635,9 @@
     "character": "1 character"
   },
   "myWorlds": {
+    "more": "More",
+    "otherWorlds": "Your other worlds",
+    "latest": "Last played {when}",
     "heading": "My Worlds",
     "intro": "Every world keeps its own characters, relationships, memories, maps and story. Nothing in one world ever changes another.",
     "create": "Create New World",

@@ -26,9 +26,9 @@
   font-weight: 500;
   transition: background-color 120ms ease, color 120ms ease;
 }
-.cine-quiet:hover:not(:disabled) { background: var(--lp-raised); color: var(--color-ink); }
+.cine-quiet:hover:not(:disabled) { background: rgb(39 60 61 / 0.08); color: var(--color-ink); }
 .cine-quiet:disabled { color: var(--lp-text-faint); cursor: not-allowed; }
-.cine-quiet[aria-pressed="true"], .cine-quiet[aria-selected="true"] { color: var(--color-ink); background: var(--lp-raised); }
+.cine-quiet[aria-pressed="true"], .cine-quiet[aria-selected="true"] { color: var(--color-ink); background: rgb(39 60 61 / 0.08); }
 
 .cine-primary {
   display: inline-flex;
@@ -37,15 +37,18 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 20px;
-  border-radius: 4px;
-  background: var(--lp-sage);
-  color: var(--lp-sage-ink);
+  border: 2px solid var(--ba-ink);
+  border-radius: 8px;
+  background: var(--ba-sun);
+  color: var(--ba-ink);
+  box-shadow: 0 3px 0 var(--ba-ink);
   font-size: 0.9375rem;
-  font-weight: 600;
-  transition: background-color 120ms ease;
+  font-weight: 700;
+  transition: background-color 120ms ease, transform 100ms ease, box-shadow 100ms ease;
 }
-.cine-primary:hover:not(:disabled) { background: var(--lp-sage-hi); }
-.cine-primary:disabled { background: var(--lp-raised); color: var(--lp-text-faint); cursor: not-allowed; }
+.cine-primary:hover:not(:disabled) { background: var(--ba-sun-hi); }
+.cine-primary:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ba-ink); }
+.cine-primary:disabled { background: var(--lp-raised); border-color: var(--lp-line-strong); box-shadow: none; color: var(--lp-text-faint); cursor: not-allowed; }
 
 .cine-quiet:focus-visible,
 .cine-primary:focus-visible { outline: 2px solid var(--lp-sage); outline-offset: 2px; }
@@ -55,4 +58,8 @@
 
 /* Journal tabs follow the shared tab style: text with a sage underline. */
 .cine-quiet[role="tab"] { border-radius: 0; background: transparent; margin-bottom: -1px; }
-.cine-quiet[role="tab"][aria-selected="true"] { background: transparent; box-shadow: inset 0 -2px 0 var(--lp-sage); }
+.cine-quiet[role="tab"][aria-selected="true"] { background: transparent; box-shadow: inset 0 -3px 0 var(--ba-teal); }
+
+/* ---- Bright Adventure: the stage sits in its world's own light (lib/theme/worldTone.ts) ---- */
+/* The page around the stage takes the world's light tint (set on <main>); the map itself is never framed or filtered. */
+[data-cinema] [data-play-bar] h1 { font-family: var(--font-story); font-size: 1.25rem; font-weight: 700; font-variation-settings: "SOFT" 100, "opsz" 36; color: var(--world-deep, var(--ba-ink)); }

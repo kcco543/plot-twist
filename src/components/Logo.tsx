@@ -20,7 +20,7 @@ export function Logo({ size = "lg" }: { size?: "sm" | "lg" }) {
   const subtitle = t("title.subtitle");
   return (
     <div className="lp-logo flex select-none flex-col items-start">
-      <h1 aria-label="PLOT TWIST!" className="font-brand text-[44px] font-normal leading-[0.92] tracking-[0.01em] text-ink min-[400px]:text-[52px] sm:text-[84px] lg:text-[104px]">
+      <h1 aria-label="PLOT TWIST!" className="font-brand text-[44px] font-normal leading-[0.92] tracking-[0.01em] text-ink min-[400px]:text-[52px] sm:text-[72px] lg:text-[88px]">
         <span className="block">PLOT</span>
         <span className="block">
           TWIST<span className="lp-logo-bang inline-block text-label">!</span>

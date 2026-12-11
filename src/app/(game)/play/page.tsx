@@ -85,6 +85,7 @@ import { FIRST_SCENE_ID, activeScene, addMarker, addScene, connect, linkAt, link
 import { travel as travelScenes } from "@/lib/explore/scenes";
 import { generateSceneMap, useMapStudio } from "@/lib/mapGenerator";
 import { kitSupports } from "@/lib/mapgen";
+import { worldToneStyle } from "@/lib/theme/worldTone";
 import { mapDisplayName, sceneForMap } from "@/lib/scene/useScene";
 import { nearestFree, spawnPoints } from "@/lib/stage/path";
 import { roomSize as roomSizeOf } from "@/lib/stage/room";
@@ -1437,7 +1438,7 @@ export default function PlayPage() {
   };
 
   return (
-    <main data-cinema data-layout="wide" className="flex flex-1 flex-col" style={{ paddingBottom: `max(${PAGE_BOTTOM_GAP}px, env(safe-area-inset-bottom, 0px))` }}>
+    <main data-cinema data-layout="wide" data-world-tone={world.id} className="flex flex-1 flex-col bg-[var(--world-tint)]" style={{ ...worldToneStyle(world.id), paddingBottom: `max(${PAGE_BOTTOM_GAP}px, env(safe-area-inset-bottom, 0px))` }}>
       {/* Slim bar: where you are, the Journal and the Menu. Nothing else competes with the scene. */}
       <header className="flex h-14 shrink-0 items-center gap-2 px-3 sm:px-6" data-play-bar>
         <div className="flex min-w-0 flex-1 items-baseline gap-3">

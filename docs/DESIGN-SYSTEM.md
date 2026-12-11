@@ -1,5 +1,7 @@
 # PLOT TWIST! design system: Living Pixels (v2)
 
+> **v3 update:** colour, type and generated-art rules changed in [BRIGHT-ADVENTURE.md](BRIGHT-ADVENTURE.md). Structure, components and motion below still apply.
+
 > Rich illustrations. Quiet interfaces. Meaningful motion.
 
 Living Pixels is the one visual language for every PLOT TWIST! screen: the title cover, World Selection, Character Studio, World Builder, Map Lab, Play, the Journal, the Character Library, My Worlds, Settings and every dialog. It replaces the "Pastel daylight" system ([DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), kept only for its pixel-art asset standards).

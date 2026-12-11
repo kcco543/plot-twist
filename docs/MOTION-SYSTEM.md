@@ -33,8 +33,8 @@ No animation library was added. Everything is CSS keyframes and transitions, plu
 | `--dur-hover` | 150ms | Hover colour and border, tile lift |
 | `--dur-menu` | 220ms | Menus, popovers, disclosure sections, backdrop fade |
 | `--dur-dialog` | 300ms | Dialog rise, phone bottom sheet |
-| `--dur-page` | 400ms | Page content settling, collection stagger |
-| `--dur-pixel` | 520ms | Pixel transition reveal (cover: 420ms) |
+| `--dur-page` | 280ms | Page content settling, collection stagger |
+| `--dur-pixel` | 300ms | Pixel transition reveal (cover: 240ms) |
 | `--dur-story` | 760ms | Each word of a title, tagline or character name |
 | Ambient loops | 4–60s | Breathing 4.2s, world lights 5.5s, clouds about 60s |
 
@@ -72,10 +72,10 @@ The living scene draws at **12 fps** (stepped, like the sprites). It pauses when
 
 One gesture for every change of place:
 
-- **Arrival** (every route change): the window starts covered in `--lp-canvas` squares, about 22 across, never smaller than 28px. They clear in a diagonal sweep (top-left to bottom-right, 70% position and 30% random, so the edge is ragged) in **8 visible steps over 520ms**.
-- **Departure** (`pixelCover()`): the same squares fill in over 420ms before an important jump. It is used for **Play the demo**, **Continue**, and **moving between locations in Play**.
+- **Arrival** (every route change): the window starts covered in `--lp-canvas` squares, about 22 across, never smaller than 28px. They clear in a diagonal sweep (top-left to bottom-right, 70% position and 30% random, so the edge is ragged) in **8 visible steps over 300ms**.
+- **Departure** (`pixelCover()`): the same squares fill in over 240ms before an important jump. It is used for **Play the demo**, **Continue**, and **moving between locations in Play**.
 
-Underneath, the new screen's content settles 8px upward over 400ms (`.lp-page-in`).
+Underneath, the new screen's content settles 8px upward over 280ms (`.lp-page-in`).
 
 Because the cell size, direction and step count never change, going home, entering the game, changing world or walking through a door all read as the same motion.
 
