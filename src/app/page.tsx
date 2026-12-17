@@ -1,7 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { MyWorlds, byLastPlayed, useContinueWorld, useCreateWorld } from "@/components/worlds/MyWorlds";
 import { useWorldName } from "@/components/worlds/worldNames";
 import { Logo } from "@/components/Logo";
@@ -10,34 +9,30 @@ import { SettingsModal } from "@/components/SettingsModal";
 import { SyncBadge } from "@/components/sync/SyncBadge";
 import { PixelButton, PixelLink } from "@/components/ui/PixelButton";
 import { Sparkle } from "@/components/ui/Deco";
-import { Panel } from "@/components/ui/Panel";
-import { HomeStory } from "@/components/HomeStory";
-import { CastParade } from "@/components/CastParade";
+import { HomeCast } from "@/components/HomeCast";
 import { BetaPanel } from "@/components/BetaPanel";
 import { titleArt } from "@/assets/manifest";
 import { useWorldIndex } from "@/lib/saves/worldSaves";
+import { useSettings } from "@/lib/settingsStore";
+import { useReducedMotion } from "@/lib/stage/useStage";
 import { useI18n } from "@/i18n";
-import { findDemoWorldId, playDemo } from "@/lib/demo/demoWorld";
 
 export default function TitleScreen() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const index = useWorldIndex();
   const nameOf = useWorldName();
   const create = useCreateWorld();
   const continueWorld = useContinueWorld();
-  const last = [...index.worlds].sort(byLastPlayed)[0] ?? null;
+  const reducedMotion = useReducedMotion(useSettings().reduceMotion);
   // Read after hydration (the save index only exists in the browser).
-  const router = useRouter();
-  const startDemo = () => {
-    if (playDemo(locale)) router.push("/play");
-  };
-  const demoId = useMemo(() => (index.worlds.length ? findDemoWorldId() : null), [index]);
+  const last = [...index.worlds].sort(byLastPlayed)[0] ?? null;
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg">
-      <main className={`relative flex ${last ? "min-h-[86svh]" : "min-h-dvh"} flex-col overflow-hidden`}>
-        {/* Replaceable title art (src/assets/manifest.ts). Cropped, never stretched. */}
+      {/* The hero is exactly one screen tall, so the cast always stands on the visible grass. */}
+      <main className="relative flex min-h-svh flex-col overflow-hidden">
+        {/* Replaceable title art (src/assets/manifest.ts). Cropped, never stretched; its ground sits at the bottom. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={titleArt.src} alt="" aria-hidden className="pixelated pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom" />
 
@@ -47,7 +42,7 @@ export default function TitleScreen() {
           <LanguageSwitch />
         </div>
 
-        <div className="content-grid relative z-10 flex flex-1 flex-col items-center justify-center pt-8 pb-28 sm:pb-36">
+        <div className="content-grid relative z-10 flex flex-1 flex-col items-center justify-center pt-4 pb-4">
           <div className="relative">
             <Logo />
             <span aria-hidden className="pointer-events-none absolute inset-0 text-white">
@@ -56,60 +51,44 @@ export default function TitleScreen() {
               <Sparkle size={12} twinkle delay={1400} className="absolute -bottom-2 left-1/4 text-pink-hi" />
             </span>
           </div>
-          <p className="mt-7 max-w-md text-center font-head text-lg font-semibold leading-snug text-ink sm:mt-9 sm:text-2xl">
+          <p className="mt-5 max-w-md text-center font-head text-lg font-semibold leading-snug text-ink sm:mt-7 sm:text-2xl">
             {t("title.tagline1")}
             <br />
             <span className="text-rose">{t("title.tagline2")}</span>
           </p>
 
-          {/* The menu is a storybook window: the same Panel + nameplate tab as the in-game screens. */}
-          <Panel as="div" title={t("title.menuTab")} sparkles className="mt-9 w-full max-w-[22rem] sm:mt-11">
-            <nav aria-label={t("title.menu")} className="flex flex-col items-stretch gap-3">
-              {last ? (
+          {/* Two ways in: play a ready-made story (no account, setup or AI), or make your own world. */}
+          <nav aria-label={t("title.menu")} className="mt-7 flex w-full max-w-[22rem] flex-col items-stretch gap-3 sm:mt-9">
+            <PixelLink href="/story" variant="primary" size="lg" icon="play" data-play-story>
+              {t("home.playStory")}
+            </PixelLink>
+            <PixelButton variant="magic" size="md" icon="plus" onClick={create}>
+              {t("title.createOwn")}
+            </PixelButton>
+            {last && (
+              <PixelButton variant="calm" size="md" icon="undo" onClick={() => continueWorld(last.id)}>
+                <span className="block max-w-[15rem] truncate">{t("myWorlds.continueLast", { name: nameOf(last) })}</span>
+              </PixelButton>
+            )}
+            <div className="home-links mt-1 flex flex-wrap items-center justify-center gap-x-1 gap-y-1 font-label text-xs uppercase">
+              {last && (
                 <>
-                  <PixelButton variant="primary" size="lg" icon="play" onClick={() => continueWorld(last.id)}>
-                    <span className="block max-w-[14rem] truncate">{t("myWorlds.continueLast", { name: nameOf(last) })}</span>
-                  </PixelButton>
-                  <div className="grid grid-cols-2 gap-3">
-                    <PixelButton variant="magic" size="md" icon="plus" onClick={create} className="px-1">
-                      {t("common.new")}
-                    </PixelButton>
-                    <PixelLink href="#my-worlds" variant="calm" size="md" icon="down" className="whitespace-nowrap px-1">
-                      {t("myWorlds.heading")}
-                    </PixelLink>
-                  </div>
-                  {demoId !== last.id && (
-                    <PixelButton variant="calm" size="md" icon="star" onClick={startDemo} data-play-demo>
-                      {t("quickstart.play")}
-                    </PixelButton>
-                  )}
-                </>
-              ) : (
-                <>
-                  {/* First visit: one obvious way in. The demo needs no account, setup or AI. */}
-                  <PixelButton variant="primary" size="lg" icon="play" onClick={startDemo} data-play-demo>
-                    {t("quickstart.play")}
-                  </PixelButton>
-                  <PixelButton variant="magic" size="md" icon="plus" onClick={create}>
-                    {t("title.createOwn")}
-                  </PixelButton>
+                  <a href="#my-worlds" className="home-link">{t("myWorlds.heading")}</a>
+                  <span aria-hidden>·</span>
                 </>
               )}
-              <HomeStory onPlay={startDemo} />
-              <PixelLink href="/library" variant="accent" size="md" icon="book">
-                {t("library.menu")}
-              </PixelLink>
-              <PixelButton size="md" variant="secondary" icon="gear" onClick={() => setSettingsOpen(true)}>
-                {t("title.settings")}
-              </PixelButton>
-            </nav>
-          </Panel>
-
-          <a href="#beta" className="mt-6 bg-surface/80 px-2 py-1 font-label text-xs uppercase text-ink underline decoration-dotted underline-offset-4">
-            {t("beta.title")} · {t("beta.howTo")} ↓
-          </a>
+              <a href="/library" className="home-link">{t("library.menu")}</a>
+              <span aria-hidden>·</span>
+              <button type="button" className="home-link" onClick={() => setSettingsOpen(true)}>{t("title.settings")}</button>
+              <span aria-hidden>·</span>
+              <a href="#beta" className="home-link">{t("beta.title")}</a>
+            </div>
+          </nav>
         </div>
-        <CastParade />
+
+        <div className="relative z-10 pb-[max(6px,env(safe-area-inset-bottom,0px))]">
+          <HomeCast reducedMotion={reducedMotion} />
+        </div>
       </main>
 
       <section id="beta" aria-label={t("beta.title")} className="paper-band scroll-mt-4">
