@@ -2,6 +2,7 @@ import "server-only";
 import OpenAI, { toFile } from "openai";
 import { IMAGE_MODEL, IMAGE_PROVIDER, imageConfigured } from "./config";
 import { AiError } from "./claude";
+import { geminiProvider } from "./gemini";
 
 /**
  * IMAGE GENERATION ADAPTER
@@ -142,6 +143,7 @@ const openaiProvider: ImageProvider = {
 export function getImageProvider(): ImageProvider {
   if (!imageConfigured()) throw new AiError("not_configured", "No image generation API is configured");
   if (IMAGE_PROVIDER === "openai") return openaiProvider;
+  if (IMAGE_PROVIDER === "gemini") return geminiProvider;
   throw new AiError("not_configured", `Unknown IMAGE_PROVIDER "${IMAGE_PROVIDER}"`);
 }
 

@@ -5,6 +5,8 @@ import "server-only";
  * (.env.local in development) and never sent to the browser.
  *   ANTHROPIC_API_KEY   dialogue, story wording, personality analysis (Claude)
  *   OPENAI_API_KEY      pixel character + map generation (OpenAI image model)
+ *   GEMINI_API_KEY      optional second image provider, only with IMAGE_PROVIDER=gemini
+ *                       and GEMINI_IMAGE_MODEL (paid; see gemini.ts)
  * Optional: OPENAI_IMAGE_MODEL, IMAGE_PROVIDER, AI_DISABLED=1, AI_TALK_MOCK=1
  * (TEST replies in development only).
  *
@@ -20,13 +22,17 @@ export const TALK_MODEL = process.env.ANTHROPIC_TALK_MODEL || "claude-sonnet-5-5
 export const STORY_MODEL = process.env.ANTHROPIC_STORY_MODEL || "claude-haiku-5-5";
 /** Autonomous character-to-character conversations (one request writes a whole short exchange). */
 export const AUTO_TALK_MODEL = process.env.ANTHROPIC_AUTO_TALK_MODEL || STORY_MODEL;
-export const IMAGE_MODEL = process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.5-flare";
 export const IMAGE_PROVIDER = (process.env.IMAGE_PROVIDER || "openai").toLowerCase();
+export const IMAGE_MODEL = IMAGE_PROVIDER === "gemini" ? process.env.GEMINI_IMAGE_MODEL || "" : process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.5-flare";
 
 const disabled = () => process.env.AI_DISABLED === "1";
 
 export const textConfigured = () => !disabled() && Boolean(process.env.ANTHROPIC_API_KEY);
-export const imageConfigured = () => !disabled() && IMAGE_PROVIDER === "openai" && Boolean(process.env.OPENAI_API_KEY);
+export const imageConfigured = () =>
+  !disabled() &&
+  ((IMAGE_PROVIDER === "openai" && Boolean(process.env.OPENAI_API_KEY)) ||
+    // Gemini needs the key AND a deliberately chosen model (image generation is paid).
+    (IMAGE_PROVIDER === "gemini" && Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_IMAGE_MODEL)));
 
 /** Developer test double for conversations: never in production, never labelled as AI. */
 export const talkMock = () => process.env.AI_TALK_MOCK === "1" && process.env.NODE_ENV !== "production";

@@ -254,9 +254,9 @@ html[lang="zh-CN"] .font-display { font-weight: 400; }
 @keyframes body-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes body-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 @keyframes body-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1px); } 75% { transform: translateX(1px); } }
-@keyframes body-droop { 0%, 100% { transform: translateY(0); } 30%, 80% { transform: translateY(1px) scaleY(0.97); } }
-@keyframes body-tilt { 0%, 100% { transform: translateX(0); } 30%, 80% { transform: translateX(1px) skewX(-4deg); } }
-@keyframes body-stretch { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.07); } }
+@keyframes body-droop { 0%, 100% { transform: translateY(0); } 30%, 80% { transform: translateY(1px); } }
+@keyframes body-tilt { 0%, 100% { transform: translateX(0); } 30%, 80% { transform: translateX(1px); } }
+@keyframes body-stretch { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
 /* Explorable world: object actions (whole art pixels, stepped, so sprites stay crisp). */
 .body-climb { animation: body-climb 900ms steps(6) 1 both; }
 .body-push, .body-reach { animation: body-push 480ms steps(3) 1; }
