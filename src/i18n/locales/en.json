@@ -140,9 +140,11 @@
     "thisCharacter": "This character",
     "sections": {
       "identity": "Identity",
-      "inner": "Inner life",
-      "ties": "Ties, rules & canon",
-      "voice": "Values & voice"
+      "appearance": "Appearance",
+      "inner": "Personality",
+      "voice": "Values & voice",
+      "ties": "Story & relationships",
+      "rules": "Fears, rules & canon"
     },
     "portrait": {
       "title": "Portrait",
@@ -156,10 +158,10 @@
     },
     "tabsLabel": "Character sections",
     "tabs": {
-      "profile": "Written profile",
+      "profile": "Identity",
+      "look": "Appearance",
       "sliders": "Personality",
-      "analysis": "Behavior",
-      "look": "Look & sprite"
+      "story": "Story & relationships"
     },
     "methodsNote": "Describe your character in words, with sliders, or both. The two are saved separately and sliders never rewrite what you wrote.",
     "toReview": "{count} to review",
@@ -3890,7 +3892,7 @@
   },
   "polish": {
     "identityMore": "More identity details",
-    "advanced": "More character details"
+    "advanced": "More details"
   },
   "home": {
     "cast": {

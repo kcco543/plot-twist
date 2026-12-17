@@ -170,9 +170,8 @@
   .tip-hand.is-drag { animation: none; left: var(--x0); top: var(--y0); transform: translate(-30%, 0); }
   .tip-hand.is-tap, .tip-pulse { animation: none; }
 }
-/* Characters and objects on stage look touchable: a 1px lift and an outline in the world's accent on hover / keyboard focus. */
+/* Characters and objects on stage look touchable: an outline in the world's accent on hover / keyboard focus. */
 .actor-hit:hover > span:not([aria-hidden]), .actor-hit:focus-visible > span:not([aria-hidden]) {
-  transform: translateY(-1px);
   filter: drop-shadow(1px 0 0 var(--color-label)) drop-shadow(-1px 0 0 var(--color-label)) drop-shadow(0 1px 0 var(--color-label)) drop-shadow(0 -1px 0 var(--color-label));
 }
 

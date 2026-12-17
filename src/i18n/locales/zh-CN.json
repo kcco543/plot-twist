@@ -140,9 +140,11 @@
     "thisCharacter": "这个角色",
     "sections": {
       "identity": "身份",
-      "inner": "内心世界",
-      "ties": "关系、规则与设定",
-      "voice": "价值观与说话方式"
+      "appearance": "外观",
+      "inner": "性格",
+      "voice": "价值观与说话方式",
+      "ties": "故事与关系",
+      "rules": "恐惧、规则与设定"
     },
     "portrait": {
       "title": "头像",
@@ -156,10 +158,10 @@
     },
     "tabsLabel": "角色分区",
     "tabs": {
-      "profile": "文字设定",
+      "profile": "身份",
+      "look": "外观",
       "sliders": "性格",
-      "analysis": "行为",
-      "look": "外观与像素形象"
+      "story": "故事与关系"
     },
     "methodsNote": "可以用文字描述角色，也可以用滑块，或两者结合。两者分开保存，滑块永远不会改写你写的内容。",
     "toReview": "{count} 项待查看",
@@ -3890,7 +3892,7 @@
   },
   "polish": {
     "identityMore": "更多身份信息",
-    "advanced": "更多角色设定"
+    "advanced": "更多细节"
   },
   "home": {
     "cast": {
