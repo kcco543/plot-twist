@@ -123,29 +123,62 @@ export function analyzeSprite(px: Pixels): FaceMap {
   // The face sits in the upper half: look for skin from ~30% to ~55% of the sprite's height.
   const cx = Math.round((bounds.x0 + bounds.x1) / 2);
   const faceBox: Box = { x0: cx - 6, y0: bounds.y0 + Math.round(h * 0.3), x1: cx + 6, y1: bounds.y0 + Math.round(h * 0.5) };
-  const skin = dominant(px, faceBox, (c) => lum(c) > 95);
+  const skin = dominant(px, faceBox, (c) => lum(c) > 45 && !same(c, outline));
   const legY = bounds.y1 - Math.max(5, Math.round(h * 0.22));
   const base: FaceMap = { outline, skin, hair: null, cloth: null, eyes: null, mouth: null, neckY: bounds.y0 + Math.round(h * 0.5), legY, bounds, arm: null };
   if (!skin) return base;
 
-  // Eyes: dark pixels with skin on both sides in the same row (so hair and outline don't count).
+  // Eyes: pixels clearly darker than the skin, with skin on both sides in the same row (so hair and
+  // outline don't count). They are grouped into connected clusters; the eyes are the highest pair of
+  // small clusters, one each side of the middle (a mouth or a beard lower down is never an eye).
+  const darkLimit = Math.min(75, lum(skin) - 35);
   const isSkin = (x: number, y: number) => same(get(px, x, y), skin);
-  const hasSkinWithin = (x: number, y: number, dir: -1 | 1) => [1, 2, 3].some((d) => isSkin(x + dir * d, y));
-  const dark: { x: number; y: number; c: RGB }[] = [];
+  // Skin or its shading (a shaded cheek or the darker side of the face).
+  const skinLike = (x: number, y: number) => {
+    const c = get(px, x, y);
+    return !!c && !same(c, outline) && Math.abs(lum(c) - lum(skin)) < 30 && Math.abs(c[0] - skin[0]) < 48;
+  };
+  const hasSkinWithin = (x: number, y: number, dir: -1 | 1) => [1, 2, 3].some((d) => skinLike(x + dir * d, y));
+  const dark = new Set<number>();
   for (let y = faceBox.y0 - 2; y <= faceBox.y1 + 1; y++)
     for (let x = bounds.x0 + 1; x < bounds.x1; x++) {
       const c = get(px, x, y);
-      if (c && lum(c) < 75 && hasSkinWithin(x, y, -1) && hasSkinWithin(x, y, 1)) dark.push({ x, y, c });
+      if (c && lum(c) < darkLimit && hasSkinWithin(x, y, -1) && hasSkinWithin(x, y, 1)) dark.add(y * 32 + x);
     }
+  const clusters: { x: number; y: number }[][] = [];
+  const seen = new Set<number>();
+  for (const k of dark) {
+    if (seen.has(k)) continue;
+    const group: { x: number; y: number }[] = [];
+    const stack = [k];
+    seen.add(k);
+    while (stack.length) {
+      const q = stack.pop()!;
+      const qx = q % 32;
+      const qy = Math.floor(q / 32);
+      group.push({ x: qx, y: qy });
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+        const n = (qy + dy) * 32 + qx + dx;
+        if (dark.has(n) && !seen.has(n)) {
+          seen.add(n);
+          stack.push(n);
+        }
+      }
+    }
+    clusters.push(group);
+  }
   const toBox = (pts: { x: number; y: number }[]): Box | null =>
     pts.length ? { x0: Math.min(...pts.map((p) => p.x)), y0: Math.min(...pts.map((p) => p.y)), x1: Math.max(...pts.map((p) => p.x)), y1: Math.max(...pts.map((p) => p.y)) } : null;
-  let left = toBox(dark.filter((p) => p.x < cx));
-  let right = toBox(dark.filter((p) => p.x >= cx));
-  // Eyes are small; include the catch-light pixel inside each box.
-  const small = (b: Box | null) => !!b && b.x1 - b.x0 <= 3 && b.y1 - b.y0 <= 3;
-  if (!small(left) || !small(right)) {
-    left = right = null;
-  }
+  const small = (b: Box | null): b is Box => !!b && b.x1 - b.x0 <= 3 && b.y1 - b.y0 <= 3;
+  // Real eyes are at least two pixels; single dark pixels (a fringe tip) are only used if nothing else fits.
+  const pairUp = (minSize: number) => {
+    const boxes = clusters.filter((g) => g.length >= minSize).map(toBox).filter(small).sort((p, q) => p.y0 - q.y0);
+    for (const l of boxes.filter((b) => b.x1 < cx)) for (const r of boxes.filter((b) => b.x0 >= cx)) if (Math.abs(l.y1 - r.y1) <= 1) return [l, r] as const;
+    return null;
+  };
+  const pair = pairUp(2) ?? pairUp(1);
+  const left: Box | null = pair?.[0] ?? null;
+  const right: Box | null = pair?.[1] ?? null;
   const hairBox: Box = { x0: bounds.x0, y0: bounds.y0, x1: bounds.x1, y1: (left?.y0 ?? faceBox.y0) - 3 };
   const hair = dominant(px, hairBox, (c) => lum(c) >= 35 && !same(c, outline) && !same(c, skin));
 

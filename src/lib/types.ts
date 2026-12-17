@@ -51,6 +51,12 @@ export type CharacterArt = {
   /** 96×96 portrait (PNG data URL). */
   portrait: string;
   source: SpriteSource;
+  /**
+   * The avatar designer's layer recipe (lib/avatar/layers.ts), when the
+   * sprite was made there. Kept beside the flattened PNG so the avatar can be
+   * reopened and edited layer by layer. Older saves don't have it.
+   */
+  avatar?: import("./avatar/layers").AvatarLook;
 };
 export type SpriteSource = "ai" | "converted" | "edited";
 
