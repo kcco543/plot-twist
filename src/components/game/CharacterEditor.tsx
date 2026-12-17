@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Field } from "@/components/ui/Field";
 import { Panel } from "@/components/ui/Panel";
 import { PixelIcon } from "@/components/ui/PixelIcon";
@@ -79,6 +79,7 @@ export function CharacterEditor({
 }) {
   const { t, tx } = useI18n();
   const base = useId();
+  const [advanced, setAdvanced] = useState(false);
   const setTab = onTab;
   const conflicts = openConflicts(character).length;
 
@@ -110,8 +111,10 @@ export function CharacterEditor({
 
   const editText = (key: CharacterTextField) => {
     setTab("profile");
+    setAdvanced(true);
     requestAnimationFrame(() => {
       const el = document.querySelector<HTMLElement>(`[data-field="${key}"] textarea, [data-field="${key}"] input`);
+      el?.closest("details")?.setAttribute("open", "");
       el?.scrollIntoView({ block: "center" });
       el?.focus();
     });
@@ -137,12 +140,6 @@ export function CharacterEditor({
       />
 
       <TabPanel id="profile" base={base} active={tab === "profile"} className="flex flex-col gap-8">
-        <p className="flex items-start gap-2 text-base leading-snug text-ink-soft">
-          <PixelIcon name="lock" size={12} className="mt-1 shrink-0 text-label" />
-          <span>
-            {t("studio.methodsNote")} {t("character.lock.hint")}
-          </span>
-        </p>
         <Panel title={t("studio.sections.identity")}>
           <div className="flex flex-col gap-6 md:flex-row md:items-start">
             {library ? (
@@ -152,18 +149,22 @@ export function CharacterEditor({
             )}
             <div className="flex min-w-0 flex-1 flex-col gap-4">
               <div className="grid gap-4 sm:grid-cols-[1fr_9rem]">{IDENTITY.slice(0, 2).map(field)}</div>
-              {field(IDENTITY[2])}
-              <GenderFields character={character} onChange={onChange} />
               {field(IDENTITY[3])}
+              <details className="border-t border-line pt-2">
+                <summary className="px-focus cursor-pointer py-2 font-label text-xs text-label">{t("polish.identityMore")}</summary>
+                <div className="mt-2 flex flex-col gap-3">{field(IDENTITY[2])}<GenderFields character={character} onChange={onChange} /></div>
+              </details>
             </div>
           </div>
         </Panel>
-        {SECTIONS.map((s) => (
+        <Panel title={t("studio.sections.inner")}><div className="grid gap-4 md:grid-cols-2">{SECTIONS[0].fields.slice(0, 2).map(field)}</div></Panel>
+        <button type="button" className="px-focus flex items-center gap-2 border-b border-line py-3 text-left font-head font-semibold text-label" aria-expanded={advanced} onClick={() => setAdvanced(!advanced)}><PixelIcon name="down" size={12} className={advanced ? "rotate-180" : ""} />{t("polish.advanced")}</button>
+        {advanced && SECTIONS.map((s) => (
           <Panel key={s.title} title={tx(`studio.sections.${s.title}`)}>
-            <div className="grid gap-4 md:grid-cols-2">{s.fields.filter((f) => !(library && f.key === "relationships")).map(field)}</div>
+            <div className="grid gap-4 md:grid-cols-2">{(s.title === "inner" ? s.fields.slice(2) : s.fields).filter((f) => !(library && f.key === "relationships")).map(field)}</div>
           </Panel>
         ))}
-        <BoundaryEditor character={character} onChange={onChange} />
+        {advanced && <BoundaryEditor character={character} onChange={onChange} />}
       </TabPanel>
 
       <TabPanel id="sliders" base={base} active={tab === "sliders"}>

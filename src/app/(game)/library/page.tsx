@@ -60,9 +60,7 @@ export default function CharacterLibraryPage() {
   return (
     <>
       <main className="content-grid flex-1 pt-8 sm:pt-10">
-        <ScreenHeader kicker={t("library.kicker")} title={t("library.heading")}>
-          {t("library.intro")}
-        </ScreenHeader>
+        <ScreenHeader kicker={t("library.kicker")} title={t("library.heading")} />
 
         {!hydrated ? (
           <LoadingState label={t("common.loading")} />

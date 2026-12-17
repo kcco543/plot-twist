@@ -151,7 +151,7 @@ export function InteractionMenu({
                 disabled={off}
                 data-interaction={o.kind}
                 onClick={() => (o.kind === "talk" ? cb.current.onTalk?.() : cb.current.onPick(o.kind))}
-                className="px-focus group flex min-h-11 min-w-[4.75rem] items-center gap-2 py-1 pr-2.5 pl-1 text-left font-head text-[15px] font-bold text-ink transition-transform duration-75 enabled:hover:-translate-y-px enabled:active:translate-y-px disabled:cursor-not-allowed disabled:text-ink-mute"
+                className="px-focus group flex min-h-11 min-w-[4.75rem] items-center gap-2 py-1 pr-2.5 pl-1 text-left font-head text-[15px] font-bold text-ink transition-colors duration-75 enabled:hover:text-label enabled:active:translate-y-px disabled:cursor-not-allowed disabled:text-ink-mute"
                 style={{ background: o.tile, boxShadow: `inset 0 0 0 2px ${off ? "var(--color-line)" : "color-mix(in srgb, " + o.ink + " 35%, transparent)"}, inset 0 -3px 0 0 color-mix(in srgb, ${o.ink} 18%, transparent)` }}
               >
                 <span className="grid size-8 shrink-0 place-items-center bg-surface" style={{ color: off ? "var(--color-ink-mute)" : o.ink, boxShadow: "inset 0 0 0 2px var(--color-line)" }}>

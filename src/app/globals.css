@@ -309,9 +309,9 @@ html[data-crt="on"] body::after {
   }
   /* Soft offset shadow (lavender, not black). */
   .px-shadow { filter: drop-shadow(0 var(--shadow-off) 0 rgba(var(--shadow-rgb), 0.14)); }
-  .px-lift { transition: transform 100ms steps(2), filter 100ms steps(2); }
+  .px-lift { transition: filter 100ms steps(2); }
   @media (hover: hover) {
-    .px-lift:hover { transform: translateY(calc(var(--u) * -1)); filter: drop-shadow(0 calc(var(--u) * 3) 0 rgba(var(--shadow-rgb), 0.2)); }
+    .px-lift:hover { filter: brightness(1.04); }
   }
   /* Selected card: gold rim (frame) + soft butter halo. */
   .px-selected { filter: drop-shadow(0 0 0 var(--color-butter)) drop-shadow(0 calc(var(--u) * 2) 0 rgba(232, 184, 90, 0.45)); }
@@ -333,7 +333,7 @@ html[data-crt="on"] body::after {
     transition: transform 80ms steps(2), filter 80ms steps(2);
   }
   @media (hover: hover) {
-    .px-btn:hover:not(:disabled):not([aria-disabled="true"]) { transform: translateY(calc(var(--u) * -1)); filter: drop-shadow(0 calc(var(--u) * 2.5) 0 rgba(var(--shadow-rgb), 0.3)) brightness(1.04); }
+    .px-btn:hover:not(:disabled):not([aria-disabled="true"]) { filter: drop-shadow(0 calc(var(--u) * 1.5) 0 rgba(var(--shadow-rgb), 0.3)) brightness(1.08); }
   }
   .px-btn:active:not(:disabled):not([aria-disabled="true"]), .px-btn[data-pressed="true"] {
     transform: translateY(var(--u)); filter: none; border-image-source: var(--frame-pressed);
@@ -610,7 +610,11 @@ html[data-motion="reduced"] .skin-ambient { display: none; }
    TITLE SCREEN (brand skin only)
    ========================================================================== */
 /* Character parade on the hero's grass: 2-frame stepped bob, staggered, plus a 1u ground shadow. */
-.parade-actor { animation: bob 1.2s steps(2) infinite; animation-delay: var(--bob-delay, 0ms); }
+.parade-actor { transform: translateX(-50%); cursor: pointer; pointer-events: auto; }
+.parade-actor .parade-sprite { animation: bob 1.2s steps(2) infinite; animation-delay: var(--bob-delay, 0ms); }
+.parade-actor .parade-react { animation: parade-hop 650ms steps(4) 1; }
+@keyframes parade-hop { 0%,100% { transform: translateY(0); } 35% { transform: translateY(-16px); } 70% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .parade-actor .parade-sprite, .parade-actor .parade-react { animation: none; } }
 .parade-actor > img { position: relative; z-index: 1; }
 .parade-shadow {
   position: absolute; left: 22%; right: 22%; bottom: calc(var(--u) * 1); height: calc(var(--u) * 2);

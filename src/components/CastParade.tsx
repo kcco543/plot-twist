@@ -1,46 +1,37 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { characterArt } from "@/assets/manifest";
 import { useI18n } from "@/i18n";
 
-/**
- * Title screen: a row of the game's own placeholder characters standing on
- * the grass, so the first screen says "your characters live here" at a glance.
- * Decorative only (aria-hidden), whole-art-pixel scaling, stepped idle bob,
- * and one of them has a speech bubble. Reduced motion stops the bob.
- *
- * Positions are percentages of the hero's width, so the row spreads with the
- * window; phones show four of them, wider screens all six.
- */
-const SPOTS: { left: string; sprite: number; flip?: boolean; delay: number; phone?: boolean }[] = [
-  { left: "6%", sprite: 0, delay: 0 },
-  { left: "17%", sprite: 4, flip: true, delay: 380, phone: true },
-  { left: "28%", sprite: 2, delay: 760, phone: true },
-  { left: "66%", sprite: 1, flip: true, delay: 200, phone: true },
-  { left: "77%", sprite: 5, delay: 560, phone: true },
-  { left: "88%", sprite: 3, flip: true, delay: 940 },
+const SPOTS = [
+  { left: "6%", sprite: 0, delay: 0, flip: false, phone: false },
+  { left: "19%", sprite: 4, delay: 380, flip: true, phone: true },
+  { left: "35%", sprite: 2, delay: 760, flip: false, phone: true },
+  { left: "65%", sprite: 1, delay: 200, flip: true, phone: true },
+  { left: "81%", sprite: 5, delay: 560, flip: false, phone: true },
+  { left: "94%", sprite: 3, delay: 940, flip: true, phone: false },
 ];
 
 export function CastParade() {
-  const { t } = useI18n();
+  const { t, tl } = useI18n();
+  const [reaction, setReaction] = useState<{ index: number; count: number } | null>(null);
+  const lines = tl("polish.reactions");
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[3%] z-[5] h-0">
+    <div className="pointer-events-none absolute inset-x-0 bottom-[3%] z-[15] h-0">
       {SPOTS.map((s, i) => (
-        <span
-          key={i}
-          className={`parade-actor absolute bottom-0 ${s.phone ? "" : "hidden sm:block"}`}
-          style={{ left: s.left, "--bob-delay": `${s.delay}ms` } as CSSProperties}
-        >
-          {i === 2 && (
-            <span className="bubble absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap">
-              <span className="bubble-body block px-2 py-0.5 font-head text-[13px] font-bold text-rose sm:text-[15px]">{t("title.paradeBubble")}</span>
-            </span>
-          )}
-          {/* eslint-disable-next-line @next/next/no-img-element -- 32×32 pixel sprite, scaled by whole pixels */}
-          <img src={characterArt[s.sprite].sprite.src} alt="" width={32} height={32} draggable={false} className="pixelated block size-16 sm:size-24" style={s.flip ? { transform: "scaleX(-1)" } : undefined} />
+        <button type="button" key={i}
+          aria-label={t("polish.greet", { n: i + 1 })}
+          onClick={() => setReaction((r) => ({ index: i, count: (r?.count ?? 0) + 1 }))}
+          className={`parade-actor px-focus absolute bottom-0 ${s.phone ? "" : "hidden sm:block"}`}
+          style={{ left: s.left, "--bob-delay": `${s.delay}ms` } as CSSProperties}>
+          {reaction?.index === i && <span role="status" className="bubble absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap"><span className="bubble-body block px-2 py-1 font-head text-sm font-bold text-rose">{lines[i]}</span></span>}
           <span className="parade-shadow" />
-        </span>
+          <span key={reaction?.index === i ? reaction.count : "idle"} className={`relative z-10 block ${reaction?.index === i ? "parade-react" : "parade-sprite"}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={characterArt[s.sprite].sprite.src} alt="" draggable={false} className="pixelated block size-16 sm:size-24" style={s.flip ? { transform: "scaleX(-1)" } : undefined} />
+          </span>
+        </button>
       ))}
     </div>
   );

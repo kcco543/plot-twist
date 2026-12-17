@@ -235,9 +235,7 @@ export default function WorldBuilderPage() {
   return (
     <>
       <main className="content-grid flex-1 pt-8 sm:pt-10">
-        <ScreenHeader kicker={t("builder.kicker")} title={t("builder.heading")}>
-          {t("builder.intro")}
-        </ScreenHeader>
+        <ScreenHeader kicker={t("builder.kicker")} title={t("builder.heading")} />
 
         <div className="grid layout-gap lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           <div className="flex min-w-0 flex-col gap-8">

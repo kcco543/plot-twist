@@ -16,16 +16,15 @@ import { BASES } from "@/lib/theme/themes";
  * player's world saves already use this type.
  */
 export function WorldCard({ world, selected, onSelect, saves = 0 }: { world: World; selected: boolean; onSelect: () => void; saves?: number }) {
-  const { t, tl } = useI18n();
+  const { t } = useI18n();
   const name = t(`worlds.list.${world.id}.name` as const);
-  const tags = tl(`worlds.list.${world.id}.tags` as const);
   return (
     <button
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
       data-world-card={world.id}
-      className={`world-card px-frame px-focus px-shadow group relative flex h-full flex-col text-left ${selected ? "px-selected -translate-y-1" : "px-lift"}`}
+      className={`world-card px-frame px-focus px-shadow group relative flex h-full flex-col text-left ${selected ? "px-selected" : "px-lift"}`}
       style={{ "--frame": `var(--frame-${selected ? "gold-card" : world.frame})` } as CSSProperties}
     >
       {(selected || world.featured) && <CornerSparkles />}
@@ -36,9 +35,6 @@ export function WorldCard({ world, selected, onSelect, saves = 0 }: { world: Wor
           {BASES[world.id].vocabulary.slice(-3).map((m) => (
             <Motif key={m} id={m} size={10} />
           ))}
-        </span>
-        <span className="absolute left-1 top-1 flex items-center gap-1 bg-white/90 px-1.5 py-1 font-label text-[10px] uppercase shadow-[1px_1px_0_rgba(91,74,134,0.25)]" style={{ color: world.accent }}>
-          <PixelIcon name={world.icon} size={10} /> {world.featured ? t("worlds.featured") : t("worlds.badge")}
         </span>
         {selected && (
           <span className="absolute right-1 top-1 flex animate-pop items-center gap-1 bg-butter px-1.5 py-1 font-label text-[10px] uppercase text-ink shadow-[1px_1px_0_var(--color-butter-lo)]">
@@ -56,13 +52,7 @@ export function WorldCard({ world, selected, onSelect, saves = 0 }: { world: Wor
           <PixelIcon name={saves ? "check" : "plus"} size={9} className="mr-1 inline-block align-[-1px]" />
           {saves === 0 ? t("worlds.savesNone") : saves === 1 ? t("worlds.savesOne") : t("worlds.saves", { count: saves })}
         </p>
-        <ul className="mt-auto flex flex-wrap gap-1.5 pt-2">
-          {tags.map((tag) => (
-            <li key={tag} className="border border-line bg-well px-2 py-0.5 text-sm text-ink-soft">
-              {tag}
-            </li>
-          ))}
-        </ul>
+
       </div>
     </button>
   );

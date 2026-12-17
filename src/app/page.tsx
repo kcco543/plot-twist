@@ -11,6 +11,7 @@ import { SyncBadge } from "@/components/sync/SyncBadge";
 import { PixelButton, PixelLink } from "@/components/ui/PixelButton";
 import { Sparkle } from "@/components/ui/Deco";
 import { Panel } from "@/components/ui/Panel";
+import { HomeStory } from "@/components/HomeStory";
 import { CastParade } from "@/components/CastParade";
 import { BetaPanel } from "@/components/BetaPanel";
 import { titleArt } from "@/assets/manifest";
@@ -94,6 +95,7 @@ export default function TitleScreen() {
                   </PixelButton>
                 </>
               )}
+              <HomeStory onPlay={startDemo} />
               <PixelLink href="/library" variant="accent" size="md" icon="book">
                 {t("library.menu")}
               </PixelLink>
