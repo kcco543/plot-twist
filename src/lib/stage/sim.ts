@@ -1,3 +1,4 @@
+import { movementDirection, type SpriteDirection } from "../sprites/licensedPresets";
 /**
  * STAGE SIMULATION — positions, movement and the character state machine.
  * --------------------------------------------------------------------------
@@ -146,6 +147,7 @@ export type ActorView = {
   body: BodyMotion | IdleKind | Anim | null;
   bodyKey: number;
   walking: boolean;
+  direction?: SpriteDirection;
   /** Paused walk waiting to resume. */
   suspended: boolean;
   lookAt: string | null;
@@ -470,6 +472,7 @@ export class StageSim {
         body: this.time < a.bodyUntil ? a.body : null,
         bodyKey: a.bodyAt,
         walking: a.state === "moving",
+        ...(a.state === "moving" && a.move?.path[0] ? { direction: movementDirection(a.move.path[0].x - a.x, a.move.path[0].y - a.y) } : {}),
         suspended: !!a.suspended,
         lookAt: a.lookAt,
         pose: a.pose,

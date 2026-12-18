@@ -817,3 +817,8 @@ html[data-motion="reduced"] .skin-ambient { display: none; }
 .avatar-tool { min-height: 40px; padding: 0 4px; font: 600 13px/1 var(--font-head); color: var(--color-ink); background: var(--color-surface); box-shadow: inset 0 0 0 2px var(--color-line); }
 .avatar-tool:hover:not(:disabled), .avatar-tool:focus-visible { background: var(--color-butter-hi); box-shadow: inset 0 0 0 2px var(--color-label); }
 .avatar-tool:disabled { color: var(--color-ink-mute); cursor: not-allowed; }
+
+/* Licensed CC0 walking sprites: real 4-frame movement, native integer pixel grid. */
+.licensed-walk { animation: licensed-walk 520ms steps(4) infinite; }
+@keyframes licensed-walk { from { background-position-y: var(--licensed-start); } to { background-position-y: var(--licensed-end); } }
+@media (prefers-reduced-motion: reduce) { .licensed-walk { animation: none; } }

@@ -57,8 +57,10 @@ export type CharacterArt = {
    * reopened and edited layer by layer. Older saves don't have it.
    */
   avatar?: import("./avatar/layers").AvatarLook;
+  /** Stable id of an optional, locally bundled CC0 character. */
+  licensedPreset?: string;
 };
-export type SpriteSource = "ai" | "converted" | "edited";
+export type SpriteSource = "ai" | "converted" | "edited" | "licensed";
 
 /** A saved sprite in the player's library, reusable by any character. */
 export type SpriteAsset = CharacterArt & { name: string; createdAt: number };

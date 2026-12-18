@@ -91,6 +91,24 @@ describe("Character Library and per-world characters", () => {
     expect(lib.getLibrary().templates[0]).toMatchObject({ art: null, appearance: "Silver braid" });
   });
 
+  it("keeps a licensed sprite preset through save, reload and reuse without changing other worlds", async () => {
+    const { a, b } = await setup();
+    await enter(b.id);
+    const { LICENSED_PRESETS } = await import("@/lib/sprites/licensedPresets");
+    const preset = LICENSED_PRESETS[0];
+    const sprite = game.gameActions.saveSprite({ sprite: preset.sprite, portrait: preset.portrait, source: "licensed", licensedPreset: preset.id }, "Mira", mira().id);
+    expect(mira().art?.licensedPreset).toBe(preset.id);
+    await reload();
+    expect(mira().art?.licensedPreset).toBe(preset.id);
+    game.gameActions.applySprite(mira().id, null);
+    game.gameActions.applySprite(mira().id, sprite);
+    expect(mira().art?.licensedPreset).toBe(preset.id);
+    const tpl = lib.libraryActions.saveFromCharacter(mira());
+    expect(tpl.art?.licensedPreset).toBe(preset.id);
+    await enter(a.id);
+    expect(mira().art).toBeNull();
+  });
+
   it("editing the original later never changes characters already in worlds", async () => {
     const { a, original } = await setup();
     lib.libraryActions.update(original.id, { personality: "Rewritten original" });
