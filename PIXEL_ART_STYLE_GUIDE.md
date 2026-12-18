@@ -256,4 +256,4 @@ Standards:
 - Reduced motion turns off breathing and lifts; blinks and faces stay (they carry meaning).
 - New avatar parts must keep eyes on rows 12–13 and pass `tests/avatarLayers.test.ts` (only 0/255 alpha, palette colours, blink and blush detectable on random avatars).
 
-**Third-party skills (skills.sh), checked Dec 2026:** the pixel-art skills listed there are single-maintainer repos with few installs, or depend on an outside paid generation service. None was installed; these standards and the existing tests cover the same ground without new code from unknown sources.
+**Third-party skills (skills.sh):** `pixel-art-sprites` from omer-metin/skills-for-antigravity (Apache-2.0) is installed in `.claude/skills/`, after a full read on 2026-12-18 (Markdown only: no scripts, no network). Its rules on integer scaling, hard edges, one outline weight and lossless PNG match this guide; following it, AI maps are now requested as PNG instead of lossy WebP. Where it differs (squash and stretch, cool shadows), this guide wins, as noted in the skill. Source and changes: `.claude/skills/pixel-art-sprites/NOTICE.md`.

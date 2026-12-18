@@ -16,7 +16,7 @@ export interface ImageProvider {
   model: string;
   /** Turn a reference picture into a full-body pixel-art character on a transparent background. Returns PNG bytes. */
   generateSprite(input: { image: Buffer; mime: string; prompt: string }): Promise<Buffer>;
-  /** Text prompt → landscape (3:2) environment map. Returns WebP bytes. */
+  /** Text prompt → landscape (3:2) environment map. Returns PNG (or WebP) bytes. */
   generateMap(input: { prompt: string }): Promise<Buffer>;
   /** Text prompt → a single item (gift) on a transparent background. Returns PNG bytes. */
   generateItem(input: { prompt: string }): Promise<Buffer>;
@@ -86,8 +86,8 @@ const openaiProvider: ImageProvider = {
         prompt,
         size: "1536x1024",
         background: "opaque",
-        output_format: "webp",
-        output_compression: 92,
+        // Lossless PNG: lossy WebP smudges pixel edges before the map is pixelated.
+        output_format: "png",
         quality: "medium",
         n: 1,
       });
