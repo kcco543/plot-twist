@@ -352,7 +352,7 @@
       "editedTag": "Edited"
     },
     "sampleTag": "Built-in sample",
-    "sampleNotice": "This is the game's built-in sample art for “{place}”. It was not made from your description. Generate a map to draw one from your words.",
+    "sampleNotice": "Sample art for “{place}”. Generate a map to draw your own.",
     "notDrawnYet": "Your description (not drawn yet): “{text}”"
   },
   "environments": {
@@ -631,7 +631,7 @@
   },
   "myWorlds": {
     "heading": "My Worlds",
-    "intro": "Every world keeps its own characters, relationships, memories, maps and story. Nothing in one world ever changes another.",
+    "intro": "Each world keeps its own cast, story and maps.",
     "create": "Create New World",
     "continue": "Continue",
     "continueLast": "Continue “{name}”",
@@ -709,7 +709,7 @@
       "chaotic": "Chaotic"
     },
     "aiStory": "AI story writing",
-    "aiStoryDesc": "Let the AI write dialogue and conversation replies when it's set up. Off means built-in lines only.",
+    "aiStoryDesc": "AI writes dialogue when it's set up. Off uses built-in lines.",
     "aiTitle": "AI services",
     "aiText": "Personality analysis & dialogue",
     "aiImage": "Pixel character & map generation",
@@ -910,12 +910,12 @@
   },
   "analysis": {
     "title": "Behavior analysis",
-    "intro": "The analysis reads your written profile, sliders, relationships, rules, memories and current mood, and turns them into a behavioral profile. You review it before it affects the story.",
+    "intro": "Turns the profile and sliders into how this character behaves. You review it before it's used.",
     "run": "Run AI analysis",
     "rerun": "Run AI analysis again",
     "runLocal": "Use built-in analysis",
     "running": "Analyzing",
-    "unavailable": "AI analysis unavailable until configured",
+    "unavailable": "AI analysis isn't set up. The built-in analysis works offline.",
     "unavailableHint": "AI analysis isn't available right now. The built-in analysis works in the meantime.",
     "needInput": "Write something in the profile or set a slider first.",
     "pending": "Waiting for your approval",
@@ -2497,7 +2497,7 @@
     "intro": "Your reusable original characters. Add one to any world and that world gets its own copy to change freely. The originals here stay exactly as they are.",
     "menu": "Character Library",
     "emptyTitle": "Your library is empty",
-    "emptyBody": "Create a character here, or use “Save as New Template” on any character in Character Studio.",
+    "emptyBody": "Create one here, or save any character from Character Studio as a template.",
     "createNew": "Create New Character",
     "count": "{count} originals",
     "countOne": "1 original",
@@ -3144,7 +3144,7 @@
   },
   "theme": {
     "title": "Look & feel",
-    "intro": "How the game's windows, buttons and frames look inside this world. It's still PLOT TWIST!, wearing a {world} skin. Changing it never redraws your map or characters.",
+    "intro": "How menus and frames look in this world.",
     "mood": "Mood",
     "motifsLabel": "Small motifs (up to {n})",
     "primary": "Main colour",
@@ -3201,7 +3201,7 @@
     },
     "suggest": {
       "label": "Suggested",
-      "none": "Write a description above and a mood and motifs will be suggested from it. Until then the world's own skin is used.",
+      "none": "Describe the place above to get a suggested mood.",
       "summary": "{mood} mood · {motifs}",
       "because": "From the words: {words}. This is a simple word match, not AI.",
       "baseHint": "Some words sound like {other}, but the skin stays {world} because that's this world's type.",
@@ -3227,7 +3227,7 @@
   "portrait": {
     "title": "Portrait & avatar",
     "intro": "The generated picture is only a starting point. Edit any pixel, keep every version, and choose which part becomes the profile avatar.",
-    "emptyIntro": "Upload a reference below and save a result to get an editable portrait. Or start from the art this character already has.",
+    "emptyIntro": "Make an editable portrait from this character's art.",
     "startFromArt": "Make current portrait editable",
     "startFromPlaceholder": "Start from the placeholder portrait",
     "started": "Portrait ready to edit. The old art is kept as the first version.",

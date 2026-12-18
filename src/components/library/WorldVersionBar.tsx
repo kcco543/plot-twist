@@ -36,7 +36,6 @@ export function WorldVersionBar({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2">
-            <span className="font-label text-xs uppercase tracking-wide text-label">{t("library.worldVersion")}</span>
             <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 font-label text-[10px] uppercase ${character.templateId ? "bg-lavender-hi text-label" : "bg-well text-ink-soft"}`}>
               <PixelIcon name={character.templateId ? "book" : "home"} size={9} />
               {character.templateId ? t("library.fromLibrary") : t("library.madeHere")}
@@ -61,15 +60,14 @@ export function WorldVersionBar({
           {t("library.removeFromWorld")}
         </PixelButton>
       </div>
+      {/* Only shown once this character has relationships in this world (no empty-state sentence). */}
+      {others.length > 0 && (
       <details className="group border-t-[3px] border-dashed border-line pt-2">
         <summary className="px-focus flex min-h-9 cursor-pointer list-none items-center gap-2 font-label text-xs uppercase text-label">
           <PixelIcon name="heart" size={11} />
           {t("library.relationships")} · {others.length}
           <PixelIcon name="down" size={9} className="transition-transform group-open:rotate-180" />
         </summary>
-        {others.length === 0 ? (
-          <p className="pt-1 text-base text-ink-soft">{t("library.noRelationships")}</p>
-        ) : (
           <ul className="flex flex-col gap-1 pt-1">
             {others.map((o) => {
               const b = story.bonds[bondKey(character.id, o.id)];
@@ -82,8 +80,8 @@ export function WorldVersionBar({
               );
             })}
           </ul>
-        )}
       </details>
+      )}
     </div>
   );
 }
