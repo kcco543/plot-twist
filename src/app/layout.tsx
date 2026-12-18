@@ -5,6 +5,7 @@ import { CloudSavesHost } from "@/components/sync/CloudSavesModal";
 import { WorldThemeApplier } from "@/components/theme/WorldThemeApplier";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme/apply";
 import "./globals.css";
+import "./editorial.css";
 
 // Latin pixel faces
 const pressStart = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-press-start" });
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#30273f",
+  themeColor: "#fff9e9",
   viewportFit: "cover",
   width: "device-width",
   initialScale: 1,

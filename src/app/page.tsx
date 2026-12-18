@@ -11,7 +11,6 @@ import { SyncBadge } from "@/components/sync/SyncBadge";
 import { LivingPlanet } from "@/components/LivingPlanet";
 import { PlanetThumbnail } from "@/components/PlanetThumbnail";
 import type { WorldSave } from "@/lib/saves/worldSaves";
-import { BetaPanel } from "@/components/BetaPanel";
 import { useWorldIndex } from "@/lib/saves/worldSaves";
 import { useSettings } from "@/lib/settingsStore";
 import { useReducedMotion } from "@/lib/stage/useStage";
@@ -76,9 +75,7 @@ export default function TitleScreen() {
         </header>
 
         <h1 className="planet-wordmark">
-          {/* Original Dela Gothic One lettering with a custom split across TWIST. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/ui/twist-wordmark.png" width={2099} height={200} alt="PLOT TWIST!" />
+          PLOT TWIST!
         </h1>
 
         <div className="planet-stage" aria-label={zh ? "世界星系" : "Your worlds"}>
@@ -129,10 +126,6 @@ export default function TitleScreen() {
         </nav>
       </main>
 
-      <section id="beta" aria-label={t("beta.title")} className="planet-beta-band scroll-mt-4">
-        <BetaPanel />
-      </section>
-
       {index.worlds.length > 0 && (
         <section id="my-worlds" aria-label={t("myWorlds.heading")} className="planet-band scroll-mt-4">
           <div className="content-grid py-10 sm:py-14">
@@ -140,13 +133,6 @@ export default function TitleScreen() {
           </div>
         </section>
       )}
-
-      <footer className="planet-band relative z-10 mt-auto border-t-2 border-line" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}>
-        <div className="content-grid flex items-center justify-between gap-3 pt-3 font-label text-[10px] uppercase text-ink-soft">
-          <span>{t("title.version")}</span>
-          <span>© 2026 PLOT TWIST!</span>
-        </div>
-      </footer>
 
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </div>

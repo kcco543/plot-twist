@@ -47,13 +47,16 @@ export function LivingPlanet({onEnter,reducedMotion,entering,locale,theme="new",
     const el=canvas.current,ctx=el?.getContext("2d");
     if(!el||!ctx)return;
     let alive=true,raf=0,last=0,time=0,previous=0;
-    const drawPlanet=typographic?null:makePlanetRenderer(ctx,SIZE,{theme,seed});
+    const resolution=Math.min(960,Math.max(640,Math.round(el.getBoundingClientRect().width*Math.min(window.devicePixelRatio||1,2))));
+    el.width=el.height=resolution;
+    const scale=resolution/SIZE;
+    const drawPlanet=typographic?null:makePlanetRenderer(ctx,resolution,{theme,seed});
     let drawType:ReturnType<typeof makeTypeSphereRenderer>=null;
     let previousYaw=Number.NaN,previousPitch=Number.NaN;
     if(typographic){
       const mark=new Image();
-      mark.onload=()=>{if(alive)drawType=makeTypeSphereRenderer(ctx,SIZE,mark);};
-      mark.src="/assets/ui/twist-type-texture.png";
+      mark.onload=()=>{if(alive)drawType=makeTypeSphereRenderer(ctx,resolution,mark);};
+      mark.src="/assets/ui/climate-type-texture.png";
     }
     const frames:HTMLCanvasElement[][]=[];
     if(showCast&&!typographic)PEOPLE.forEach((p,i)=>{spriteFrames(characterArt[p.art].sprite.src).then(v=>{if(alive)frames[i]=v;});});
@@ -82,7 +85,7 @@ export function LivingPlanet({onEnter,reducedMotion,entering,locale,theme="new",
         const lon=p.lon+time*p.speed;
         return {i,p,...project(lat,lon,angle.current)};
       }).filter(p=>p.z>.13).sort((a,b)=>a.z-b.z);
-      ctx.imageSmoothingEnabled=false;
+      ctx.save();ctx.scale(scale,scale);ctx.imageSmoothingEnabled=false;
       for(const p of poses) {
         const sprites=frames[p.i];if(!sprites?.length)continue;
         const x=CENTER+p.x*RADIUS*1.035,y=CENTER-p.y*RADIUS*1.035;
@@ -103,6 +106,7 @@ export function LivingPlanet({onEnter,reducedMotion,entering,locale,theme="new",
         }
         ctx.restore();currentHits.push({id:p.i,x,y:y-size/2,s:size});
       }
+      ctx.restore();
       hits.current=currentHits;
       if(!readyOnce) {readyOnce=true;setReady(true);}
     };

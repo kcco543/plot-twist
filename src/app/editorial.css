@@ -1,0 +1,67 @@
+@font-face{font-family:"Climate Crisis";src:url("/assets/fonts/climate-crisis.ttf") format("truetype");font-display:swap;font-weight:400}
+.climate-logo{font-family:"Climate Crisis",sans-serif;font-weight:400;line-height:1.1;color:inherit;white-space:nowrap}
+.editorial-game,body:has(.editorial-game),body:has(.planet-home),body:has(.lantern-page){
+ --color-ink:#202620!important;--color-ink-soft:#555d53!important;--color-ink-mute:#6a7266!important;
+ --color-surface:#fff9e9!important;--color-well:#f0eddf!important;--color-line:#d2d0bf!important;--color-outline:#a7aa99!important;
+ --color-label:#205c96!important;--color-rose:#a34d45!important;--color-butter:#e6d594!important;
+ --font-body:Arial,Helvetica,var(--font-noto-sc),sans-serif!important;--font-head:var(--font-body)!important;--font-display:var(--font-body)!important;--font-label:var(--font-body)!important;--font-shout:var(--font-body)!important;
+ background:#fff9e9!important;color:var(--color-ink);font-family:var(--font-body);
+}
+.editorial-game header,.editorial-game [data-world-strip]{background:#fff9e9;border-color:#d2d0bf;box-shadow:none}
+.editorial-game h1{text-shadow:none!important;letter-spacing:-.04em;font-weight:700}
+.editorial-game h1+span[aria-hidden]{display:none}
+.editorial-game .px-panel,body:has(.editorial-game) [role=dialog] .px-panel{background:#fffdf5;border:1px solid #d2d0bf;border-image:none;filter:none;image-rendering:auto}
+.editorial-game .px-panel>span[aria-hidden]{display:none}
+.editorial-game .panel-tab-row{position:static;margin:0 0 8px;padding:0 14px;padding-top:14px}
+.editorial-game .px-tab{background:none;border:0;border-image:none;box-shadow:none;filter:none;color:#202620;padding:0;font-size:14px;font-weight:700;}
+.editorial-game .px-tab svg{display:none}
+.editorial-game .px-panel>.panel-pad{padding-top:12px!important}
+.editorial-game .px-btn,body:has(.editorial-game) [role=dialog] .px-btn,body:has(.planet-home) [role=dialog] .px-btn{
+ border:1px solid #a7aa99;border-image:none;background:#fffdf5;color:#202620;filter:none;box-shadow:none;image-rendering:auto;font-size:14px;transition:background-color .15s,color .15s;min-height:44px
+}
+.editorial-game .px-btn[style*="--frame-pink"],body:has(.editorial-game) [role=dialog] .px-btn[style*="--frame-pink"]{background:#202620;color:white;border-color:#202620}
+.editorial-game .px-btn:hover:not(:disabled),body:has(.editorial-game) [role=dialog] .px-btn:hover:not(:disabled){background:#205c96;color:white;filter:none}
+.editorial-game .px-btn:disabled{opacity:.45;cursor:not-allowed}
+.editorial-game .px-input,body:has(.editorial-game) [role=dialog] .px-input{border:1px solid #a7aa99;border-image:none;background:#fffdf5;padding:12px;image-rendering:auto;font-size:16px;line-height:1.5}
+.editorial-game .px-input:focus{border-color:#205c96;outline:1px solid #205c96}
+.editorial-game .action-bar{border-top:1px solid #d2d0bf;box-shadow:none;background:#fff9e9}
+.editorial-game .action-bar::before{display:none}
+.editorial-game .px-lift:hover,.editorial-game .px-selected{filter:none}
+.editorial-game .px-selected{outline:2px solid #205c96;outline-offset:2px}
+.editorial-steps{display:flex;justify-content:center;gap:12px;padding:6px 0}
+.editorial-steps a{width:34px;height:34px;display:grid;place-items:center}
+.editorial-steps a span{width:10px;height:10px;border-radius:50%;background:#c9cbbf}
+.editorial-steps a[aria-current=step] span{background:#202620}
+.editorial-steps a[data-done=true]:not([aria-current=step]) span{background:#6a9878}
+.world-planet-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:clamp(12px,2vw,32px);padding:clamp(14px,5vh,55px) 4px 28px;scrollbar-width:thin}
+.world-planet-choice{flex:0 0 min(29%,360px);min-width:200px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 4px;border:1px solid transparent;background:none;cursor:pointer;color:#202620}
+.world-planet-choice canvas{width:100%;height:auto;image-rendering:auto}
+.world-planet-choice strong{font-size:clamp(15px,1.6vw,23px);font-weight:600}
+.world-planet-choice[aria-checked=true]{border-color:#202620}
+.world-planet-choice:hover{color:#205c96}
+.builder-planet-selector{display:grid;grid-template-columns:44px minmax(0,400px) 44px;align-items:center;justify-content:center;gap:clamp(8px,6vw,90px);margin:0 auto 24px}
+.builder-planet-selector canvas{width:100%;height:auto;image-rendering:auto;display:block}
+.builder-planet-selector strong{display:block;text-align:center;font-size:17px}
+.builder-planet-selector button{width:44px;height:44px;border-radius:50%;background:#202620;color:white;font-size:32px;line-height:1}
+.builder-planet-selector button:hover{background:#205c96}
+.builder-editor-grid{width:min(100%,820px);margin-inline:auto}
+.studio-model{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.studio-model-stage{background:#f0eddf;border:1px solid #d2d0bf;aspect-ratio:1}
+.low-poly-avatar{display:block;width:100%;height:auto;image-rendering:auto}
+.editorial-text-link{text-align:left;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.editorial-game .avatar-preview-stage{background:#f0eddf;border:1px solid #d2d0bf;box-shadow:none;overflow:hidden}
+.editorial-game .avatar-preview-stage>.low-poly-avatar{width:100%;height:100%;object-fit:contain}
+.editorial-game .avatar-preview-stage .avatar-small-sprite{position:absolute;left:8px;bottom:8px;width:58px;height:58px}
+@media(max-width:700px){.world-planet-choice{flex-basis:72%;min-width:0}.world-planet-row{padding-block:10px 20px}.editorial-steps{padding:0}.studio-model-stage{max-height:300px;display:grid;place-items:center}.studio-model-stage canvas{height:100%;width:auto;max-width:100%}.builder-planet-selector{grid-template-columns:44px minmax(0,1fr) 44px;gap:8px}}
+
+.lantern-page{background:#fff9e9!important;color:#202620;font-family:var(--font-body)}
+.lantern-page .lantern-chip,.lantern-page .lantern-choice,.lantern-page .lantern-dialogue{box-shadow:none;border:1px solid #a7aa99;background:#fffdf5;}
+.lantern-page .lantern-choice:hover,.lantern-page .lantern-chip:hover{background:#f0eddf}
+.editorial-game .avatar-preview-stage::before{display:none}
+body .planet-beta{display:block;padding:12px 0;font-size:13px;--planet-ink:#202620;--planet-accent:#205c96}
+body .planet-beta-title{font-weight:700;margin-bottom:8px}
+body .planet-beta-field{display:flex;gap:8px;align-items:center}
+body .planet-beta-input{min-width:0;width:100%;border:1px solid #a7aa99;padding:10px;font-size:16px;background:#fffdf5}
+body .planet-beta-action{background:#202620;color:white;padding:10px;min-height:44px;white-space:nowrap}
+body .planet-beta-action:disabled{opacity:.5}
+.world-planet-choice:focus-visible,.editorial-steps a:focus-visible,.builder-planet-selector button:focus-visible{outline:2px solid #205c96;outline-offset:3px}

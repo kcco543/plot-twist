@@ -245,3 +245,6 @@ body:has(.planet-home) [role="dialog"] .px-btn[aria-checked="true"] {background:
   .planet-wordmark{width:94%}
   .planet-demo-orb .planet-world-label{top:87%}
 }
+
+.planet-wordmark {font-family:"Climate Crisis",sans-serif;font-weight:400;line-height:1.05;white-space:nowrap;text-align:center;width:auto;max-width:100%;font-size:clamp(24px,6.2vw,94px);letter-spacing:0;}
+@media(max-width:700px){.planet-wordmark{font-size:clamp(21px,7.3vw,48px);width:auto}}
