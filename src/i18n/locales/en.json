@@ -4216,7 +4216,24 @@
       "scarf": "Scarf",
       "bag": "Bag",
       "flower": "Flower",
-      "bow": "Bow"
+      "bow": "Bow",
+      "parted": "Parted",
+      "swept": "Swept",
+      "messy": "Messy",
+      "bob": "Bob",
+      "wavy": "Wavy",
+      "pigtails": "Pigtails",
+      "topknot": "Top knot",
+      "hoodie": "Hoodie",
+      "striped": "Striped",
+      "collar": "Shirt",
+      "overalls": "Overalls",
+      "turtleneck": "Turtleneck",
+      "cuffed": "Cuffed",
+      "longskirt": "Long skirt",
+      "sandals": "Sandals",
+      "straw": "Straw hat",
+      "beanie": "Beanie"
     }
   }
 }

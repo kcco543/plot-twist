@@ -32,6 +32,9 @@ const TABS: { id: "body" | "face" | "hair" | "outfit" | "extras"; parts: (Avatar
 
 const isColor = (p: string): p is AvatarColor => p in AVATAR_COLORS;
 
+/** Head-only layers get a close-up thumbnail (like choosing a hairstyle in a farming RPG); clothes show the whole body. */
+const HEAD_PARTS = new Set<AvatarPart>(["face", "eyes", "brows", "mouth", "hairFront", "hairBack", "hat", "glasses", "jewelry"]);
+
 function toDataUrl(px: Pixels): string {
   const c = document.createElement("canvas");
   c.width = px.w;
@@ -74,7 +77,10 @@ export function AvatarDesigner({ character }: { character: Character }) {
   const thumbs = useMemo(() => {
     if (!ready) return {} as Record<string, string>;
     const out: Record<string, string> = {};
-    for (const p of parts) if (!isColor(p)) for (const v of AVATAR_OPTIONS[p]) out[`${p}:${v}`] = toDataUrl(renderAvatar({ ...look, [p]: v }));
+    for (const p of parts) if (!isColor(p)) for (const v of AVATAR_OPTIONS[p]) {
+        const next = { ...look, [p]: v };
+        out[`${p}:${v}`] = toDataUrl(HEAD_PARTS.has(p) ? renderPortrait(next) : renderAvatar(next));
+      }
     return out;
   }, [look, parts, ready]);
 

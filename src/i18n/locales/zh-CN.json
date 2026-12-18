@@ -4216,7 +4216,24 @@
       "scarf": "围巾",
       "bag": "挎包",
       "flower": "小花",
-      "bow": "蝴蝶结"
+      "bow": "蝴蝶结",
+      "parted": "中分",
+      "swept": "斜刘海",
+      "messy": "凌乱",
+      "bob": "波波头",
+      "wavy": "波浪长发",
+      "pigtails": "双马尾",
+      "topknot": "丸子头",
+      "hoodie": "连帽衫",
+      "striped": "条纹衫",
+      "collar": "衬衫",
+      "overalls": "背带裤",
+      "turtleneck": "高领",
+      "cuffed": "卷边裤",
+      "longskirt": "长裙",
+      "sandals": "凉鞋",
+      "straw": "草帽",
+      "beanie": "毛线帽"
     }
   }
 }

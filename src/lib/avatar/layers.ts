@@ -29,14 +29,14 @@ export const AVATAR_OPTIONS = {
   eyes: ["dot", "wide", "sleepy", "sharp"],
   brows: ["soft", "straight", "arched", "none"],
   mouth: ["smile", "flat", "open", "smirk"],
-  hairFront: ["fringe", "side", "curtain", "spiky", "bald"],
-  hairBack: ["none", "short", "long", "ponytail", "buns", "braid"],
-  top: ["tee", "sweater", "blouse", "vest"],
-  bottom: ["trousers", "shorts", "skirt"],
+  hairFront: ["fringe", "side", "curtain", "spiky", "parted", "swept", "messy", "bald"],
+  hairBack: ["none", "short", "bob", "long", "wavy", "ponytail", "pigtails", "buns", "topknot", "braid"],
+  top: ["tee", "sweater", "blouse", "vest", "hoodie", "striped", "collar", "overalls", "turtleneck"],
+  bottom: ["trousers", "cuffed", "shorts", "skirt", "longskirt"],
   dress: ["none", "simple", "robe", "pinafore"],
   coat: ["none", "jacket", "cloak", "longcoat"],
-  shoes: ["boots", "sneakers", "slippers"],
-  hat: ["none", "beret", "cap", "witch", "bandana", "crown"],
+  shoes: ["boots", "sneakers", "slippers", "sandals"],
+  hat: ["none", "beret", "cap", "straw", "beanie", "witch", "bandana", "crown"],
   glasses: ["none", "round", "square", "shades"],
   jewelry: ["none", "earrings", "necklace", "hairpin"],
   accessory: ["none", "scarf", "bag", "flower", "bow"],
@@ -204,6 +204,24 @@ export function renderAvatar(look: AvatarLook): Pixels {
   // 1 · Back hair (behind everything).
   if (look.hairBack === "short") cv.block(8, 4, 23, 15, hairDark, false);
   if (look.hairBack === "long") cv.block(7, 4, 24, 24, hairDark, false);
+  if (look.hairBack === "bob") cv.block(7, 4, 24, 17, hairDark, false);
+  if (look.hairBack === "wavy") {
+    cv.block(7, 4, 24, 23, hairDark, false);
+    // Wavy edges: every third row pushes out one pixel, the ends are scalloped.
+    for (let y = 7; y <= 22; y += 3) cv.px([[6, y], [25, y]], hairDark);
+    for (let x = 8; x <= 23; x += 3) cv.set(x, 24, hairDark);
+  }
+  if (look.hairBack === "pigtails") {
+    cv.block(8, 4, 23, 12, hairDark, false);
+    cv.block(4, 9, 6, 19, hair);
+    cv.block(25, 9, 27, 19, shade(hair, -20));
+    cv.px([[5, 9], [26, 9]], accent);
+  }
+  if (look.hairBack === "topknot") {
+    cv.block(8, 4, 23, 12, hairDark, false);
+    cv.block(13, 0, 18, 2, hair);
+    cv.block(14, 3, 17, 3, shade(hair, -40), false);
+  }
   if (look.hairBack === "ponytail") {
     cv.block(8, 4, 23, 13, hairDark, false);
     cv.block(23, 8, 25, 21, hairDark, false);
@@ -223,18 +241,29 @@ export function renderAvatar(look: AvatarLook): Pixels {
   cv.block(12, 25, 14, 29, skin, false);
   cv.block(17, 25, 19, 29, shade(skin, -18), false);
   const boots = look.shoes === "boots";
-  cv.block(11, boots ? 27 : 29, 14, 30, shoes);
-  cv.block(17, boots ? 27 : 29, 20, 30, shoes);
+  const shoeTop = boots ? 27 : look.shoes === "sandals" ? 30 : 29;
+  cv.block(11, shoeTop, 14, 30, shoes);
+  cv.block(17, shoeTop, 20, 30, shoes);
+  if (look.shoes === "sandals") cv.px([[12, 29], [18, 29]], shoes);
   if (look.shoes === "sneakers") cv.px([[11, 30], [12, 30], [17, 30], [18, 30]], [240, 236, 228]);
   if (look.shoes === "slippers") cv.px([[12, 29], [18, 29]], accent);
 
   // 3 · Bottoms (or a dress, which replaces top and bottom).
   if (look.dress === "none") {
-    if (look.bottom === "trousers") {
+    if (look.bottom === "trousers" || look.bottom === "cuffed") {
       cv.block(11, 24, 20, 26, bottom);
       cv.block(11, 27, 14, 28, bottom, false);
       cv.block(17, 27, 20, 28, shade(bottom, -22), false);
+      if (look.bottom === "cuffed") {
+        cv.block(11, 28, 14, 28, shade(bottom, 34), false);
+        cv.block(17, 28, 20, 28, shade(bottom, 20), false);
+      }
     } else if (look.bottom === "shorts") cv.block(11, 24, 20, 26, bottom);
+    else if (look.bottom === "longskirt") {
+      cv.block(10, 24, 21, 26, bottom);
+      cv.block(9, 27, 22, 28, bottom);
+      cv.px([[9, 28], [22, 28]], shade(bottom, -30));
+    }
     else {
       cv.block(10, 24, 21, 27, bottom);
       cv.px([[10, 27], [21, 27]], shade(bottom, -30));
@@ -254,6 +283,24 @@ export function renderAvatar(look: AvatarLook): Pixels {
     if (look.top === "blouse") cv.px([[15, 17], [16, 17], [15, 18], [16, 18]], [244, 238, 226]);
     if (look.top === "tee") cv.px([[14, 17], [15, 17], [16, 17], [17, 17]], skin);
     if (look.top === "vest") cv.block(15, 17, 16, 24, shade(top, 24), false);
+    const cream: RGB = [244, 238, 226];
+    if (look.top === "hoodie") {
+      cv.block(13, 17, 18, 17, shade(top, -30), false);
+      cv.px([[14, 18], [14, 19], [17, 18], [17, 19]], cream);
+      cv.block(13, 22, 18, 22, shade(top, -24), false);
+    }
+    if (look.top === "striped") for (const y of [18, 20, 22]) cv.block(tx0, y, tx1 - 1, y, cream, false);
+    if (look.top === "collar") {
+      cv.px([[13, 17], [14, 17], [14, 18], [17, 17], [18, 17], [17, 18]], cream);
+      cv.px([[15, 19], [15, 21], [15, 23]], shade(top, -50));
+    }
+    if (look.top === "overalls") {
+      // Bib and straps in the bottoms' colour, with brass buttons.
+      cv.block(12, 20, 19, 24, bottom);
+      cv.px([[12, 17], [12, 18], [12, 19], [19, 17], [19, 18], [19, 19]], bottom);
+      cv.px([[12, 20], [19, 20]], [240, 200, 80]);
+    }
+    if (look.top === "turtleneck") cv.block(13, 17, 18, 17, shade(top, 22), false);
   } else {
     cv.block(tx0, 17, tx1, 24, dress);
     cv.block(tx0 - 1, 25, tx1 + 1, 27, dress);
@@ -350,6 +397,25 @@ export function renderAvatar(look: AvatarLook): Pixels {
     cv.block(hx1, 8, hx1, 15, hairDark, false);
     cv.px([[hx0 + 1, 9], [hx1 - 1, 9]], hair);
   }
+  if (look.hairFront === "parted") {
+    cv.block(hx0, 8, 14, 8, hair, false);
+    cv.block(17, 8, hx1, 8, hair, false);
+    cv.px([[15, 3], [15, 4], [15, 5], [15, 6], [15, 7]], hairDark);
+    cv.block(hx0, 8, hx0, 12, hair, false);
+    cv.block(hx1, 8, hx1, 12, hairDark, false);
+  }
+  if (look.hairFront === "swept") {
+    // A long bang swept to one side: it stops above the eyes so they stay visible.
+    cv.block(hx0, 8, hx1, 8, hair, false);
+    cv.block(hx0 + 4, 9, hx1, 9, hair, false);
+    cv.block(hx0 + 9, 10, hx1, 10, hair, false);
+    cv.block(hx1, 8, hx1, 13, hairDark, false);
+  }
+  if (look.hairFront === "messy") {
+    cv.block(hx0, 8, hx1, 8, hair, false);
+    cv.px([[hx0 - 1, 4], [hx0 + 3, 1], [hx0 + 9, 1], [hx1 + 1, 5], [hx0 + 2, 9], [hx0 + 5, 9], [hx0 + 9, 9], [hx1 - 1, 9]], hair);
+    cv.block(hx0, 8, hx0, 11, hair, false);
+  }
   if (look.hairFront === "spiky") {
     cv.block(hx0, 8, hx1, 8, hair, false);
     cv.px([[hx0 + 1, 1], [hx0 + 4, 0], [hx0 + 4, 1], [hx0 + 8, 1], [hx1 - 2, 1], [hx0 + 2, 9], [hx0 + 6, 9], [hx1 - 2, 9]], hair);
@@ -372,6 +438,17 @@ export function renderAvatar(look: AvatarLook): Pixels {
   if (look.hat === "cap") {
     cv.block(hx0, 2, hx1, 6, hat);
     cv.block(hx0 - 3, 7, hx0 + 6, 7, shade(hat, -26), false);
+  }
+  if (look.hat === "straw") {
+    const straw: RGB = [226, 192, 112];
+    cv.block(hx0 - 3, 6, hx1 + 3, 7, shade(straw, -18), false);
+    cv.block(11, 2, 20, 5, straw);
+    cv.block(11, 5, 20, 5, hat, false);
+  }
+  if (look.hat === "beanie") {
+    cv.block(hx0, 1, hx1, 6, hat);
+    cv.block(hx0, 6, hx1, 7, shade(hat, -24), false);
+    cv.px([[15, 0], [16, 0]], accent);
   }
   if (look.hat === "witch") {
     cv.block(hx0 - 3, 6, hx1 + 3, 7, shade(hat, -20), false);

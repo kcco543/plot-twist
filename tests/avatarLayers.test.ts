@@ -28,13 +28,31 @@ describe("layered avatars", () => {
   });
 
   it("puts the face where the animation frames expect it, so designed avatars blink and blush", () => {
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 120; i++) {
       const look = { ...randomAvatar(seeded(i + 1)), glasses: "none" as const };
       const px = renderAvatar(look);
       const face = analyzeSprite(px);
       expect(face.eyes, JSON.stringify(look)).not.toBeNull();
       expect(face.eyes!.left.y1).toBe(13);
       expect(makeFrame(px, face, ["blink", "blush"]).data.join()).not.toBe(px.data.join());
+    }
+  });
+
+  it("every single option keeps the eyes findable (blink) on the default avatar and on 3 skin tones", () => {
+    const skins = [AVATAR_COLORS.skin[0], AVATAR_COLORS.skin[2], AVATAR_COLORS.skin[AVATAR_COLORS.skin.length - 1]];
+    for (const part of Object.keys(AVATAR_OPTIONS) as AvatarPart[]) {
+      if (part === "glasses") continue; // shades hide the eyes on purpose
+      for (const value of AVATAR_OPTIONS[part]) {
+        for (const skin of skins) {
+          const look = { ...DEFAULT_AVATAR, skin, [part]: value };
+          const px = renderAvatar(look);
+          const face = analyzeSprite(px);
+          expect(face.eyes, `${part}=${value} skin=${skin}`).not.toBeNull();
+          expect(face.eyes!.left.y1, `${part}=${value}`).toBe(13);
+          // Sleepy eyes are already a closed line, so only check that a blink changes the others.
+          if (look.eyes !== "sleepy") expect(makeFrame(px, face, ["blink"]).data.join(), `${part}=${value}`).not.toBe(px.data.join());
+        }
+      }
     }
   });
 
