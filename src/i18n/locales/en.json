@@ -4124,7 +4124,15 @@
     "save": "Save and apply",
     "saved": "Saved. The sprite and portrait are updated.",
     "keepPortrait": "Your custom portrait stays; the designer's portrait is saved as the sprite's own.",
+    "wave": "Wave",
+    "wardrobe": {
+      "ranger": "Forest ranger",
+      "city": "City stroll",
+      "moon": "Moon robe",
+      "starlight": "Starlight"
+    },
     "tabs": {
+      "looks": "Looks",
       "body": "Body",
       "face": "Face",
       "hair": "Hair",
