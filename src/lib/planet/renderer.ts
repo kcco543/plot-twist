@@ -70,7 +70,7 @@ export function buildPlanetMesh({theme="new",seed="living-planet",detail=3}:Plan
  }
  index.forEach(([a,b,c])=>divide(vertices[a],vertices[b],vertices[c],detail));
  const placed:Point[]=[];
- function site(lat:number,lon:number){const d=direction(lat,lon);return land.height(d)>.07&&placed.every(x=>dot(x,d)<.987)?d:null;}
+ function site(lat:number,lon:number){const d=direction(lat,lon);return land.height(d)>.07&&placed.every(x=>dot(x,d)<.992)?d:null;}
  function basis(d:Point){
    const east=unit(cross({x:0,y:1,z:0},d)),north=unit(cross(d,east)),base=land.radius(d);
    return (x:number,y:number,z:number)=>add(mul(d,base+z),add(mul(east,x),mul(north,y)));
@@ -86,6 +86,26 @@ export function buildPlanetMesh({theme="new",seed="living-planet",detail=3}:Plan
    cone(d,.017*sc,.075*sc,0,[115,91,69],5);
    cone(d,.067*sc,.11*sc,.03*sc,p.tree,5);
    cone(d,.052*sc,.12*sc,.085*sc,p.leaf,5);
+ }
+ function roundTree(d:Point){
+   const at=basis(d),sc=.75+next()*.45, r=.068*sc, h=.081*sc;
+   cone(d,.023*sc,.085*sc,0,[129,102,67],5);
+   const top=at(0,0,h+r), bottom=at(0,0,h-r*.75);
+   for(let i=0;i<6;i++){
+     const a=i*Math.PI/3,b=(i+1)*Math.PI/3;
+     const v=at(Math.cos(a)*r,Math.sin(a)*r,h),w=at(Math.cos(b)*r,Math.sin(b)*r,h);
+     face(v,w,top,mix(p.leaf,p.landLight,.12+(i%3)*.11));
+     face(w,v,bottom,mix(p.tree,p.leaf,.32));
+   }
+ }
+ function flowerPatch(d:Point){
+   const at=basis(d);
+   for(let i=0;i<5;i++){
+     const a=i*Math.PI*2/5,x=Math.cos(a)*.035,y=Math.sin(a)*.035;
+     const c:RGB=theme==="otherworld"?[219,179,249]:[251,211,112];
+     face(at(x-.013,y, .008),at(x+.013,y,.008),at(x,y+.016,.028),c);
+     face(at(x+.013,y,.008),at(x,y-.016,.008),at(x,y+.016,.028),mix(c,p.roof,.2));
+   }
  }
  function mountain(d:Point){
    cone(d,.105,.17,0,p.rock,5);
@@ -125,11 +145,14 @@ export function buildPlanetMesh({theme="new",seed="living-planet",detail=3}:Plan
    quad(a,b,B,A,wall);quad(b,c,C,B,shade);quad(c,f,F,C,wall);quad(f,a,A,F,shade);
    face(A,B,ridgeA,wall);face(C,F,ridgeB,wall);
    quad(A,ridgeA,ridgeB,F,p.roof);quad(ridgeA,B,C,ridgeB,mix(p.roof,[255,244,211],.15));
+   // Contrasting door and window in the gable wall, just proud of the facade.
+   quad(at(-.014,-h-.002,0),at(.014,-h-.002,0),at(.014,-h-.002,.037),at(-.014,-h-.002,.037),[91,101,88]);
+   quad(at(w+.002,-.026,.025),at(w+.002,.012,.025),at(w+.002,.012,.048),at(w+.002,-.026,.048),[111,159,174]);
  }
  // Seeded decoration positions are stable across refreshes; the main world
  // gets a few visible sites immediately, with others around its far side.
  const sites=[[.65,-.58],[.25,-.95],[-.22,-.43],[.02,.57],[-.64,.45],[.8,.58],[.28,.12],[-.3,1.7]];
- for(let i=0;i<55;i++){
+ for(let i=0;i<92;i++){
    const [lat,lon]=sites[i]??[Math.asin(next()*2-1),next()*Math.PI*2];
    const d=site(lat,lon);if(!d)continue;placed.push(d);
    if(theme==="otherworld"&&i%3!==1)crystal(d);
@@ -138,8 +161,10 @@ export function buildPlanetMesh({theme="new",seed="living-planet",detail=3}:Plan
      if(theme==="modern")building(d);
      else if(theme==="ancient-china")pagoda(d);
      else house(d);
-   } else tree(d);
-   if(placed.length>=22)break;
+   } else if(i%5===3)flowerPatch(d);
+   else if(i%3===1)roundTree(d);
+   else tree(d);
+   if(placed.length>=32)break;
  }
  return faces;
 }

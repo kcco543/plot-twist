@@ -76,15 +76,15 @@ export default function TitleScreen() {
         </header>
 
         <h1 className="planet-wordmark">
-          {/* Wordmark extracted from the author's own 1-01 homepage mockup. */}
+          {/* Original Dela Gothic One lettering with a custom split across TWIST. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/ui/planet-wordmark.png" width={714} height={63} alt="PLOT TWIST!" />
+          <img src="/assets/ui/twist-wordmark.png" width={2099} height={200} alt="PLOT TWIST!" />
         </h1>
 
         <div className="planet-stage" aria-label={zh ? "世界星系" : "Your worlds"}>
           <div className="planet-system">
             <LivingPlanet key={enteringWorld?.id ?? "new"} onEnter={() => enter()} reducedMotion={reducedMotion}
-              entering={entering} locale={locale} theme={enteringWorld?.theme ?? "new"} seed={enteringWorld?.id ?? "living-planet"} showCast={!enteringWorld} />
+              entering={entering} locale={locale} theme={enteringWorld?.theme ?? "new"} seed={enteringWorld?.id ?? "living-planet"} showCast={false} typographic={!enteringWorld} />
             {satellites.map((world, i) => (
               <button type="button" className={`planet-satellite planet-slot-${i}`} key={world.id}
                 onClick={() => enter(world)} disabled={entering} aria-label={`${nameOf(world)} — ${describe(world)}`}>
@@ -92,6 +92,13 @@ export default function TitleScreen() {
                 <span className="planet-world-label"><strong>{nameOf(world)}</strong><small>{describe(world)}</small></span>
               </button>
             ))}
+            {worlds.length === 0 && (
+              <div className="planet-satellite planet-slot-1 planet-demo-orb">
+                <LivingPlanet onEnter={startDemo} reducedMotion={reducedMotion} entering={entering} locale={locale}
+                  theme="new" seed="living-planet" label={t("home.sandboxDemo")} />
+                <span className="planet-world-label"><strong>{t("home.sandboxDemo")}</strong></span>
+              </div>
+            )}
             {worlds.length === 0 && (
               <Link href="/story" className="planet-satellite planet-slot-2 planet-example" aria-label={t("home.playStory") + " — " + t("home.playStoryMeta")}>
                 <PlanetThumbnail theme="otherworld" seed="last-lantern-demo" />

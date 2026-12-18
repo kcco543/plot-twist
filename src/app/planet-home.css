@@ -228,3 +228,20 @@ body:has(.planet-home) [role="dialog"] .px-btn[aria-checked="true"] {background:
   .planet-beta-input{flex-basis:140px}
 }
 @media(prefers-reduced-motion:reduce){.planet-beta-action{transition:none}}
+
+/* The title is a typographic planet; the surrounding worlds stay colourful. */
+.planet-orb[data-typographic="true"] .planet-fallback {
+  inset:6.8%;background:#181c18;box-shadow:none;
+}
+.planet-orb[data-typographic="true"]::after {
+  background:#1d2a2220;bottom:4%;height:4%;filter:blur(14px);
+}
+.planet-wordmark {width:min(57vw,760px)}
+.planet-demo-orb .planet-orb {width:100%;aspect-ratio:1}
+.planet-demo-orb .planet-orb::after {display:none}
+.planet-demo-orb .planet-world-label {opacity:1}
+.planet-demo-orb:hover .planet-world-label,.planet-demo-orb:focus-within .planet-world-label {opacity:1}
+@media(max-width:700px){
+  .planet-wordmark{width:94%}
+  .planet-demo-orb .planet-world-label{top:87%}
+}
