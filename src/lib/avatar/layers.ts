@@ -288,6 +288,8 @@ export function renderAvatar(look: AvatarLook): Pixels {
       cv.block(13, 17, 18, 17, shade(top, -30), false);
       cv.px([[14, 18], [14, 19], [17, 18], [17, 19]], cream);
       cv.block(13, 22, 18, 22, shade(top, -24), false);
+      cv.px([[13, 21], [18, 21]], shade(top, 26));
+      cv.block(13, 23, 18, 23, shade(top, 15), false);
     }
     if (look.top === "striped") for (const y of [18, 20, 22]) cv.block(tx0, y, tx1 - 1, y, cream, false);
     if (look.top === "collar") {
@@ -305,8 +307,24 @@ export function renderAvatar(look: AvatarLook): Pixels {
     cv.block(tx0, 17, tx1, 24, dress);
     cv.block(tx0 - 1, 25, tx1 + 1, 27, dress);
     cv.px([[tx0 - 1, 27], [tx1 + 1, 27]], shade(dress, -30));
-    if (look.dress === "robe") cv.px([[15, 17], [16, 18], [17, 19], [18, 20]], shade(dress, -40));
-    if (look.dress === "pinafore") cv.block(13, 17, 18, 21, [244, 238, 226], false);
+    if (look.dress === "robe") {
+      // Crossed collar, contrasting waist sash and two stepped fabric folds.
+      const trim = shade(dress, 46);
+      cv.px([[13, 17], [14, 18], [15, 19], [16, 20], [18, 17], [17, 18], [16, 19]], trim);
+      cv.block(tx0 + 1, 22, tx1 - 1, 23, shade(dress, -35), false);
+      cv.px([[15, 22], [16, 22]], accent);
+      cv.px([[12, 25], [12, 26], [12, 27], [19, 25], [20, 26], [20, 27]], shade(dress, -24));
+      cv.block(tx0 + 1, 27, tx1 - 1, 27, trim, false);
+    }
+    if (look.dress === "pinafore") {
+      cv.block(13, 17, 18, 21, [244, 238, 226], false);
+      cv.block(12, 17, 13, 19, dress, false);
+      cv.block(18, 17, 19, 19, shade(dress, -24), false);
+      cv.px([[13, 20], [18, 20]], accent);
+      cv.block(tx0 + 1, 24, tx1 - 1, 24, shade(dress, -26), false);
+      cv.px([[12, 25], [11, 26], [20, 25], [21, 26]], shade(dress, -26));
+      cv.block(tx0, 27, tx1, 27, shade(dress, 28), false);
+    }
     if (look.dress === "simple") cv.block(tx0, 24, tx1, 24, shade(dress, 26), false);
   }
   if (look.coat === "jacket" || look.coat === "longcoat") {
@@ -320,10 +338,16 @@ export function renderAvatar(look: AvatarLook): Pixels {
     cv.block(tx0 - 2, 17, 13, 26, coat, false);
     cv.block(18, 17, tx1 + 2, 26, shade(coat, -26), false);
     cv.px([[15, 17], [16, 17]], accent);
+    cv.px([[tx0 - 1, 18], [tx0, 17], [tx0 + 1, 18]], shade(coat, 32));
+    cv.block(12, 20, 12, 25, shade(coat, 16), false);
+    cv.block(19, 20, 19, 25, shade(coat, -40), false);
+    cv.px([[tx0 - 1, 26], [tx0, 26], [tx1, 26], [tx1 + 1, 26]], shade(coat, -28));
   }
   if (look.accessory === "scarf") {
     cv.block(tx0, 17, tx1, 18, accent, false);
+    cv.block(tx0 + 1, 17, tx1 - 2, 17, shade(accent, 27), false);
     cv.block(18, 19, 19, 21, shade(accent, -24), false);
+    cv.px([[18, 21], [19, 21]], shade(accent, 20));
   }
   if (look.accessory === "bag") {
     cv.px([[13, 17], [14, 18], [15, 19], [16, 20], [17, 21], [18, 22]], shade(accent, -60));
@@ -378,6 +402,10 @@ export function renderAvatar(look: AvatarLook): Pixels {
     cv.block(hx0, 3, hx1, 7, hair, false);
     cv.block(hx0 + 1, 2, hx1 - 1, 2, hair, false);
     cv.px([[hx0 + 2, 3], [hx0 + 3, 3], [hx0 + 4, 3]], shade(hair, 36));
+    // Shaded outer lock and a short stepped highlight, below the silhouette,
+    // never on the eyes or the animation landmarks.
+    cv.block(hx1 - 1, 4, hx1, 7, hairDark, false);
+    cv.px([[hx0 + 1, 5], [hx0 + 2, 4], [hx0 + 3, 4]], shade(hair, 19));
   } else cv.block(hx0 + 1, 4, hx1 - 1, 4, skin, false);
   if (look.hairFront === "fringe") {
     cv.block(hx0, 8, hx1, 8, hair, false);

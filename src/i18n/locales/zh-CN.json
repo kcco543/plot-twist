@@ -3921,6 +3921,8 @@
         "joke": "懂吗？九霄云外！"
       }
     },
+    "createWorld": "创建世界",
+    "sandboxDemo": "沙盒试玩",
     "playStory": "玩一段故事",
     "playStoryMeta": "《最后一盏灯》· 3 分钟"
   },
@@ -4122,7 +4124,15 @@
     "save": "保存并应用",
     "saved": "已保存，小人和头像都已更新。",
     "keepPortrait": "你自定义的头像会保留；设计器的头像会作为小人自带的头像保存。",
+    "wave": "挥手",
+    "wardrobe": {
+      "ranger": "林间旅人",
+      "city": "城市漫步",
+      "moon": "月色长袍",
+      "starlight": "星光魔法"
+    },
     "tabs": {
+      "looks": "套装",
       "body": "身体",
       "face": "脸",
       "hair": "头发",
