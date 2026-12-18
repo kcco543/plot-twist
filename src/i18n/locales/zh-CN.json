@@ -1065,6 +1065,7 @@
     "usePlaceholder": "使用占位图",
     "currentArt": "当前形象",
     "source": {
+      "licensed": "授权素材",
       "ai": "AI",
       "converted": "转换",
       "edited": "已编辑"
@@ -4218,5 +4219,19 @@
       "flower": "小花",
       "bow": "蝴蝶结"
     }
+  },
+  "licensedSprites": {
+    "title": "动态角色素材库",
+    "direction": "预览朝向",
+    "down": "朝下",
+    "up": "朝上",
+    "left": "朝左",
+    "right": "朝右",
+    "pause": "暂停",
+    "walk": "行走",
+    "apply": "应用角色",
+    "applied": "已应用",
+    "keepPortrait": "保留已有自定义头像。",
+    "credit": "素材来源："
   }
 }

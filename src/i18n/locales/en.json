@@ -1065,6 +1065,7 @@
     "usePlaceholder": "Use placeholder art",
     "currentArt": "Current look",
     "source": {
+      "licensed": "Licensed preset",
       "ai": "AI",
       "converted": "Converted",
       "edited": "Edited"
@@ -4218,5 +4219,19 @@
       "flower": "Flower",
       "bow": "Bow"
     }
+  },
+  "licensedSprites": {
+    "title": "Animated character library",
+    "direction": "Preview direction",
+    "down": "Face down",
+    "up": "Face up",
+    "left": "Face left",
+    "right": "Face right",
+    "pause": "Pause",
+    "walk": "Walk",
+    "apply": "Apply character",
+    "applied": "Applied",
+    "keepPortrait": "Your custom portrait stays unchanged.",
+    "credit": "Art from"
   }
 }

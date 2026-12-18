@@ -4,6 +4,8 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { artFor } from "@/lib/character/art";
 import { useI18n } from "@/i18n";
 import { useStageSize } from "./PixelStage";
+import { LicensedSprite } from "./LicensedSprite";
+import { getLicensedPreset } from "@/lib/sprites/licensedPresets";
 import { LiveSprite } from "../LiveSprite";
 import { useSettings } from "@/lib/settingsStore";
 import { useReducedMotion } from "@/lib/stage/useStage";
@@ -71,7 +73,8 @@ export function SceneSprites({
         if (!a) return null;
         const active = c.id === selectedId;
         const art = artFor(c).sprite;
-        const motion = a.body ? `body-${a.body}` : a.walking ? "body-walk" : active && a.state === "idle" ? "animate-bob" : "";
+        const preset = getLicensedPreset(c.art?.licensedPreset);
+        const motion = a.body ? `body-${a.body}` : a.walking ? (preset ? "" : "body-walk") : active && a.state === "idle" ? "animate-bob" : "";
         return (
           <button
             key={c.id}
@@ -96,7 +99,7 @@ export function SceneSprites({
               style={{ transformOrigin: "50% 100%", ...(a.pose === "sit" && !a.walking ? { transform: "translateY(5px)", clipPath: "inset(0 0 7px 0)" } : {}) }}
             >
               {/* Breathes and blinks on its own; mouth moves while speaking; face follows the current emotion. */}
-              <LiveSprite
+              {preset && a.walking ? <LicensedSprite preset={preset} direction={a.direction ?? (a.facing < 0 ? "left" : "right")} walking reducedMotion={reducedMotion} /> : <LiveSprite
                 src={art.src}
                 facing={a.facing < 0 ? -1 : 1}
                 hold={FACE[a.emotion] ?? []}
@@ -104,7 +107,7 @@ export function SceneSprites({
                 idle={!a.walking}
                 reducedMotion={reducedMotion}
                 className="block size-8"
-              />
+              />}
             </span>
           </button>
         );
