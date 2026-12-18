@@ -4,20 +4,19 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MyWorlds, byLastPlayed, useContinueWorld, useCreateWorld } from "@/components/worlds/MyWorlds";
 import { useWorldName } from "@/components/worlds/worldNames";
-import { Logo } from "@/components/Logo";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { SettingsModal } from "@/components/SettingsModal";
 import { SyncBadge } from "@/components/sync/SyncBadge";
-import { PixelButton, PixelLink } from "@/components/ui/PixelButton";
-import { Panel } from "@/components/ui/Panel";
+import { PixelIcon } from "@/components/ui/PixelIcon";
+import { StorybookButton, StorybookLink } from "@/components/ui/StorybookButton";
 import { HomeCast } from "@/components/HomeCast";
 import { BetaPanel } from "@/components/BetaPanel";
-import { titleArt } from "@/assets/manifest";
 import { useWorldIndex } from "@/lib/saves/worldSaves";
 import { useSettings } from "@/lib/settingsStore";
 import { useReducedMotion } from "@/lib/stage/useStage";
 import { useI18n } from "@/i18n";
 import { playDemo } from "@/lib/demo/demoWorld";
+import "./sunny-home.css";
 
 export default function TitleScreen() {
   const { t, locale } = useI18n();
@@ -35,84 +34,81 @@ export default function TitleScreen() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg">
-      {/* Short viewports may scroll rather than squeezing or clipping the menu. */}
-      <main className="home-hero relative flex min-h-svh flex-col overflow-hidden">
-        {/* Replaceable title art (src/assets/manifest.ts). Cropped, never stretched; its ground sits at the bottom. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={titleArt.src} alt="" aria-hidden className="pixelated pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom" />
+    <div className="sunny-home flex min-h-dvh flex-col">
+      <main className="sunny-main">
+        <header className="sunny-header">
+          <div className="sunny-header-tools">
+            <StorybookLink href="/library" variant="quiet" icon="book">{t("library.menu")}</StorybookLink>
+            <StorybookButton variant="quiet" icon="gear" onClick={() => setSettingsOpen(true)}>{t("title.settings")}</StorybookButton>
+          </div>
+          <div className="sunny-header-tools">
+            <SyncBadge compact />
+            <LanguageSwitch />
+          </div>
+        </header>
 
-        {/* Same content grid as every other screen: the top row's right edge lines up with the menu below. */}
-        <div className="content-grid relative z-10 flex items-center justify-end gap-2" style={{ paddingTop: "max(12px, env(safe-area-inset-top, 0px))" }}>
-          <SyncBadge />
-          <LanguageSwitch />
-        </div>
-
-        <div className="home-main content-grid relative z-10 flex flex-1 flex-col items-center justify-center">
-          <div className="home-brand flex w-full flex-col items-center">
-            <div className="home-wordmark">
-              <Logo />
-            </div>
-            <p className="home-tagline text-center font-head font-semibold leading-snug text-ink">
-              {t("title.tagline1")}
-              <br />
-              <span className="text-rose">{t("title.tagline2")}</span>
+        <div className="sunny-hero">
+          <div className="sunny-intro">
+            <h1 className="sunny-wordmark font-shout" aria-label="PLOT TWIST!">
+              <span>PLOT</span>
+              <span>TWIST<span className="sunny-bang">!</span></span>
+            </h1>
+            {t("title.subtitle") && <p className="sunny-subtitle font-display">{t("title.subtitle")}</p>}
+            <p className="sunny-tagline font-head">
+              {t("title.tagline1")}<br />{t("title.tagline2")}
             </p>
           </div>
 
-          {/* A single storybook frame groups the actions; no decorative labels or loose badges. */}
-          <Panel as="div" frame="cream" className="home-menu w-full max-w-[26rem]">
-            <nav aria-label={t("title.menu")} className="flex flex-col gap-2.5">
-              {last && (
-                <PixelButton variant="calm" size="md" icon="play" onClick={() => continueWorld(last.id)} className="w-full">
-                  <span className="block max-w-[15rem] truncate">{t("myWorlds.continueLast", { name: nameOf(last) })}</span>
-                </PixelButton>
-              )}
-              <PixelLink href="/story" variant="primary" size="lg" icon="play" className="home-story-button w-full" data-play-story>
-                <span className="flex flex-col items-start gap-1 leading-tight">
-                  <span>{t("home.playStory")}</span>
-                  <span className="font-body text-sm font-semibold text-ink-soft">{t("home.playStoryMeta")}</span>
-                </span>
-              </PixelLink>
-              <div className="grid grid-cols-2 gap-2">
-                <PixelButton variant="magic" size="sm" icon="plus" onClick={create} className="home-menu-action">
-                  {t("home.createWorld")}
-                </PixelButton>
-                <PixelButton variant="calm" size="sm" icon="star" onClick={startDemo} className="home-menu-action" data-play-demo>
-                  {t("home.sandboxDemo")}
-                </PixelButton>
+          <nav className="sunny-actions" aria-label={t("title.menu")}>
+            <StorybookLink href="/story" variant="primary" icon="play" data-play-story>
+              <span className="sunny-story-copy">
+                <strong>{t("home.playStory")}</strong>
+                <span>{t("home.playStoryMeta")}</span>
+              </span>
+              <PixelIcon name="right" size={16} className="sunny-arrow" />
+            </StorybookLink>
+            <div className="sunny-secondary">
+              <StorybookButton variant="yellow" icon="plus" onClick={create}>
+                {t("home.createWorld")}
+              </StorybookButton>
+              <StorybookButton variant="cream" icon="star" onClick={startDemo} data-play-demo>
+                {t("home.sandboxDemo")}
+              </StorybookButton>
+            </div>
+            {last && (
+              <div className="sunny-saved">
+                <StorybookButton variant="quiet" icon="play" onClick={() => continueWorld(last.id)}>
+                  <span className="truncate">{t("myWorlds.continueLast", { name: nameOf(last) })}</span>
+                </StorybookButton>
+                <StorybookLink href="#my-worlds" variant="quiet" icon="down">{t("myWorlds.heading")}</StorybookLink>
               </div>
-              <div className="home-menu-tools">
-                <PixelLink href="/library" variant="ghost" size="sm" icon="book">{t("library.menu")}</PixelLink>
-                <PixelButton variant="ghost" size="sm" icon="gear" onClick={() => setSettingsOpen(true)}>{t("title.settings")}</PixelButton>
-                {last && (
-                  <PixelLink href="#my-worlds" variant="ghost" size="sm" icon="down" className="col-span-2">{t("myWorlds.heading")}</PixelLink>
-                )}
-              </div>
-            </nav>
-          </Panel>
-        </div>
+            )}
+          </nav>
 
-        <div className="home-grass relative z-10">
-          <HomeCast reducedMotion={reducedMotion} />
+          <div className="sunny-stage">
+            {/* Original homepage-only scene. Characters are live sprites, not baked into the artwork. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/ui/sunny-storybook.webp" width={724} height={543} alt="" aria-hidden="true" className="sunny-scene" fetchPriority="high" />
+            <div className="sunny-cast"><HomeCast reducedMotion={reducedMotion} /></div>
+          </div>
         </div>
       </main>
 
-      <section id="beta" aria-label={t("beta.title")} className="paper-band scroll-mt-4">
+      <section id="beta" aria-label={t("beta.title")} className="sunny-band scroll-mt-4">
         <div className="content-grid py-8 sm:py-10">
           <BetaPanel />
         </div>
       </section>
 
       {index.worlds.length > 0 && (
-        <section id="my-worlds" aria-label={t("myWorlds.heading")} className="paper-band scroll-mt-4">
+        <section id="my-worlds" aria-label={t("myWorlds.heading")} className="sunny-band scroll-mt-4">
           <div className="content-grid py-10 sm:py-14">
             <MyWorlds />
           </div>
         </section>
       )}
 
-      <footer className="paper-band relative z-10 mt-auto border-t-2 border-line" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}>
+      <footer className="sunny-band relative z-10 mt-auto border-t-2 border-line" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}>
         <div className="content-grid flex items-center justify-between gap-3 pt-3 font-label text-[10px] uppercase text-ink-soft">
           <span>{t("title.version")}</span>
           <span>© 2026 PLOT TWIST!</span>
