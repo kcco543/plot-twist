@@ -1,88 +1,162 @@
-/** Original procedural plush planet. No downloaded model or texture.
- * A virtual sphere is ray-projected onto a canvas; the material and inhabitants
- * share the same 3D coordinates so they turn together. No GPU dependency. */
-const TAU = Math.PI * 2;
-const clamp = (x: number, min = 0, max = 1) => Math.max(min, Math.min(max, x));
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const smooth = (a: number, b: number, x: number) => { const t = clamp((x-a)/(b-a)); return t*t*(3-2*t); };
-const hash = (x: number, y: number, z: number) => {
-  let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1274126177);
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
-};
-function noise(x: number, y: number, z: number) {
-  const i=Math.floor(x), j=Math.floor(y), k=Math.floor(z);
-  const u=smooth(0,1,x-i), v=smooth(0,1,y-j), w=smooth(0,1,z-k);
-  return mix(mix(mix(hash(i,j,k),hash(i+1,j,k),u),mix(hash(i,j+1,k),hash(i+1,j+1,k),u),v),
-    mix(mix(hash(i,j,k+1),hash(i+1,j,k+1),u),mix(hash(i,j+1,k+1),hash(i+1,j+1,k+1),u),v),w);
-}
-const W=640,H=320;
-type RGB = [number,number,number];
-const blend=(a:RGB,b:RGB,t:number):RGB=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)];
-let cached: Uint8ClampedArray | undefined;
-/** Seamless equirectangular material sampled from isotropic 3D noise. */
-function material() {
-  if(cached) return cached;
-  const tex=new Uint8ClampedArray(W*H*3);
-  for(let j=0;j<H;j++) {
-    const lat=Math.PI*(.5-(j+.5)/H), c=Math.cos(lat), y=Math.sin(lat);
-    for(let i=0;i<W;i++) {
-      const lon=TAU*((i+.5)/W-.5), x=c*Math.sin(lon),z=c*Math.cos(lon);
-      const continent=noise(x*2.6+15,y*2.6+9,z*2.6-3)*.75+noise(x*5.4,y*5.4,z*5.4)*.25;
-      let color=blend([72,132,211],[151,209,237],smooth(.23,.57,continent));
-      const land=smooth(.46,.55,continent);
-      const warmth=noise(x*3+6,y*3-7,z*3+9);
-      const moss=blend([115,192,158],[211,233,156],smooth(.25,.73,warmth));
-      color=blend(color,moss,land);
-      const bloom=noise(x*4.4-2,y*4.4+12,z*4.4+3);
-      color=blend(color,[255,181,153],smooth(.66,.83,bloom)*land*.92);
-      const cloud=noise(x*3.5+30,y*3.5-11,z*3.5+13)*.72+noise(x*9,y*9,z*9)*.28;
-      color=blend(color,[255,241,207],smooth(.57,.79,cloud)*.76);
-      // Velvet/felt grain, with soft tufts at two scales.
-      const grain=(noise(x*53,y*53,z*53)-.5)*24+(hash(i,j,99)-.5)*15+(noise(x*17+8,y*17,z*17)-.5)*14;
-      const o=(j*W+i)*3; tex[o]=color[0]+grain; tex[o+1]=color[1]+grain; tex[o+2]=color[2]+grain;
-    }
-  }
-  cached=tex;return tex;
-}
-export type Angle={yaw:number; pitch:number};
+/** Original low-poly sphere mesh. All geometry is genuinely 3D, projected
+ * orthographically, so mountains, trees, houses and cast rotate together.
+ * No network asset, GPU context, or additional dependency is required. */
+export type Angle={yaw:number;pitch:number};
 export type Point={x:number;y:number;z:number};
-/** Rotate a world-space point into camera view. */
+type RGB=readonly [number,number,number];
+export type PlanetTheme="new"|"western-fantasy"|"modern"|"ancient-china"|"otherworld";
+export type PlanetOptions={theme?:PlanetTheme;seed?:string;detail?:number};
+export type Face={a:Point;b:Point;c:Point;color:RGB;normal:Point;shell:boolean};
+export const PLANET_RADIUS=.385;
+const add=(a:Point,b:Point):Point=>({x:a.x+b.x,y:a.y+b.y,z:a.z+b.z});
+const sub=(a:Point,b:Point):Point=>({x:a.x-b.x,y:a.y-b.y,z:a.z-b.z});
+const mul=(a:Point,n:number):Point=>({x:a.x*n,y:a.y*n,z:a.z*n});
+const dot=(a:Point,b:Point)=>a.x*b.x+a.y*b.y+a.z*b.z;
+const cross=(a:Point,b:Point):Point=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
+const unit=(a:Point):Point=>mul(a,1/(Math.hypot(a.x,a.y,a.z)||1));
+const midpoint=(a:Point,b:Point)=>unit(add(a,b));
+const center=(a:Point,b:Point,c:Point)=>mul(add(add(a,b),c),1/3);
+const clamp=(n:number,a=0,b=1)=>Math.max(a,Math.min(b,n));
+const mix=(a:RGB,b:RGB,t:number):RGB=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const hash=(s:string)=>{let n=2166136261;for(let i=0;i<s.length;i++)n=Math.imul(n^s.charCodeAt(i),16777619);return n>>>0;};
+function rand(seed:number){let n=seed;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
+const palettes:Record<PlanetTheme,{sea:RGB;seaLight:RGB;land:RGB;landLight:RGB;rock:RGB;roof:RGB;tree:RGB;leaf:RGB}>={
+ "new":{sea:[66,154,223],seaLight:[123,211,236],land:[114,184,100],landLight:[207,225,131],rock:[183,169,132],roof:[231,109,81],tree:[49,129,100],leaf:[124,186,91]},
+ "western-fantasy":{sea:[70,139,178],seaLight:[123,191,202],land:[100,152,79],landLight:[202,208,123],rock:[178,163,140],roof:[169,92,73],tree:[47,110,77],leaf:[106,153,79]},
+ "modern":{sea:[70,141,205],seaLight:[134,209,227],land:[109,177,151],landLight:[204,217,169],rock:[166,177,184],roof:[242,132,74],tree:[47,133,111],leaf:[132,201,116]},
+ "ancient-china":{sea:[63,155,166],seaLight:[145,216,209],land:[120,173,103],landLight:[211,215,141],rock:[191,186,160],roof:[199,76,65],tree:[45,124,91],leaf:[127,173,96]},
+ "otherworld":{sea:[91,87,176],seaLight:[144,145,225],land:[164,117,194],landLight:[222,172,208],rock:[138,136,194],roof:[243,179,102],tree:[89,143,163],leaf:[151,205,174]},
+};
 export function rotatePoint(x:number,y:number,z:number,{yaw,pitch}:Angle):Point {
-  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
-  const a=x*cy+z*sy,b=z*cy-x*sy;
-  return {x:a,y:y*cp-b*sp,z:y*sp+b*cp};
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const a=x*cy+z*sy,b=z*cy-x*sy;
+ return {x:a,y:y*cp-b*sp,z:y*sp+b*cp};
 }
-export function project(lat:number,lon:number,angle:Angle):Point {
-  return rotatePoint(Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Math.cos(lon),angle);
+export function project(lat:number,lon:number,angle:Angle):Point{
+ return rotatePoint(Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Math.cos(lon),angle);
 }
-export function makePlanetRenderer(ctx:CanvasRenderingContext2D,size:number) {
-  const tex=material(), image=ctx.createImageData(size,size),data=image.data;
-  const radius=size*.455, center=size/2;
-  // Pixel normals, translucent rim, and soft stationary studio lighting.
-  const visible: {o:number;x:number;y:number;z:number;light:number}[]=[];
-  for(let j=0;j<size;j++) for(let i=0;i<size;i++) {
-    const x=(i+.5-center)/radius,y=(center-j-.5)/radius;
-    const d=Math.hypot(x,y);
-    const fuzzy=(hash(i,j,13)-.5)*.012;
-    if(d>1.009+fuzzy)continue;
-    const z=Math.sqrt(Math.max(0,1-x*x-y*y));
-    const light=.72+.36*Math.max(0,-.44*x+.58*y+.69*z)-.17*Math.max(0,.6*x-.75*y);
-    const o=(j*size+i)*4;data[o+3]=255*clamp((1.008+fuzzy-d)*radius*.75);
-    visible.push({o,x,y,z,light});
-  }
-  return (angle:Angle)=>{
-    const cy=Math.cos(angle.yaw),sy=Math.sin(angle.yaw),cp=Math.cos(angle.pitch),sp=Math.sin(angle.pitch);
-    for(const p of visible) {
-      // inverse camera rotation, then sample material on sphere
-      const yy=p.y*cp+p.z*sp, zz=p.z*cp-p.y*sp;
-      const xx=p.x*cy-zz*sy,z=p.x*sy+zz*cy;
-      const u=(Math.atan2(xx,z)/TAU+.5)*W;
-      const v=clamp(.5-Math.asin(clamp(yy,-1,1))/Math.PI,0,.99999)*H;
-      const i=(Math.floor(v)*W+(Math.floor(u)%W+W)%W)*3;
-      const l=p.light, rim=(1-p.z)**3;
-      data[p.o]=tex[i]*l+rim*8;data[p.o+1]=tex[i+1]*l+rim*7;data[p.o+2]=tex[i+2]*l+rim*5;
-    }
-    ctx.putImageData(image,0,0);
-  };
+const direction=(lat:number,lon:number):Point=>({x:Math.cos(lat)*Math.sin(lon),y:Math.sin(lat),z:Math.cos(lat)*Math.cos(lon)});
+function terrain(seed:string){
+ const next=rand(hash(seed));const centers=Array.from({length:6},()=>direction(Math.asin(next()*2-1),next()*Math.PI*2));
+ // One open, sunlit central continent, with a second archipelago around the back.
+ centers[0]=direction(.20,-.55);centers[1]=direction(-.55,.80);
+ const phase=next()*6;
+ const height=(p:Point)=>{
+   let field=-1;
+   centers.forEach((c,i)=>{field=Math.max(field,dot(p,c)-(i<2?.64:.83));});
+   return field+.08*Math.sin(p.x*8+p.y*5+phase)*Math.cos(p.z*7-p.y*4)+.035*Math.sin(p.z*17+p.x*11);
+ };
+ return {height,radius:(p:Point)=>1+clamp(height(p)*.22,0,.07)};
+}
+export function surfaceRadius(p:Point,seed="living-planet"){return terrain(seed).radius(p);}
+
+export function buildPlanetMesh({theme="new",seed="living-planet",detail=3}:PlanetOptions={}):Face[]{
+ const p=palettes[theme],next=rand(hash(seed)),land=terrain(seed),faces:Face[]=[];
+ const t=(1+Math.sqrt(5))/2;
+ const vertices=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(([x,y,z])=>unit({x,y,z}));
+ const index=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+ function face(a:Point,b:Point,c:Point,color:RGB,shell=false){
+   let normal=unit(cross(sub(b,a),sub(c,a)));
+   if(shell&&dot(normal,a)<0){[b,c]=[c,b];normal=mul(normal,-1);}
+   faces.push({a,b,c,color,normal,shell});
+ }
+ const raised=(v:Point)=>mul(v,land.radius(v));
+ function divide(a:Point,b:Point,c:Point,n:number){
+   if(n>0){const ab=midpoint(a,b),bc=midpoint(b,c),ca=midpoint(c,a);divide(a,ab,ca,n-1);divide(ab,b,bc,n-1);divide(ca,bc,c,n-1);divide(ab,bc,ca,n-1);return;}
+   const m=unit(center(a,b,c)),e=land.height(m),q=next();
+   const col=e<0?mix(p.sea,p.seaLight,clamp(.20+q*.25+(e+.18)*.55)):
+     e<.035?mix(p.landLight,[235,217,159],.45):mix(p.land,p.landLight,clamp(.15+q*.22+e*.85));
+   face(raised(a),raised(b),raised(c),col,true);
+ }
+ index.forEach(([a,b,c])=>divide(vertices[a],vertices[b],vertices[c],detail));
+ const placed:Point[]=[];
+ function site(lat:number,lon:number){const d=direction(lat,lon);return land.height(d)>.07&&placed.every(x=>dot(x,d)<.987)?d:null;}
+ function basis(d:Point){
+   const east=unit(cross({x:0,y:1,z:0},d)),north=unit(cross(d,east)),base=land.radius(d);
+   return (x:number,y:number,z:number)=>add(mul(d,base+z),add(mul(east,x),mul(north,y)));
+ }
+ function cone(d:Point,r:number,h:number,z:number,col:RGB,sides=6){
+   const at=basis(d),top=at(0,0,z+h);
+   for(let i=0;i<sides;i++){const a=i*Math.PI*2/sides,b=(i+1)*Math.PI*2/sides;
+     face(at(Math.cos(a)*r,Math.sin(a)*r,z),at(Math.cos(b)*r,Math.sin(b)*r,z),top,mix(col,p.landLight,i%2*.12));
+   }
+ }
+ function tree(d:Point){
+   const sc=.7+next()*.45;
+   cone(d,.017*sc,.075*sc,0,[115,91,69],5);
+   cone(d,.067*sc,.11*sc,.03*sc,p.tree,5);
+   cone(d,.052*sc,.12*sc,.085*sc,p.leaf,5);
+ }
+ function mountain(d:Point){
+   cone(d,.105,.17,0,p.rock,5);
+   cone(d,.05,.081,.09,[252,244,225],5);
+ }
+ function crystal(d:Point){
+   const at=basis(d),r=.045,h=.15;
+   const top=at(0,0,h),bottom=at(0,0,0);
+   const colors:RGB[]=[[154,228,204],[106,186,211],[210,211,252]];
+   for(let i=0;i<5;i++){
+     const a=i*Math.PI*2/5,b=(i+1)*Math.PI*2/5;
+     const v=at(Math.cos(a)*r,Math.sin(a)*r,.055),w=at(Math.cos(b)*r,Math.sin(b)*r,.055);
+     face(v,w,top,colors[i%3]);face(w,v,bottom,colors[(i+1)%3]);
+   }
+ }
+ function building(d:Point){
+   const at=basis(d),w=.046,h=.053,z=.13;
+   const low=[at(-w,-h,0),at(w,-h,0),at(w,h,0),at(-w,h,0)];
+   const high=[at(-w,-h,z),at(w,-h,z),at(w,h,z),at(-w,h,z)];
+   for(let i=0;i<4;i++){const j=(i+1)%4,c:RGB=i%2?[199,211,211]:[239,224,180];
+     face(low[i],low[j],high[j],c);face(low[i],high[j],high[i],c);}
+   face(high[0],high[1],high[2],p.roof);face(high[0],high[2],high[3],p.roof);
+ }
+ function pagoda(d:Point){
+   cone(d,.047,.075,0,[243,223,176],4);
+   cone(d,.084,.047,.051,p.roof,4);
+   cone(d,.058,.045,.091,p.roof,4);
+   cone(d,.031,.05,.13,p.roof,4);
+ }
+ function house(d:Point){
+   const at=basis(d),w=.048,h=.072,z=.065;
+   const a=at(-w,-h,0),b=at(w,-h,0),c=at(w,h,0),f=at(-w,h,0);
+   const A=at(-w,-h,z),B=at(w,-h,z),C=at(w,h,z),F=at(-w,h,z);
+   const ridgeA=at(0,-h,z+.047),ridgeB=at(0,h,z+.047);
+   const wall:RGB=[247,229,184],shade:RGB=[218,193,155];
+   function quad(a:Point,b:Point,c:Point,d:Point,col:RGB){face(a,b,c,col);face(a,c,d,col);}
+   quad(a,b,B,A,wall);quad(b,c,C,B,shade);quad(c,f,F,C,wall);quad(f,a,A,F,shade);
+   face(A,B,ridgeA,wall);face(C,F,ridgeB,wall);
+   quad(A,ridgeA,ridgeB,F,p.roof);quad(ridgeA,B,C,ridgeB,mix(p.roof,[255,244,211],.15));
+ }
+ // Seeded decoration positions are stable across refreshes; the main world
+ // gets a few visible sites immediately, with others around its far side.
+ const sites=[[.65,-.58],[.25,-.95],[-.22,-.43],[.02,.57],[-.64,.45],[.8,.58],[.28,.12],[-.3,1.7]];
+ for(let i=0;i<55;i++){
+   const [lat,lon]=sites[i]??[Math.asin(next()*2-1),next()*Math.PI*2];
+   const d=site(lat,lon);if(!d)continue;placed.push(d);
+   if(theme==="otherworld"&&i%3!==1)crystal(d);
+   else if(i%9===0)mountain(d);
+   else if(i%7===2||i===6) {
+     if(theme==="modern")building(d);
+     else if(theme==="ancient-china")pagoda(d);
+     else house(d);
+   } else tree(d);
+   if(placed.length>=22)break;
+ }
+ return faces;
+}
+export function makePlanetRenderer(ctx:CanvasRenderingContext2D,size:number,options:PlanetOptions={}){
+ const mesh=buildPlanetMesh(options),radius=size*PLANET_RADIUS,c=size/2;
+ const light=unit({x:-.45,y:.7,z:.75});
+ return (angle:Angle)=>{
+   ctx.clearRect(0,0,size,size);
+   const transform=(p:Point)=>rotatePoint(p.x,p.y,p.z,angle);
+   const visible=mesh.map(f=>({f,a:transform(f.a),b:transform(f.b),c:transform(f.c),n:transform(f.normal)}))
+     .filter(q=>!q.f.shell||q.n.z>-.025)
+     .sort((a,b)=>(a.a.z+a.b.z+a.c.z)-(b.a.z+b.b.z+b.c.z));
+   for(const q of visible){
+     const brightness=.77+.23*clamp(dot(q.n,light),0,1)+.07*clamp(q.n.y,0,1);
+     const rgb=q.f.color.map(n=>Math.round(clamp(n*brightness,0,255)));
+     ctx.fillStyle=ctx.strokeStyle="rgb("+rgb.join(",")+")";ctx.lineWidth=.65;
+     ctx.beginPath();ctx.moveTo(c+q.a.x*radius,c-q.a.y*radius);ctx.lineTo(c+q.b.x*radius,c-q.b.y*radius);ctx.lineTo(c+q.c.x*radius,c-q.c.y*radius);ctx.closePath();ctx.fill();ctx.stroke();
+   }
+ };
 }

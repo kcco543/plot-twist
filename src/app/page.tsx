@@ -9,6 +9,8 @@ import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { SettingsModal } from "@/components/SettingsModal";
 import { SyncBadge } from "@/components/sync/SyncBadge";
 import { LivingPlanet } from "@/components/LivingPlanet";
+import { PlanetThumbnail } from "@/components/PlanetThumbnail";
+import type { WorldSave } from "@/lib/saves/worldSaves";
 import { BetaPanel } from "@/components/BetaPanel";
 import { useWorldIndex } from "@/lib/saves/worldSaves";
 import { useSettings } from "@/lib/settingsStore";
@@ -18,10 +20,12 @@ import { playDemo } from "@/lib/demo/demoWorld";
 import "./planet-home.css";
 
 export default function TitleScreen() {
-  const { t, locale } = useI18n();
+  const { t, tx, locale } = useI18n();
   const router = useRouter();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [entering, setEntering] = useState(false);
+  const [enteringWorld, setEnteringWorld] = useState<WorldSave | null>(null);
+  const [orbitPage, setOrbitPage] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const reset = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => { clearTimeout(timer.current); clearTimeout(reset.current); }, []);
@@ -31,18 +35,28 @@ export default function TitleScreen() {
   const continueWorld = useContinueWorld();
   const reducedMotion = useReducedMotion(useSettings().reduceMotion);
   // Read after hydration (the save index only exists in the browser).
-  const last = [...index.worlds].sort(byLastPlayed)[0] ?? null;
+  const worlds = [...index.worlds].sort(byLastPlayed);
+  const last = worlds[0] ?? null;
+  const pageCount = Math.max(1, Math.ceil(worlds.length / 4));
+  const page = Math.min(orbitPage, pageCount - 1);
+  const satellites = worlds.slice(page * 4, page * 4 + 4);
+  const describe = (w: WorldSave) => [
+    w.theme ? tx(`worlds.list.${w.theme}.name`) : t("myWorlds.noTheme"),
+    w.characterCount === 0 ? t("myWorlds.noCharacters") : w.characterCount === 1 ? t("myWorlds.character") : t("myWorlds.characters", { count: w.characterCount }),
+  ].join(" · ");
   const startDemo = () => {
     if (playDemo(locale)) router.push("/play");
   };
 
-  const enter = () => {
+  const enter = (world: WorldSave | null = null) => {
     if (entering) return;
-    if (reducedMotion) { create(); return; }
+    const navigate = () => world ? continueWorld(world.id) : create();
+    if (reducedMotion) { navigate(); return; }
+    setEnteringWorld(world);
     setEntering(true);
     timer.current = setTimeout(() => {
-      create();
-      reset.current = setTimeout(() => setEntering(false), 850);
+      navigate();
+      reset.current = setTimeout(() => { setEntering(false); setEnteringWorld(null); }, 850);
     }, 570);
   };
   const zh = locale === "zh-CN";
@@ -67,13 +81,34 @@ export default function TitleScreen() {
           <img src="/assets/ui/planet-wordmark.png" width={714} height={63} alt="PLOT TWIST!" />
         </h1>
 
-        <div className="planet-stage">
-          <LivingPlanet onEnter={enter} reducedMotion={reducedMotion} entering={entering} locale={locale} />
+        <div className="planet-stage" aria-label={zh ? "世界星系" : "Your worlds"}>
+          <div className="planet-system">
+            <LivingPlanet key={enteringWorld?.id ?? "new"} onEnter={() => enter()} reducedMotion={reducedMotion}
+              entering={entering} locale={locale} theme={enteringWorld?.theme ?? "new"} seed={enteringWorld?.id ?? "living-planet"} showCast={!enteringWorld} />
+            {satellites.map((world, i) => (
+              <button type="button" className={`planet-satellite planet-slot-${i}`} key={world.id}
+                onClick={() => enter(world)} disabled={entering} aria-label={`${nameOf(world)} — ${describe(world)}`}>
+                <PlanetThumbnail theme={world.theme ?? "new"} seed={world.id} />
+                <span className="planet-world-label"><strong>{nameOf(world)}</strong><small>{describe(world)}</small></span>
+              </button>
+            ))}
+            {worlds.length === 0 && (
+              <Link href="/story" className="planet-satellite planet-slot-2 planet-example" aria-label={t("home.playStory") + " — " + t("home.playStoryMeta")}>
+                <PlanetThumbnail theme="otherworld" seed="last-lantern-demo" />
+                <span className="planet-world-label"><strong>{t("home.playStoryMeta")}</strong><small>{t("home.playStory")}</small></span>
+              </Link>
+            )}
+          </div>
+          {pageCount > 1 && <nav className="planet-pagination" aria-label={zh ? "其他世界" : "More worlds"}>
+            <button type="button" disabled={page === 0 || entering} onClick={() => setOrbitPage(page - 1)} aria-label={zh ? "上一组世界" : "Previous worlds"}>←</button>
+            <span aria-live="polite">{page + 1} / {pageCount}</span>
+            <button type="button" disabled={page === pageCount - 1 || entering} onClick={() => setOrbitPage(page + 1)} aria-label={zh ? "下一组世界" : "Next worlds"}>→</button>
+          </nav>}
         </div>
 
         <div className="planet-copy">
           <p className="planet-tagline">{zh ? "创造角色，让故事自己发生。" : "Create the characters. Let their stories unfold."}</p>
-          <button type="button" className="planet-enter" onClick={enter} disabled={entering}>{t("home.createWorld")} <span aria-hidden="true">↗</span></button>
+          <button type="button" className="planet-enter" onClick={() => enter()} disabled={entering}>{t("home.createWorld")} <span aria-hidden="true">↗</span></button>
           <p className="planet-hint">{zh ? "拖动旋转 · 点击进入" : "Drag to rotate · Click to enter"}</p>
         </div>
 

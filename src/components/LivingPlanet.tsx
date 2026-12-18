@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { characterArt } from "@/assets/manifest";
 import { analyzeSprite, makeFrame, type FrameEdit } from "@/lib/sprites/frames";
-import { makePlanetRenderer, project, type Angle } from "@/lib/planet/renderer";
+import { makePlanetRenderer, project, PLANET_RADIUS, type Angle, type PlanetTheme } from "@/lib/planet/renderer";
 
-const SIZE=416, RADIUS=SIZE*.455, CENTER=SIZE/2;
+const SIZE=416, RADIUS=SIZE*PLANET_RADIUS, CENTER=SIZE/2;
 const PEOPLE=[
   {art:1,name:"Mira",lat:.32,lon:-.51,speed:.042},
   {art:2,name:"Wren",lat:-.21,lon:.4,speed:-.027},
@@ -33,8 +33,8 @@ function spriteFrames(src:string):Promise<HTMLCanvasElement[]> {
     img.onerror=()=>resolve([]);img.src=src;
   });
 }
-export function LivingPlanet({onEnter,reducedMotion,entering,locale}:{
-  onEnter:()=>void;reducedMotion:boolean;entering:boolean;locale:string;
+export function LivingPlanet({onEnter,reducedMotion,entering,locale,theme="new",seed="living-planet",label,showCast=true}:{
+  onEnter:()=>void;reducedMotion:boolean;entering:boolean;locale:string;theme?:PlanetTheme;seed?:string;label?:string;showCast?:boolean;
 }) {
   const canvas=useRef<HTMLCanvasElement>(null);
   const angle=useRef<Angle>({yaw:0,pitch:0});
@@ -46,13 +46,13 @@ export function LivingPlanet({onEnter,reducedMotion,entering,locale}:{
     const el=canvas.current,ctx=el?.getContext("2d");
     if(!el||!ctx)return;
     let alive=true,raf=0,last=0,time=0,previous=0;
-    const drawPlanet=makePlanetRenderer(ctx,SIZE);
+    const drawPlanet=makePlanetRenderer(ctx,SIZE,{theme,seed});
     const frames:HTMLCanvasElement[][]=[];
-    PEOPLE.forEach((p,i)=>{spriteFrames(characterArt[p.art].sprite.src).then(v=>{if(alive)frames[i]=v;});});
+    if(showCast)PEOPLE.forEach((p,i)=>{spriteFrames(characterArt[p.art].sprite.src).then(v=>{if(alive)frames[i]=v;});});
     const loop=(now:number)=>{
       if(!alive)return;
       raf=requestAnimationFrame(loop);
-      if(now-last<1000/30)return;
+      if(now-last<1000/24||document.hidden)return;
       const dt=previous?Math.min(.08,(now-previous)/1000):0;previous=now;last=now;
       if(!reducedMotion&&!document.hidden) {
         time+=dt;
@@ -68,8 +68,8 @@ export function LivingPlanet({onEnter,reducedMotion,entering,locale}:{
       ctx.imageSmoothingEnabled=false;
       for(const p of poses) {
         const sprites=frames[p.i];if(!sprites?.length)continue;
-        const x=CENTER+p.x*RADIUS,y=CENTER-p.y*RADIUS;
-        const size=36+p.z*10, walking=!reducedMotion;
+        const x=CENTER+p.x*RADIUS*1.035,y=CENTER-p.y*RADIUS*1.035;
+        const size=29+p.z*8, walking=!reducedMotion;
         const active=wave.current?.id===p.i&&wave.current.until>now;
         const step=Math.floor(time*6+p.i)%2;
         const frame=active?sprites[2+Math.floor(now/160)%2]:sprites[walking?step:0];
@@ -81,7 +81,7 @@ export function LivingPlanet({onEnter,reducedMotion,entering,locale}:{
         ctx.drawImage(frame,Math.round(x-size/2),Math.round(y-size-lift),Math.round(size),Math.round(size));
         if(active&&p.p.name) {
           ctx.font="bold 11px sans-serif";const w=ctx.measureText(p.p.name).width+12;
-          ctx.fillStyle="#fffaf0";ctx.fillRect(x-w/2,y-size-18,w,15);
+          ctx.fillStyle="#fffdf7";ctx.fillRect(x-w/2,y-size-18,w,15);
           ctx.fillStyle="#171b23";ctx.textAlign="center";ctx.fillText(p.p.name,x,y-size-7);
         }
         ctx.restore();currentHits.push({id:p.i,x,y:y-size/2,s:size});
@@ -92,7 +92,7 @@ export function LivingPlanet({onEnter,reducedMotion,entering,locale}:{
     let readyOnce=false;
     raf=requestAnimationFrame(loop);
     return ()=>{alive=false;cancelAnimationFrame(raf);};
-  },[reducedMotion]);
+  },[reducedMotion,theme,seed,showCast]);
   const pointerDown=(e:PointerEvent<HTMLButtonElement>)=>{
     if(entering||e.button!==0)return;
     suppress.current=false;drag.current={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};
@@ -106,7 +106,7 @@ export function LivingPlanet({onEnter,reducedMotion,entering,locale}:{
   };
   function end(){suppress.current=!!drag.current?.moved;drag.current=null;setDragging(false);}
   return <button type="button" className="planet-orb" data-ready={ready} data-dragging={dragging} disabled={entering}
-    aria-label={locale==="zh-CN"?"旋转星球；点击或按回车创造世界":"Rotate the planet; click or press Enter to create a world"}
+    aria-label={label??(locale==="zh-CN"?"旋转星球；点击或按回车创造世界":"Rotate the planet; click or press Enter to create a world")}
     onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={end} onPointerCancel={()=>{end();suppress.current=true;}}
     onKeyDown={e=>{
       if(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="ArrowUp"||e.key==="ArrowDown"){

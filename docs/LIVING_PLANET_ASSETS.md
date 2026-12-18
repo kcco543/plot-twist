@@ -1,12 +1,12 @@
 # Living Planet — homepage asset sources
 - Wordmark: cropped from the author's supplied `1-01.webp` mockup, black lettering isolated from the gray artboard. Only the lettering is included, not the design screenshot.
-- Planet: original mathematical sphere renderer with procedural seamless felt-like material (`src/lib/planet/renderer.ts`); no purchased or downloaded model, texture or shader.
+- Planet: original low-poly icosphere mesh with seeded land, sea, terrain and miniature trees, houses and mountains, lit with matte directional shading (`src/lib/planet/renderer.ts`); no purchased or downloaded model, texture or shader.
 - Inhabitants: existing project-owned 32×32 characters and animation-frame system, reused from `public/assets/characters` and `src/lib/sprites/frames.ts`.
 - Additional asset libraries for the next iteration (not included in this build):
   - Poly Haven, CC0 texture/HDRI/model library: https://polyhaven.com/ (fabric and studio lighting).
   - Quaternius Ultimate Space Kit, CC0: https://quaternius.com/packs/ultimatespacekit.html (planet models, spacecraft, props).
   - Quaternius Ultimate Animated Character Pack, CC0: https://quaternius.com/packs/ultimatedanimatedcharacter.html (animated 3D characters).
   - Dela Gothic One, SIL OFL: https://github.com/google/fonts/tree/main/ofl/delagothicone (alternative headline typeface only, not bundled).
-- No third-party runtime dependency was introduced.
+- No third-party runtime dependency was introduced. Saved-world globes use the actual save theme and stable ID as a seed. They are symbolic miniatures, not a reproduction of the user’s saved map. The example satellite appears only when there are no saves.
   - Poly Haven Polar Fleece (soft nap): https://polyhaven.com/a/polar_fleece
   - ambientCG Fabric 001 (woven cloth, CC0): https://ambientcg.com/view?id=Fabric001
