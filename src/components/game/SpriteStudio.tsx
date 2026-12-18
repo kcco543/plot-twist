@@ -139,11 +139,7 @@ export function SpriteStudio({ character }: { character: Character }) {
     <div className="flex flex-col gap-8">
       <AvatarDesigner character={character} />
       <Panel title={t("sprite.title")} sparkles>
-        <p className="mt-1 flex items-center gap-2 text-sm text-ink-mute">
-          <PixelIcon name="user" size={10} /> {t("sprite.standingOnly")}
-        </p>
-
-        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="mt-2 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           {/* 1 · Upload + preview */}
           <div className="flex min-w-0 flex-col gap-3">
             <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} aria-label={t("sprite.upload")} />
@@ -303,9 +299,7 @@ export function SpriteStudio({ character }: { character: Character }) {
             </PixelButton>
           )}
         </div>
-        {save.sprites.length === 0 ? (
-          <p className="text-base text-ink-mute">{t("sprite.libraryEmpty")}</p>
-        ) : (
+        {save.sprites.length === 0 ? null : (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-3">
             {save.sprites.map((a) => {
               const inUse = character.art?.assetId === a.assetId;

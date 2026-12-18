@@ -126,7 +126,6 @@ export function ThemePanel() {
             <div className="flex flex-wrap gap-2">{APPROVED_ACCENTS[draft.baseTheme].accent.map((h, i) => swatch("accent", h, i))}</div>
           </div>
         </div>
-        <p className="-mt-2 text-sm text-ink-mute">{t("theme.colorsNote")}</p>
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 font-label text-xs uppercase tracking-wide text-label">{t("theme.density")}</legend>
@@ -152,7 +151,6 @@ export function ThemePanel() {
             {!dirty ? t("theme.saved") : saved.confirmed ? t("theme.unsaved") : t("theme.defaultInUse")}
           </span>
         </div>
-        <p className="text-sm text-ink-mute">{t("theme.mapNote")}</p>
       </div>
     </Panel>
   );

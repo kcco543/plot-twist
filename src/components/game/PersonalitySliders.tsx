@@ -98,7 +98,7 @@ export function PersonalitySliders({ character, onChange, onEditText }: { charac
         }
       >
         <p className="mb-5 max-w-2xl text-base leading-snug text-ink-soft">
-          {t("sliders.intro")} <span className="font-label text-[10px] uppercase text-label">{t("sliders.setCount", { count, total: TRAIT_IDS.length })}</span>
+          <span className="font-label text-[10px] uppercase text-label">{t("sliders.setCount", { count, total: TRAIT_IDS.length })}</span>
         </p>
         <div className="grid gap-x-10 gap-y-5 xl:grid-cols-2">
           {TRAIT_IDS.map((id) => (

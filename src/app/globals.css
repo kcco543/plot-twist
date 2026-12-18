@@ -329,13 +329,14 @@ html[data-crt="on"] body::after {
     border-image: var(--frame) 4 fill / calc(var(--u) * 4) stretch;
     image-rendering: pixelated;
     filter: drop-shadow(0 calc(var(--u) * 1.5) 0 rgba(var(--shadow-rgb), 0.3));
-    transition: transform 80ms steps(2), filter 80ms steps(2);
+    transition: filter 80ms steps(2);
   }
   @media (hover: hover) {
     .px-btn:hover:not(:disabled):not([aria-disabled="true"]) { filter: drop-shadow(0 calc(var(--u) * 1.5) 0 rgba(var(--shadow-rgb), 0.3)) brightness(1.08); }
   }
+  /* Pressed: darker frame only. Buttons never move (hover or press), so the layout stays still. */
   .px-btn:active:not(:disabled):not([aria-disabled="true"]), .px-btn[data-pressed="true"] {
-    transform: translateY(var(--u)); filter: none; border-image-source: var(--frame-pressed);
+    filter: none; border-image-source: var(--frame-pressed);
   }
   .px-btn:disabled, .px-btn[aria-disabled="true"] {
     cursor: not-allowed; border-image-source: var(--frame-disabled); color: var(--color-ink-mute); filter: none;

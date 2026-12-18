@@ -179,7 +179,6 @@ export function AnalysisPanel({ character, onChange, onEditField }: { character:
     <div className="flex flex-col gap-8">
       <Panel title={t("analysis.title")} sparkles={!record}>
         <p className="mb-4 max-w-2xl text-base leading-snug text-ink-soft">{t("analysis.intro")}</p>
-        {!canRun && <p className="mb-4 bg-well px-3 py-2 text-base text-ink-soft">{t("analysis.needInput")}</p>}
         <div className="flex flex-wrap items-center gap-3">
           <PixelButton variant="magic" icon="sparkle" loading={running} disabled={!canRun || !status?.text} onClick={runAi}>
             {running ? t("analysis.running") : record?.source === "ai" ? t("analysis.rerun") : t("analysis.run")}
@@ -192,7 +191,7 @@ export function AnalysisPanel({ character, onChange, onEditField }: { character:
           <p className="mt-3 flex items-start gap-2 text-sm leading-snug text-ink-soft" role="note">
             <PixelIcon name="offline" size={12} className="mt-1 shrink-0 text-coral-deep" />
             <span>
-              <span className="font-bold text-ink">{t("analysis.unavailable")}.</span> {t("analysis.unavailableHint")}
+              {t("analysis.unavailable")}
             </span>
           </p>
         )}
@@ -206,7 +205,6 @@ export function AnalysisPanel({ character, onChange, onEditField }: { character:
             {t("ai.errorTitle", { reason: error })}
           </p>
         )}
-        {!record && <p className="mt-4 text-base text-ink-mute">{t("analysis.notUsedYet")}</p>}
       </Panel>
 
       {record && (

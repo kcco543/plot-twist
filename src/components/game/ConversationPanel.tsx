@@ -266,7 +266,7 @@ export function ConversationPanel({
                     data-topic="ai"
                     data-intent={sug.intent}
                     title={sug.line}
-                    className="px-focus group flex min-h-11 w-full flex-col items-start justify-center bg-surface px-3 py-1.5 text-left shadow-[inset_0_0_0_2px_var(--color-lavender),inset_0_-4px_0_var(--color-lavender)] transition-colors enabled:hover:bg-lavender-hi enabled:active:translate-y-px disabled:opacity-50"
+                    className="px-focus group flex min-h-11 w-full flex-col items-start justify-center bg-surface px-3 py-1.5 text-left shadow-[inset_0_0_0_2px_var(--color-lavender),inset_0_-4px_0_var(--color-lavender)] transition-colors enabled:hover:bg-lavender-hi disabled:opacity-50"
                   >
                     <span className="text-[15px] font-bold leading-snug text-ink sm:text-base">{sug.label}</span>
                     <span className="flex items-center gap-1 text-xs text-ink-soft">
@@ -286,7 +286,7 @@ export function ConversationPanel({
                       disabled={!choosing}
                       onClick={() => talk.chooseTopic(topic)}
                       data-topic={topic.id}
-                      className="px-focus group flex min-h-11 w-full flex-col items-start justify-center bg-surface px-3 py-1.5 text-left shadow-[inset_0_0_0_2px_var(--color-line),inset_0_-4px_0_var(--color-line)] transition-colors enabled:hover:bg-butter-hi enabled:active:translate-y-px disabled:opacity-50"
+                      className="px-focus group flex min-h-11 w-full flex-col items-start justify-center bg-surface px-3 py-1.5 text-left shadow-[inset_0_0_0_2px_var(--color-line),inset_0_-4px_0_var(--color-line)] transition-colors enabled:hover:bg-butter-hi disabled:opacity-50"
                     >
                       <span className="text-[15px] font-bold leading-snug text-ink sm:text-base">{tx(`talk.topics.${topic.id}`, vars)}</span>
                       <span className="text-xs text-ink-soft">{tx(`talk.reasons.${topic.reason}`, vars)}</span>
@@ -300,7 +300,7 @@ export function ConversationPanel({
                   disabled={!choosing}
                   onClick={talk.openComposer}
                   data-topic="askElse"
-                  className="px-focus flex min-h-11 w-full items-center gap-2 bg-lavender-hi px-3 py-1.5 text-left shadow-[inset_0_0_0_2px_var(--color-lavender),inset_0_-4px_0_var(--color-lavender)] transition-colors enabled:hover:bg-lavender enabled:active:translate-y-px disabled:opacity-50"
+                  className="px-focus flex min-h-11 w-full items-center gap-2 bg-lavender-hi px-3 py-1.5 text-left shadow-[inset_0_0_0_2px_var(--color-lavender),inset_0_-4px_0_var(--color-lavender)] transition-colors enabled:hover:bg-lavender disabled:opacity-50"
                 >
                   <PixelIcon name="pencil" size={12} className="shrink-0 text-label" />
                   <span className="text-[15px] font-bold text-ink sm:text-base">{t("talk.panel.askElse")}</span>

@@ -146,7 +146,7 @@ export default function WorldBuilderPage() {
         )}
 
         <p className="min-h-12 text-lg leading-snug text-ink-soft">
-          {map ? `“${map.description}”` : description.trim() ? t("builder.notDrawnYet", { text: description.trim() }) : t("builder.quoteEmpty")}
+          {map ? `“${map.description}”` : description.trim() ? t("builder.notDrawnYet", { text: description.trim() }) : null}
         </p>
 
         {studio.maps.length > 0 && (
@@ -248,7 +248,6 @@ export default function WorldBuilderPage() {
                 value={description}
                 onChange={(v) => gameActions.updateEnvironment({ description: v })}
                 placeholder={t("builder.describePlaceholder")}
-                hint={t("builder.describeHint")}
               />
               <div className="mt-4 flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-3">
@@ -269,7 +268,6 @@ export default function WorldBuilderPage() {
                     </span>
                   </p>
                 )}
-                {(kit || status?.image) && !description.trim() && <p className="text-sm text-ink-mute">{t("builder.map.needDescription")}</p>}
                 {studio.error && !working && (
                   <div role="alert" className="flex flex-wrap items-center gap-3 bg-peach-hi px-3 py-2 text-base shadow-[inset_4px_0_0_var(--color-peach-lo)]">
                     <span className="min-w-0 flex-1">{t("builder.map.failed", { reason: tx(`ai.errors.${studio.error}`) })}</span>
