@@ -60,7 +60,11 @@ export default function TitleScreen() {
           {/* Two ways in: play a ready-made story (no account, setup or AI), or make your own world. */}
           <nav aria-label={t("title.menu")} className="mt-7 flex w-full max-w-[22rem] flex-col items-stretch gap-3 sm:mt-9">
             <PixelLink href="/story" variant="primary" size="lg" icon="play" data-play-story>
-              {t("home.playStory")}
+              {/* Names the finished example story, so first-time visitors see what the app makes. */}
+              <span className="flex flex-col items-start leading-tight">
+                <span>{t("home.playStory")}</span>
+                <span className="font-body text-xs font-semibold opacity-80">{t("home.playStoryMeta")}</span>
+              </span>
             </PixelLink>
             <PixelButton variant="magic" size="md" icon="plus" onClick={create}>
               {t("title.createOwn")}

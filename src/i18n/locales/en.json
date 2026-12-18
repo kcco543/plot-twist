@@ -3833,7 +3833,7 @@
   "beta": {
     "title": "Public beta",
     "intro": "PLOT TWIST! is a pixel-art story sandbox: build a world, create characters with real personalities, and watch them talk, react and remember.",
-    "savesNote": "Your worlds save in this browser. Sign in under Cloud saves to keep them on more than one device.",
+    "savesNote": "Worlds save in this browser. Sign in to keep them on other devices.",
     "aiLocked": "The game works without AI (built-in lines). To turn on AI conversations, enter the tester code you were given.",
     "aiUnlocked": "AI features are on for this browser.",
     "allowance": "Daily free allowance: about {text} AI replies and {auto} conversations between characters. Resets at midnight UTC.",
@@ -3850,7 +3850,7 @@
       "closed": "AI access isn't open right now. You can still play with built-in lines.",
       "failed": "Couldn't check the code. Check your connection and try again."
     },
-    "aiUnavailable": "AI isn't available on this site right now. Everything else works with built-in lines.",
+    "aiUnavailable": "AI is off on this site. Everything else works.",
     "howTo": "About the beta & tester code"
   },
   "quickstart": {
@@ -3921,7 +3921,8 @@
         "joke": "Get it? Cloud nine!"
       }
     },
-    "playStory": "Play a Story"
+    "playStory": "Play a Story",
+    "playStoryMeta": "The Last Lantern · 3 min"
   },
   "lantern": {
     "title": "The Last Lantern",
