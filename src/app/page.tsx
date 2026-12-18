@@ -1,28 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MyWorlds, byLastPlayed, useContinueWorld, useCreateWorld } from "@/components/worlds/MyWorlds";
 import { useWorldName } from "@/components/worlds/worldNames";
-import { Logo } from "@/components/Logo";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { SettingsModal } from "@/components/SettingsModal";
 import { SyncBadge } from "@/components/sync/SyncBadge";
-import { PixelButton, PixelLink } from "@/components/ui/PixelButton";
-import { Panel } from "@/components/ui/Panel";
-import { HomeCast } from "@/components/HomeCast";
+import { LivingPlanet } from "@/components/LivingPlanet";
 import { BetaPanel } from "@/components/BetaPanel";
-import { titleArt } from "@/assets/manifest";
 import { useWorldIndex } from "@/lib/saves/worldSaves";
 import { useSettings } from "@/lib/settingsStore";
 import { useReducedMotion } from "@/lib/stage/useStage";
 import { useI18n } from "@/i18n";
 import { playDemo } from "@/lib/demo/demoWorld";
+import "./planet-home.css";
 
 export default function TitleScreen() {
   const { t, locale } = useI18n();
   const router = useRouter();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [entering, setEntering] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const reset = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => { clearTimeout(timer.current); clearTimeout(reset.current); }, []);
   const index = useWorldIndex();
   const nameOf = useWorldName();
   const create = useCreateWorld();
@@ -34,85 +36,72 @@ export default function TitleScreen() {
     if (playDemo(locale)) router.push("/play");
   };
 
+  const enter = () => {
+    if (entering) return;
+    if (reducedMotion) { create(); return; }
+    setEntering(true);
+    timer.current = setTimeout(() => {
+      create();
+      reset.current = setTimeout(() => setEntering(false), 850);
+    }, 570);
+  };
+  const zh = locale === "zh-CN";
+
   return (
-    <div className="flex min-h-dvh flex-col bg-bg">
-      {/* Short viewports may scroll rather than squeezing or clipping the menu. */}
-      <main className="home-hero relative flex min-h-svh flex-col overflow-hidden">
-        {/* Replaceable title art (src/assets/manifest.ts). Cropped, never stretched; its ground sits at the bottom. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={titleArt.src} alt="" aria-hidden className="pixelated pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom" />
-
-        {/* Same content grid as every other screen: the top row's right edge lines up with the menu below. */}
-        <div className="content-grid relative z-10 flex items-center justify-end gap-2" style={{ paddingTop: "max(12px, env(safe-area-inset-top, 0px))" }}>
-          <SyncBadge />
-          <LanguageSwitch />
-        </div>
-
-        <div className="home-main content-grid relative z-10 flex flex-1 flex-col items-center justify-center">
-          <div className="home-brand flex w-full flex-col items-center">
-            <div className="home-wordmark">
-              <Logo />
-            </div>
-            <p className="home-tagline text-center font-head font-semibold leading-snug text-ink">
-              {t("title.tagline1")}
-              <br />
-              <span className="text-rose">{t("title.tagline2")}</span>
-            </p>
+    <div className="planet-home flex min-h-dvh flex-col">
+      <main className="planet-hero" data-entering={entering}>
+        <header className="planet-top">
+          <nav aria-label={t("title.menu")} className="planet-utility">
+            <Link href="/library">{t("library.menu")}</Link>
+            <button type="button" onClick={() => setSettingsOpen(true)}>{t("title.settings")}</button>
+          </nav>
+          <div className="planet-utility">
+            <SyncBadge compact />
+            <LanguageSwitch />
           </div>
+        </header>
 
-          {/* A single storybook frame groups the actions; no decorative labels or loose badges. */}
-          <Panel as="div" frame="cream" className="home-menu w-full max-w-[26rem]">
-            <nav aria-label={t("title.menu")} className="flex flex-col gap-2.5">
-              {last && (
-                <PixelButton variant="calm" size="md" icon="play" onClick={() => continueWorld(last.id)} className="w-full">
-                  <span className="block max-w-[15rem] truncate">{t("myWorlds.continueLast", { name: nameOf(last) })}</span>
-                </PixelButton>
-              )}
-              <PixelLink href="/story" variant="primary" size="lg" icon="play" className="home-story-button w-full" data-play-story>
-                <span className="flex flex-col items-start gap-1 leading-tight">
-                  <span>{t("home.playStory")}</span>
-                  <span className="font-body text-sm font-semibold text-ink-soft">{t("home.playStoryMeta")}</span>
-                </span>
-              </PixelLink>
-              <div className="grid grid-cols-2 gap-2">
-                <PixelButton variant="magic" size="sm" icon="plus" onClick={create} className="home-menu-action">
-                  {t("home.createWorld")}
-                </PixelButton>
-                <PixelButton variant="calm" size="sm" icon="star" onClick={startDemo} className="home-menu-action" data-play-demo>
-                  {t("home.sandboxDemo")}
-                </PixelButton>
-              </div>
-              <div className="home-menu-tools">
-                <PixelLink href="/library" variant="ghost" size="sm" icon="book">{t("library.menu")}</PixelLink>
-                <PixelButton variant="ghost" size="sm" icon="gear" onClick={() => setSettingsOpen(true)}>{t("title.settings")}</PixelButton>
-                {last && (
-                  <PixelLink href="#my-worlds" variant="ghost" size="sm" icon="down" className="col-span-2">{t("myWorlds.heading")}</PixelLink>
-                )}
-              </div>
-            </nav>
-          </Panel>
+        <h1 className="planet-wordmark">
+          {/* Wordmark extracted from the author's own 1-01 homepage mockup. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/assets/ui/planet-wordmark.png" width={714} height={63} alt="PLOT TWIST!" />
+        </h1>
+
+        <div className="planet-stage">
+          <LivingPlanet onEnter={enter} reducedMotion={reducedMotion} entering={entering} locale={locale} />
         </div>
 
-        <div className="home-grass relative z-10">
-          <HomeCast reducedMotion={reducedMotion} />
+        <div className="planet-copy">
+          <p className="planet-tagline">{zh ? "创造角色，让故事自己发生。" : "Create the characters. Let their stories unfold."}</p>
+          <button type="button" className="planet-enter" onClick={enter} disabled={entering}>{t("home.createWorld")} <span aria-hidden="true">↗</span></button>
+          <p className="planet-hint">{zh ? "拖动旋转 · 点击进入" : "Drag to rotate · Click to enter"}</p>
         </div>
+
+        <nav className="planet-bottom" aria-label={t("title.menu")}>
+          <Link href="/story" data-play-story className="planet-story">
+            <span aria-hidden="true">▶</span> <strong>{t("home.playStory")}</strong>
+            <span className="planet-meta">{t("home.playStoryMeta")}</span>
+          </Link>
+          <button type="button" onClick={startDemo} data-play-demo>{t("home.sandboxDemo")}</button>
+          {last && <button className="planet-continue" type="button" onClick={() => continueWorld(last.id)}>{t("myWorlds.continueLast", { name: nameOf(last) })}</button>}
+        </nav>
       </main>
 
-      <section id="beta" aria-label={t("beta.title")} className="paper-band scroll-mt-4">
+      <section id="beta" aria-label={t("beta.title")} className="planet-band scroll-mt-4">
         <div className="content-grid py-8 sm:py-10">
           <BetaPanel />
         </div>
       </section>
 
       {index.worlds.length > 0 && (
-        <section id="my-worlds" aria-label={t("myWorlds.heading")} className="paper-band scroll-mt-4">
+        <section id="my-worlds" aria-label={t("myWorlds.heading")} className="planet-band scroll-mt-4">
           <div className="content-grid py-10 sm:py-14">
             <MyWorlds />
           </div>
         </section>
       )}
 
-      <footer className="paper-band relative z-10 mt-auto border-t-2 border-line" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}>
+      <footer className="planet-band relative z-10 mt-auto border-t-2 border-line" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}>
         <div className="content-grid flex items-center justify-between gap-3 pt-3 font-label text-[10px] uppercase text-ink-soft">
           <span>{t("title.version")}</span>
           <span>© 2026 PLOT TWIST!</span>
