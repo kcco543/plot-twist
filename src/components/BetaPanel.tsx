@@ -3,11 +3,9 @@
 import { useId, useState, type FormEvent } from "react";
 import { lockBeta, unlockBeta, useAiStatus, type UnlockResult } from "@/lib/ai/client";
 import { useI18n } from "@/i18n";
-import { Panel } from "./ui/Panel";
-import { PixelButton } from "./ui/PixelButton";
 
 /**
- * Public beta welcome: what the game is, where saves live, and
+ * Public beta information: where saves live, AI status, and
  * the tester-code form that turns the AI on for this browser. The code is
  * checked on the server (/api/beta/unlock); this form only sends it.
  */
@@ -32,23 +30,22 @@ export function BetaPanel() {
   };
 
   return (
-    <Panel title={t("beta.title")} className="mx-auto w-full max-w-2xl">
-      <div className="flex flex-col gap-3 text-[15px] leading-relaxed text-ink">
-        <p>{t("beta.intro")}</p>
-        <p className="text-ink-soft">{t("beta.savesNote")}</p>
-
-        {beta && !beta.textAvailable && <p className="font-semibold">{t("beta.aiUnavailable")}</p>}
+    <div className="planet-beta">
+      <h2 className="planet-beta-title">{t("beta.title")}</h2>
+      <div className="planet-beta-content">
+        <p>{t("beta.savesNote")}</p>
+        {beta && !beta.textAvailable && <p role="status" className="planet-beta-status">{t("beta.aiUnavailable")}</p>}
 
         {beta?.required && beta.textAvailable && !beta.unlocked && (
-          <form onSubmit={submit} className="flex flex-col gap-2">
-            <p className="font-semibold">{t("beta.aiLocked")}</p>
-            <label htmlFor={id} className="font-label text-xs uppercase text-label">
+          <form onSubmit={submit} className="planet-beta-form">
+            <p className="planet-beta-status">{t("beta.aiLocked")}</p>
+            <label htmlFor={id} className="planet-beta-label">
               {t("beta.codeLabel")}
             </label>
-            <div className="flex flex-wrap items-stretch gap-2">
+            <div className="planet-beta-field">
               <input
                 id={id}
-                className="px-input min-w-0 flex-1"
+                className="planet-beta-input"
                 value={code}
                 maxLength={100}
                 autoComplete="off"
@@ -58,12 +55,12 @@ export function BetaPanel() {
                 aria-describedby={error ? `${id}-err` : undefined}
                 onChange={(e) => setCode(e.target.value)}
               />
-              <PixelButton type="submit" variant="magic" size="md" disabled={busy || !code.trim()} loading={busy}>
+              <button type="submit" className="planet-beta-action" disabled={busy || !code.trim()} aria-busy={busy}>
                 {busy ? t("beta.checking") : t("beta.unlock")}
-              </PixelButton>
+              </button>
             </div>
             {error && (
-              <p id={`${id}-err`} role="alert" className="text-sm font-semibold text-rose">
+              <p id={`${id}-err`} role="alert" className="planet-beta-error">
                 {t(`beta.err.${error}`)}
               </p>
             )}
@@ -71,20 +68,20 @@ export function BetaPanel() {
         )}
 
         {beta?.unlocked && beta.textAvailable && (
-          <div className="flex flex-col gap-2">
-            <p className="font-semibold">{t("beta.aiUnlocked")}</p>
-            {beta.allowance && <p className="text-ink-soft">{t("beta.allowance", { text: beta.allowance.text, auto: beta.allowance.auto })}</p>}
-            <p className="text-ink-soft">{beta.imageAvailable && beta.allowance ? t("beta.imagesOn", { images: beta.allowance.images }) : t("beta.imagesOff")}</p>
+          <div className="planet-beta-details">
+            <p className="planet-beta-status">{t("beta.aiUnlocked")}</p>
+            {beta.allowance && <p>{t("beta.allowance", { text: beta.allowance.text, auto: beta.allowance.auto })}</p>}
+            <p>{beta.imageAvailable && beta.allowance ? t("beta.imagesOn", { images: beta.allowance.images }) : t("beta.imagesOff")}</p>
             {beta.required && (
               <div>
-                <PixelButton variant="ghost" size="sm" onClick={() => void lockBeta()}>
+                <button type="button" className="planet-beta-action planet-beta-secondary" onClick={() => void lockBeta()}>
                   {t("beta.lock")}
-                </PixelButton>
+                </button>
               </div>
             )}
           </div>
         )}
       </div>
-    </Panel>
+    </div>
   );
 }

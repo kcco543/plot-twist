@@ -122,10 +122,8 @@ export default function TitleScreen() {
         </nav>
       </main>
 
-      <section id="beta" aria-label={t("beta.title")} className="planet-band scroll-mt-4">
-        <div className="content-grid py-8 sm:py-10">
-          <BetaPanel />
-        </div>
+      <section id="beta" aria-label={t("beta.title")} className="planet-beta-band scroll-mt-4">
+        <BetaPanel />
       </section>
 
       {index.worlds.length > 0 && (
