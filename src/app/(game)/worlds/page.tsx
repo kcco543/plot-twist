@@ -20,9 +20,7 @@ export default function WorldSelectPage() {
   return (
     <>
       <main className="content-grid flex-1 pt-8 sm:pt-10">
-        <ScreenHeader kicker={t("worlds.kicker")} title={t("worlds.heading")}>
-          {t("worlds.intro")}
-        </ScreenHeader>
+        <ScreenHeader kicker={t("worlds.kicker")} title={t("worlds.heading")} />
         <div role="radiogroup" aria-label={t("worlds.group")} className="grid layout-gap grid-cols-1 min-[560px]:grid-cols-2 xl:grid-cols-4">
           {WORLDS.map((w) => (
             <WorldCard key={w.id} world={w} selected={save.worldId === w.id} saves={savesOf(w.id)} onSelect={() => gameActions.selectWorld(w.id)} />

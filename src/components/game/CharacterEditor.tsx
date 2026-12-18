@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Field } from "@/components/ui/Field";
 import { Panel } from "@/components/ui/Panel";
 import { PixelIcon } from "@/components/ui/PixelIcon";
@@ -17,47 +17,45 @@ import type { Character, CharacterTextField } from "@/lib/types";
 
 type FieldDef = { key: CharacterTextField; multiline?: boolean; max: number };
 
-const IDENTITY: FieldDef[] = [
-  { key: "name", max: 40 },
-  { key: "age", max: 20 },
-  { key: "identity", max: 80 },
-  { key: "appearance", multiline: true, max: 400 },
-];
-
-const SECTIONS: { title: "inner" | "voice" | "ties"; fields: FieldDef[] }[] = [
-  {
-    title: "inner",
-    fields: [
-      { key: "personality", multiline: true, max: 400 },
-      { key: "background", multiline: true, max: 600 },
-      { key: "goals", multiline: true, max: 400 },
-      { key: "fears", multiline: true, max: 400 },
-    ],
-  },
-  {
-    title: "voice",
-    fields: [
+/**
+ * Every written field, grouped by the four studio tabs. "more" fields sit
+ * behind a "More details" fold (progressive disclosure): nothing is removed,
+ * it is just not all shown at once.
+ */
+const GROUPS: Record<"identity" | "appearance" | "personality" | "story", { main: FieldDef[]; more: FieldDef[] }> = {
+  identity: { main: [{ key: "name", max: 40 }, { key: "age", max: 20 }], more: [{ key: "identity", max: 80 }] },
+  appearance: { main: [{ key: "appearance", multiline: true, max: 400 }], more: [] },
+  personality: {
+    main: [{ key: "personality", multiline: true, max: 400 }],
+    more: [
       { key: "values", multiline: true, max: 400 },
       { key: "habits", multiline: true, max: 400 },
       { key: "speakingStyle", multiline: true, max: 300 },
     ],
   },
-  {
-    title: "ties",
-    fields: [
+  story: {
+    main: [
+      { key: "background", multiline: true, max: 600 },
+      { key: "goals", multiline: true, max: 400 },
       { key: "relationships", multiline: true, max: 600 },
+    ],
+    more: [
+      { key: "fears", multiline: true, max: 400 },
       { key: "rules", multiline: true, max: 600 },
       { key: "canon", multiline: true, max: 600 },
     ],
   },
-];
+};
 
-export type StudioTab = "profile" | "sliders" | "analysis" | "look";
+const TAB_OF: Record<string, StudioTab> = { identity: "profile", appearance: "look", personality: "sliders", story: "story" };
+
+/** Tab ids. "profile" is the Identity tab (kept so older links still land there). */
+export type StudioTab = "profile" | "look" | "sliders" | "story";
 
 /**
- * Character Studio editor: written profile, personality sliders, behavior
- * analysis and pixel sprite, each on its own tab. The written profile and
- * sliders are saved separately; nothing here rewrites what the player typed.
+ * Character Studio editor in four tabs: Identity, Appearance, Personality,
+ * Story & relationships. Written fields and sliders are saved separately;
+ * nothing here rewrites what the player typed.
  */
 export function CharacterEditor({
   character,
@@ -79,6 +77,7 @@ export function CharacterEditor({
 }) {
   const { t, tx } = useI18n();
   const base = useId();
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   const setTab = onTab;
   const conflicts = openConflicts(character).length;
 
@@ -107,9 +106,28 @@ export function CharacterEditor({
       />
     );
   };
+  const fields = (list: FieldDef[]) => list.filter((f) => !(library && f.key === "relationships")).map(field);
 
+  /** A fold for the less-used fields of one group. Open by default once any of them has text. */
+  const more = (group: string, body: React.ReactNode) => {
+    const filled = GROUPS[group as keyof typeof GROUPS]?.more.some((f) => character[f.key]?.trim());
+    const isOpen = open[group] ?? !!filled;
+    return (
+      <div className="flex flex-col gap-4">
+        <button type="button" className="px-focus flex items-center gap-2 border-b border-line py-3 text-left font-head font-semibold text-label" aria-expanded={isOpen} onClick={() => setOpen({ ...open, [group]: !isOpen })}>
+          <PixelIcon name="down" size={12} className={isOpen ? "rotate-180" : ""} />
+          {t("polish.advanced")}
+        </button>
+        {isOpen && body}
+      </div>
+    );
+  };
+
+  /** Jump to a written field from the sliders or the analysis ("edit this text"). */
   const editText = (key: CharacterTextField) => {
-    setTab("profile");
+    const group = (Object.keys(GROUPS) as (keyof typeof GROUPS)[]).find((g) => [...GROUPS[g].main, ...GROUPS[g].more].some((f) => f.key === key)) ?? "identity";
+    setTab(TAB_OF[group]);
+    setOpen((o) => ({ ...o, [group]: true }));
     requestAnimationFrame(() => {
       const el = document.querySelector<HTMLElement>(`[data-field="${key}"] textarea, [data-field="${key}"] input`);
       el?.scrollIntoView({ block: "center" });
@@ -126,23 +144,13 @@ export function CharacterEditor({
         onChange={setTab}
         items={[
           { id: "profile" as const, label: t("studio.tabs.profile"), icon: "pencil" as const },
-          { id: "sliders" as const, label: t("studio.tabs.sliders"), icon: "heart" as const, badge: conflicts || undefined },
-          ...(library
-            ? []
-            : [
-                { id: "analysis" as const, label: t("studio.tabs.analysis"), icon: "sparkle" as const, badge: character.behavior?.status === "pending" ? "!" : undefined },
-                { id: "look" as const, label: t("studio.tabs.look"), icon: "image" as const },
-              ]),
+          { id: "look" as const, label: t("studio.tabs.look"), icon: "image" as const },
+          { id: "sliders" as const, label: t("studio.tabs.sliders"), icon: "heart" as const, badge: conflicts || (!library && character.behavior?.status === "pending" ? "!" : undefined) || undefined },
+          { id: "story" as const, label: t("studio.tabs.story"), icon: "book" as const },
         ]}
       />
 
-      <TabPanel id="profile" base={base} active={tab === "profile"} className="flex flex-col gap-8">
-        <p className="flex items-start gap-2 text-base leading-snug text-ink-soft">
-          <PixelIcon name="lock" size={12} className="mt-1 shrink-0 text-label" />
-          <span>
-            {t("studio.methodsNote")} {t("character.lock.hint")}
-          </span>
-        </p>
+      <TabPanel id="profile" base={base} active={tab === "profile"} className="flex flex-col gap-6">
         <Panel title={t("studio.sections.identity")}>
           <div className="flex flex-col gap-6 md:flex-row md:items-start">
             {library ? (
@@ -151,36 +159,35 @@ export function CharacterEditor({
               <PortraitSlot character={character} onChange={(portrait) => onChange({ portrait })} onMakeSprite={() => setTab("look")} />
             )}
             <div className="flex min-w-0 flex-1 flex-col gap-4">
-              <div className="grid gap-4 sm:grid-cols-[1fr_9rem]">{IDENTITY.slice(0, 2).map(field)}</div>
-              {field(IDENTITY[2])}
-              <GenderFields character={character} onChange={onChange} />
-              {field(IDENTITY[3])}
+              <div className="grid gap-4 sm:grid-cols-[1fr_9rem]">{fields(GROUPS.identity.main)}</div>
+              {more("identity", <div className="flex flex-col gap-3">{fields(GROUPS.identity.more)}<GenderFields character={character} onChange={onChange} /></div>)}
             </div>
           </div>
         </Panel>
-        {SECTIONS.map((s) => (
-          <Panel key={s.title} title={tx(`studio.sections.${s.title}`)}>
-            <div className="grid gap-4 md:grid-cols-2">{s.fields.filter((f) => !(library && f.key === "relationships")).map(field)}</div>
-          </Panel>
-        ))}
-        <BoundaryEditor character={character} onChange={onChange} />
       </TabPanel>
 
-      <TabPanel id="sliders" base={base} active={tab === "sliders"}>
+      <TabPanel id="look" base={base} active={tab === "look"} className="flex flex-col gap-6">
+        <Panel title={t("studio.sections.appearance")}>{fields(GROUPS.appearance.main)}</Panel>
+        {!library && <SpriteStudio character={character} />}
+      </TabPanel>
+
+      <TabPanel id="sliders" base={base} active={tab === "sliders"} className="flex flex-col gap-6">
+        <Panel title={t("studio.sections.inner")}>{fields(GROUPS.personality.main)}</Panel>
         <PersonalitySliders character={character} onChange={onChange} onEditText={editText} />
+        {more("personality", <Panel title={t("studio.sections.voice")}><div className="grid gap-4 md:grid-cols-2">{fields(GROUPS.personality.more)}</div></Panel>)}
+        {!library && <AnalysisPanel character={character} onChange={onChange} onEditField={editText} />}
       </TabPanel>
 
-      {!library && (
-        <TabPanel id="analysis" base={base} active={tab === "analysis"}>
-          <AnalysisPanel character={character} onChange={onChange} onEditField={editText} />
-        </TabPanel>
-      )}
-
-      {!library && (
-        <TabPanel id="look" base={base} active={tab === "look"}>
-          <SpriteStudio character={character} />
-        </TabPanel>
-      )}
+      <TabPanel id="story" base={base} active={tab === "story"} className="flex flex-col gap-6">
+        <Panel title={t("studio.sections.ties")}><div className="grid gap-4 md:grid-cols-2">{fields(GROUPS.story.main)}</div></Panel>
+        {more(
+          "story",
+          <>
+            <Panel title={t("studio.sections.rules")}><div className="grid gap-4 md:grid-cols-2">{fields(GROUPS.story.more)}</div></Panel>
+            <BoundaryEditor character={character} onChange={onChange} />
+          </>,
+        )}
+      </TabPanel>
     </div>
   );
 }

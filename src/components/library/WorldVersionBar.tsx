@@ -42,7 +42,7 @@ export function WorldVersionBar({
               {character.templateId ? t("library.fromLibrary") : t("library.madeHere")}
             </span>
           </p>
-          <p className="mt-1 text-base leading-snug text-ink-soft">{t("library.worldVersionNote", { world: worldName })}</p>
+          <p className="mt-1 truncate text-sm text-ink-soft">{worldName}</p>
         </div>
         <p className="flex items-center gap-2 font-label text-xs uppercase text-mint-deep" role="status">
           <PixelIcon name="check" size={12} /> {t("common.autosaved")}

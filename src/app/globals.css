@@ -170,9 +170,8 @@
   .tip-hand.is-drag { animation: none; left: var(--x0); top: var(--y0); transform: translate(-30%, 0); }
   .tip-hand.is-tap, .tip-pulse { animation: none; }
 }
-/* Characters and objects on stage look touchable: a 1px lift and an outline in the world's accent on hover / keyboard focus. */
+/* Characters and objects on stage look touchable: an outline in the world's accent on hover / keyboard focus. */
 .actor-hit:hover > span:not([aria-hidden]), .actor-hit:focus-visible > span:not([aria-hidden]) {
-  transform: translateY(-1px);
   filter: drop-shadow(1px 0 0 var(--color-label)) drop-shadow(-1px 0 0 var(--color-label)) drop-shadow(0 1px 0 var(--color-label)) drop-shadow(0 -1px 0 var(--color-label));
 }
 
@@ -255,9 +254,9 @@ html[lang="zh-CN"] .font-display { font-weight: 400; }
 @keyframes body-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes body-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 @keyframes body-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1px); } 75% { transform: translateX(1px); } }
-@keyframes body-droop { 0%, 100% { transform: translateY(0); } 30%, 80% { transform: translateY(1px) scaleY(0.97); } }
-@keyframes body-tilt { 0%, 100% { transform: translateX(0); } 30%, 80% { transform: translateX(1px) skewX(-4deg); } }
-@keyframes body-stretch { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.07); } }
+@keyframes body-droop { 0%, 100% { transform: translateY(0); } 30%, 80% { transform: translateY(1px); } }
+@keyframes body-tilt { 0%, 100% { transform: translateX(0); } 30%, 80% { transform: translateX(1px); } }
+@keyframes body-stretch { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
 /* Explorable world: object actions (whole art pixels, stepped, so sprites stay crisp). */
 .body-climb { animation: body-climb 900ms steps(6) 1 both; }
 .body-push, .body-reach { animation: body-push 480ms steps(3) 1; }
@@ -309,9 +308,9 @@ html[data-crt="on"] body::after {
   }
   /* Soft offset shadow (lavender, not black). */
   .px-shadow { filter: drop-shadow(0 var(--shadow-off) 0 rgba(var(--shadow-rgb), 0.14)); }
-  .px-lift { transition: transform 100ms steps(2), filter 100ms steps(2); }
+  .px-lift { transition: filter 100ms steps(2); }
   @media (hover: hover) {
-    .px-lift:hover { transform: translateY(calc(var(--u) * -1)); filter: drop-shadow(0 calc(var(--u) * 3) 0 rgba(var(--shadow-rgb), 0.2)); }
+    .px-lift:hover { filter: brightness(1.04); }
   }
   /* Selected card: gold rim (frame) + soft butter halo. */
   .px-selected { filter: drop-shadow(0 0 0 var(--color-butter)) drop-shadow(0 calc(var(--u) * 2) 0 rgba(232, 184, 90, 0.45)); }
@@ -333,7 +332,7 @@ html[data-crt="on"] body::after {
     transition: transform 80ms steps(2), filter 80ms steps(2);
   }
   @media (hover: hover) {
-    .px-btn:hover:not(:disabled):not([aria-disabled="true"]) { transform: translateY(calc(var(--u) * -1)); filter: drop-shadow(0 calc(var(--u) * 2.5) 0 rgba(var(--shadow-rgb), 0.3)) brightness(1.04); }
+    .px-btn:hover:not(:disabled):not([aria-disabled="true"]) { filter: drop-shadow(0 calc(var(--u) * 1.5) 0 rgba(var(--shadow-rgb), 0.3)) brightness(1.08); }
   }
   .px-btn:active:not(:disabled):not([aria-disabled="true"]), .px-btn[data-pressed="true"] {
     transform: translateY(var(--u)); filter: none; border-image-source: var(--frame-pressed);
@@ -609,13 +608,20 @@ html[data-motion="reduced"] .skin-ambient { display: none; }
 /* ==========================================================================
    TITLE SCREEN (brand skin only)
    ========================================================================== */
-/* Character parade on the hero's grass: 2-frame stepped bob, staggered, plus a 1u ground shadow. */
-.parade-actor { animation: bob 1.2s steps(2) infinite; animation-delay: var(--bob-delay, 0ms); }
-.parade-actor > img { position: relative; z-index: 1; }
-.parade-shadow {
-  position: absolute; left: 22%; right: 22%; bottom: calc(var(--u) * 1); height: calc(var(--u) * 2);
+/* Home cast (components/HomeCast.tsx): Mira, Wren and Tobi on the hero's grass. All motion is in the
+   sprite frames themselves; the button only changes colour on hover/focus, never moves. */
+.home-cast-actor { display: flex; flex-direction: column; align-items: center; padding: 0 calc(var(--u) * 2); cursor: pointer; background: none; }
+.home-cast-shadow {
+  position: absolute; left: 30%; right: 30%; bottom: calc(1.25rem + var(--u) * 1); height: calc(var(--u) * 2);
   background: rgba(var(--shadow-rgb), 0.28);
 }
+.home-cast-name {
+  margin-top: 2px; padding: 0 calc(var(--u) * 2); font: 700 11px/1.6 var(--font-head); color: var(--color-ink);
+  background: rgb(255 255 255 / 0.7);
+}
+.home-cast-actor:hover .home-cast-name, .home-cast-actor:focus-visible .home-cast-name { background: var(--color-butter); }
+.home-link { white-space: nowrap; padding: 4px 6px; color: var(--color-ink); background: rgb(255 255 255 / 0.55); text-decoration: underline dotted; text-underline-offset: 3px; }
+.home-link:hover, .home-link:focus-visible { background: var(--color-butter-hi); }
 /* The saved-worlds band continues the hero: a scalloped paper edge, cream surface, the brand sparkle pattern. */
 .paper-band { position: relative; background: var(--color-surface) var(--bg-pattern) 0 0 / 96px 96px; }
 .paper-band::before {
@@ -731,3 +737,83 @@ html[data-motion="reduced"] .skin-ambient { display: none; }
 @media (max-height: 420px) {
   [data-cast-focus] [data-focus-character] { width: 1.75rem; height: 1.75rem; }
 }
+
+/* ==========================================================================
+   STORY SCREEN — The Last Lantern (components/story/LanternStory.tsx)
+   One dialogue window under the stage, the same pixel border as every panel.
+   Hover/focus only change colour; nothing moves or scales.
+   ========================================================================== */
+.lantern-page { background: var(--color-bg) var(--bg-pattern) 0 0 / 96px 96px; }
+.lantern-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px;
+  font: 600 13px/1 var(--font-head); color: var(--color-ink);
+  background: var(--color-surface); box-shadow: inset 0 0 0 2px var(--color-outline);
+}
+.lantern-chip:hover, .lantern-chip:focus-visible { background: var(--color-butter-hi); }
+.lantern-dialogue {
+  position: relative; padding: var(--panel-pad-y, 14px) var(--panel-pad-x, 16px);
+  background: var(--color-surface); box-shadow: inset 0 0 0 2px var(--color-outline), calc(var(--u) * 2) calc(var(--u) * 2) 0 rgba(var(--shadow-rgb), 0.25);
+  cursor: default;
+}
+.lantern-dialogue[data-story-dialogue] { cursor: pointer; min-height: 7.5rem; }
+.lantern-name { font: 700 13px/1.2 var(--font-head); color: var(--color-label); margin-bottom: 4px; }
+.lantern-line { font-size: 1.0625rem; line-height: 1.6; color: var(--color-ink); }
+:lang(zh-CN) .lantern-line { line-height: 1.75; }
+.lantern-narration { font-style: italic; color: var(--color-ink-soft); }
+:lang(zh-CN) .lantern-narration { font-style: normal; }
+.lantern-more { display: inline-block; margin-left: 6px; font-size: 10px; color: var(--color-label); animation: blink 1.2s steps(1) infinite; }
+.lantern-choice {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; text-align: left;
+  font-weight: 600; color: var(--color-ink); background: var(--color-well); box-shadow: inset 0 0 0 2px var(--color-line);
+}
+.lantern-choice:hover, .lantern-choice:focus-visible { background: var(--color-butter-hi); box-shadow: inset 0 0 0 2px var(--color-label); }
+.lantern-choice:active { background: var(--color-butter); }
+.lantern-choice-n { display: grid; place-items: center; width: 22px; height: 22px; flex: none; font: 700 12px/1 var(--font-head); color: var(--color-surface); background: var(--color-label); }
+.lantern-thread { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-ink-soft); }
+.lantern-pip { width: 8px; height: 8px; box-shadow: inset 0 0 0 2px var(--color-ink-mute); }
+.lantern-thread[data-done="true"] { color: var(--color-ink); }
+.lantern-thread[data-done="true"] .lantern-pip { background: var(--color-butter-lo); box-shadow: inset 0 0 0 2px var(--color-outline); }
+.lantern-toast {
+  padding: 3px 8px; font: 600 12px/1.4 var(--font-head); color: var(--color-ink);
+  background: rgb(255 250 243 / 0.94); box-shadow: inset 0 0 0 2px var(--color-mint-lo); animation: pop 160ms steps(2) both;
+}
+.lantern-toast[data-up="false"] { box-shadow: inset 0 0 0 2px var(--color-coral-deep); }
+.lantern-bar { position: relative; display: block; height: 8px; background: var(--color-well); box-shadow: inset 0 0 0 2px var(--color-line); }
+.lantern-bar > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--color-mint-lo); }
+.lantern-bar > span[data-up="false"] { background: var(--color-coral); }
+
+/* Light from the lantern, in art pixels inside the stage: stepped squares, never a blur. */
+.lantern-glow { position: absolute; mix-blend-mode: screen; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); animation: lantern-flicker 1.6s steps(3) infinite; }
+.lantern-glow-flicker { background: rgb(255 196 110 / 0.12); animation-duration: 0.9s; }
+.lantern-glow-lit { background: rgb(255 206 120 / 0.2); }
+.lantern-glow-star { background: rgb(214 226 255 / 0.22); }
+@keyframes lantern-flicker { 0%, 100% { opacity: 1; } 40% { opacity: 0.7; } 70% { opacity: 0.88; } }
+.lantern-dark { background: rgb(26 22 52 / 0.52); animation: lantern-fade 600ms steps(4) both; }
+@keyframes lantern-fade { from { opacity: 0; } to { opacity: 1; } }
+.lantern-spark {
+  width: 5px; height: 5px; background:
+    linear-gradient(#fff6d2, #fff6d2) 2px 0 / 1px 5px no-repeat,
+    linear-gradient(#fff6d2, #fff6d2) 0 2px / 5px 1px no-repeat;
+  animation: twinkle 2.4s steps(1) infinite;
+}
+@media (prefers-reduced-motion: reduce) { .lantern-glow, .lantern-spark, .lantern-more { animation: none; } }
+
+/* ==========================================================================
+   AVATAR DESIGNER (components/game/AvatarDesigner.tsx)
+   Thumbnails and swatches change colour/border when selected or hovered; nothing moves.
+   ========================================================================== */
+.avatar-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 2px solid var(--color-line); }
+.avatar-tab { flex: none; min-height: 40px; padding: 0 14px; font: 600 14px/1 var(--font-head); color: var(--color-ink-soft); border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.avatar-tab:hover { color: var(--color-ink); }
+.avatar-tab[aria-selected="true"] { color: var(--color-label); border-bottom-color: var(--color-label); }
+.avatar-legend { margin-bottom: 8px; font: 600 11px/1.3 var(--font-label, inherit); text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-label); }
+.avatar-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr)); gap: 6px; }
+.avatar-option { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px 6px; background: var(--color-well); box-shadow: inset 0 0 0 2px transparent; }
+.avatar-option:hover { background: var(--color-lavender-hi); }
+.avatar-option[aria-pressed="true"] { background: var(--color-butter-hi); box-shadow: inset 0 0 0 2px var(--color-label); }
+.avatar-option-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--color-ink); }
+.avatar-swatch { width: 36px; height: 36px; box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.15); }
+.avatar-swatch[aria-pressed="true"] { outline: 3px solid var(--color-label); outline-offset: 2px; }
+.avatar-tool { min-height: 40px; padding: 0 4px; font: 600 13px/1 var(--font-head); color: var(--color-ink); background: var(--color-surface); box-shadow: inset 0 0 0 2px var(--color-line); }
+.avatar-tool:hover:not(:disabled), .avatar-tool:focus-visible { background: var(--color-butter-hi); box-shadow: inset 0 0 0 2px var(--color-label); }
+.avatar-tool:disabled { color: var(--color-ink-mute); cursor: not-allowed; }

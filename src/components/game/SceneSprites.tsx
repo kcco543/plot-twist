@@ -4,6 +4,11 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { artFor } from "@/lib/character/art";
 import { useI18n } from "@/i18n";
 import { useStageSize } from "./PixelStage";
+import { LiveSprite } from "../LiveSprite";
+import { useSettings } from "@/lib/settingsStore";
+import { useReducedMotion } from "@/lib/stage/useStage";
+import type { FrameEdit } from "@/lib/sprites/frames";
+import type { Emotion } from "@/lib/emotion/emotions";
 import type { Character } from "@/lib/types";
 import type { ActorView } from "@/lib/stage/sim";
 
@@ -24,6 +29,21 @@ export function anchorOf(view: { x: number; y: number } | null | undefined, size
   return { x: view.x / size.width, y: (view.y - STAGE.sprite) / size.height };
 }
 
+/**
+ * The face a feeling shows, drawn into the sprite's own pixels (lib/sprites/frames.ts)
+ * so it works for every sprite: built-in, avatar-designer and AI-made alike.
+ */
+const FACE: Partial<Record<Emotion, FrameEdit[]>> = {
+  happy: ["laugh"],
+  excited: ["laugh"],
+  affectionate: ["blush"],
+  embarrassed: ["blush", "lookDown"],
+  sad: ["sad"],
+  anxious: ["lookDown"],
+  surprised: ["surprised"],
+  frustrated: ["sad"],
+};
+
 const byId = (actors: ActorView[]) => new Map(actors.map((a) => [a.id, a]));
 
 /** Sprites, drawn inside the scaled stage (crisp art). Click/tap to select. Nearer characters (lower on screen) draw on top. */
@@ -42,6 +62,7 @@ export function SceneSprites({
   onPressStart?: (id: string, e: ReactPointerEvent<HTMLElement>) => void;
 }) {
   const { t } = useI18n();
+  const reducedMotion = useReducedMotion(useSettings().reduceMotion);
   const pos = byId(actors);
   return (
     <>
@@ -74,15 +95,15 @@ export function SceneSprites({
               // Sitting: the legs fold out of sight and the body drops a few pixels (whole art pixels, so edges stay crisp).
               style={{ transformOrigin: "50% 100%", ...(a.pose === "sit" && !a.walking ? { transform: "translateY(5px)", clipPath: "inset(0 0 7px 0)" } : {}) }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              {/* Breathes and blinks on its own; mouth moves while speaking; face follows the current emotion. */}
+              <LiveSprite
                 src={art.src}
-                alt=""
-                width={art.width}
-                height={art.height}
-                draggable={false}
-                className="pixelated block"
-                style={{ transform: a.facing < 0 ? "scaleX(-1)" : undefined } as CSSProperties}
+                facing={a.facing < 0 ? -1 : 1}
+                hold={FACE[a.emotion] ?? []}
+                loop={a.state === "speaking" ? "talk" : null}
+                idle={!a.walking}
+                reducedMotion={reducedMotion}
+                className="block size-8"
               />
             </span>
           </button>

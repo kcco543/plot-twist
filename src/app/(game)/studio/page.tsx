@@ -18,16 +18,13 @@ import { gameActions, useSave } from "@/lib/gameStore";
 import { libraryActions, useLibrary, type CharacterTemplate } from "@/lib/library/characterLibrary";
 import { useActiveWorld } from "@/lib/saves/worldSaves";
 import { useHydrated } from "@/lib/persistentStore";
-import { getWorld } from "@/lib/worlds";
 import { useI18n } from "@/i18n";
-import { Rich } from "@/i18n/Rich";
 
 export default function CharacterStudioPage() {
   const { t } = useI18n();
   const router = useRouter();
   const hydrated = useHydrated();
   const save = useSave();
-  const world = getWorld(save.worldId);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [tab, setTab] = useState<StudioTab>("profile");
@@ -71,13 +68,7 @@ export default function CharacterStudioPage() {
   return (
     <>
       <main className="content-grid flex-1 pt-8 sm:pt-10">
-        <ScreenHeader kicker={t("studio.kicker")} title={t("studio.heading")}>
-          {world ? (
-            <Rich template={t("studio.introWorld")} values={{ world: <span style={{ color: world.accent }}>{t(`worlds.list.${world.id}.name` as const)}</span> }} />
-          ) : (
-            t("studio.intro")
-          )}
-        </ScreenHeader>
+        <ScreenHeader kicker={t("studio.kicker")} title={t("studio.heading")} />
 
         {!hydrated ? (
           <LoadingState label={t("common.loadingSave")} />
@@ -86,7 +77,6 @@ export default function CharacterStudioPage() {
             <div className="flex flex-col items-center gap-4 px-2 py-8 text-center">
               <PixelIcon name="user" size={40} className="animate-bob text-label" />
               <h2 className="font-head text-2xl font-bold">{t("studio.emptyTitle")}</h2>
-              <p className="text-lg text-ink-soft">{t("studio.emptyBody")}</p>
               <div className="flex flex-wrap justify-center gap-3">
                 <PixelButton variant="primary" icon="plus" onClick={add}>
                   {t("library.createNew")}

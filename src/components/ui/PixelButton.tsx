@@ -5,7 +5,7 @@ import { LoadingDots } from "./LoadingDots";
 
 /**
  * Candy button. One component, every state:
- * hover (lifts 1px, pointer devices only) · active (presses down, frame flips) ·
+ * hover (brightness, pointer devices only) · active (presses down, frame flips) ·
  * focus (dashed lavender ring) · disabled (flat, muted) · loading (dots + aria-busy).
  */
 export type ButtonVariant = "primary" | "accent" | "success" | "magic" | "calm" | "secondary" | "ghost" | "danger";

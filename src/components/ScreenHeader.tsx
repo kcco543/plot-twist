@@ -1,15 +1,12 @@
 import type { ReactNode } from "react";
-import { PixelDivider, Sparkle } from "./ui/Deco";
+import { PixelDivider } from "./ui/Deco";
 
 /** Page title block shared by every in-game screen: kicker pill, title, pixel rule, intro. */
-export function ScreenHeader({ kicker, title, children }: { kicker: string; title: string; children?: ReactNode }) {
+export function ScreenHeader({ title, children }: { kicker: string; title: string; children?: ReactNode }) {
   return (
-    <div className="mb-8 sm:mb-10">
-      <p className="inline-flex items-center gap-1.5 bg-pink-hi px-2 py-1 font-label text-[11px] uppercase tracking-widest text-rose shadow-[2px_2px_0_var(--color-pink)]">
-        <Sparkle size={8} twinkle /> {kicker}
-      </p>
+    <div className="mb-6 sm:mb-8">
       <h1
-        className="mt-3 font-display text-[28px] font-bold leading-tight text-ink text-balance sm:text-[40px]"
+        className="font-display text-[28px] font-bold leading-tight text-ink text-balance sm:text-[40px]"
         style={{ textShadow: "2px 2px 0 var(--color-lavender-hi), 3px 3px 0 var(--color-lavender)" }}
       >
         {title}

@@ -240,3 +240,20 @@ Kit maps are stored like any other map (map library, play area marked as reviewe
 5. **Scene kinds** (`scenes.ts`): the words (EN/ZH) and the place type pick one of six kinds (village, forest path, riverbank, ruins, desert, magical clearing) and a biome (temperate, arid, enchanted). Every kind is planned on the same blueprint and painted by the same renderer; a biome only swaps the hue of some ramps (`palette.ts → ARID, ENCHANTED`), so the camera, light, outline, ramp structure and ground treatment never change. Shared depth cues: 36 px cliff faces, raised paving with a retaining wall and steps where a road climbs onto it (`addLedges`), three-quarter houses, light shafts in woodland.
 6. **Map Lab** (`/builder/map-lab`): a sandbox that calls the production `drawMap()` (lib/mapGenerator.ts) with structured fields joined into the one description the pipeline receives, an explicit variation number, the play-area overlay and the readability checks. For places the kit doesn't cover it shows the exact image-service prompt (`lib/ai/mapPrompt.ts`, the functions the server calls). A style-consistency board draws six test prompts with one variation number. "Use this map" stores a preview exactly as Generate Map does.
 
+
+## 18. Character pipeline and animation standards (Phase 2)
+
+One pipeline for every character, whatever made the sprite:
+
+1. **Source** — built-in cast, the **Avatar designer** (`src/lib/avatar/layers.ts`, offline, stores its recipe as `CharacterArt.avatar` so it can be reopened), an AI sprite, or a manual pixel edit. All end as a 32×32 PNG with a 96×96 portrait.
+2. **Face map** — `analyzeSprite()` (`src/lib/sprites/frames.ts`) finds outline, skin, eyes (8-connected dark clusters on both sides of the centre, relative to the skin tone, so dark skin works), mouth, neck and legs.
+3. **Frames** — expressions are pixel edits on that map, never CSS: blink, talk, laugh, blush, surprised, sad, look left/right/down, back view, breathe, crouch, wave. Clips (`CLIPS`) chain frames with whole-pixel lifts for jumps.
+4. **Playback** — `LiveSprite` draws frames into a 32×32 canvas scaled with nearest-neighbour. It is used on the homepage cast, in *The Last Lantern*, and in Play (`SceneSprites`), where the face follows the character's current emotion and the mouth moves while speaking.
+
+Standards:
+- Movement is in whole art pixels (translate only). **No `scale`, `skew` or `rotate` on sprites** — they smear the grid.
+- Hover never moves anything; it changes colour or outline only.
+- Reduced motion turns off breathing and lifts; blinks and faces stay (they carry meaning).
+- New avatar parts must keep eyes on rows 12–13 and pass `tests/avatarLayers.test.ts` (only 0/255 alpha, palette colours, blink and blush detectable on random avatars).
+
+**Third-party skills (skills.sh), checked Dec 2026:** the pixel-art skills listed there are single-maintainer repos with few installs, or depend on an outside paid generation service. None was installed; these standards and the existing tests cover the same ground without new code from unknown sources.

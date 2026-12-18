@@ -7,6 +7,7 @@ import { LoadingDots } from "@/components/ui/LoadingDots";
 import { Panel } from "@/components/ui/Panel";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { PixelIcon } from "@/components/ui/PixelIcon";
+import { AvatarDesigner } from "./AvatarDesigner";
 import { PixelEditor } from "./PixelEditor";
 import { PortraitManager, portraitsAfterGeneration } from "@/components/portraits/PortraitManager";
 import { referenceCopy } from "@/lib/portraits/browser";
@@ -136,8 +137,8 @@ export function SpriteStudio({ character }: { character: Character }) {
 
   return (
     <div className="flex flex-col gap-8">
+      <AvatarDesigner character={character} />
       <Panel title={t("sprite.title")} sparkles>
-        <p className="max-w-2xl text-base leading-snug text-ink-soft">{t("sprite.intro")}</p>
         <p className="mt-1 flex items-center gap-2 text-sm text-ink-mute">
           <PixelIcon name="user" size={10} /> {t("sprite.standingOnly")}
         </p>

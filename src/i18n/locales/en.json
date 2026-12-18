@@ -140,9 +140,11 @@
     "thisCharacter": "This character",
     "sections": {
       "identity": "Identity",
-      "inner": "Inner life",
-      "ties": "Ties, rules & canon",
-      "voice": "Values & voice"
+      "appearance": "Appearance",
+      "inner": "Personality",
+      "voice": "Values & voice",
+      "ties": "Story & relationships",
+      "rules": "Fears, rules & canon"
     },
     "portrait": {
       "title": "Portrait",
@@ -156,10 +158,10 @@
     },
     "tabsLabel": "Character sections",
     "tabs": {
-      "profile": "Written profile",
+      "profile": "Identity",
+      "look": "Appearance",
       "sliders": "Personality",
-      "analysis": "Behavior",
-      "look": "Look & sprite"
+      "story": "Story & relationships"
     },
     "methodsNote": "Describe your character in words, with sliders, or both. The two are saved separately and sliders never rewrite what you wrote.",
     "toReview": "{count} to review",
@@ -3887,5 +3889,334 @@
     "observe": "Watch what they do",
     "wait": "Let some time pass",
     "twist": "Something unexpected happens"
+  },
+  "polish": {
+    "identityMore": "More identity details",
+    "advanced": "More details"
+  },
+  "home": {
+    "cast": {
+      "greet": "Say hello to {name}",
+      "mira": {
+        "name": "Mira",
+        "0": "…oh. Hello.",
+        "1": "(too close, too close)",
+        "2": "Hi. Again."
+      },
+      "wren": {
+        "name": "Wren",
+        "0": "Hm.",
+        "1": "I wasn't looking at her.",
+        "2": "Don't do that."
+      },
+      "tobi": {
+        "name": "Tobi",
+        "0": "Hey hey! Race you!",
+        "1": "Over here! Fastest courier in the sky!",
+        "2": "Ha! Wren's face!"
+      },
+      "ambient": {
+        "showOff": "Show-off.",
+        "hey": "Mira! Hi!",
+        "joke": "Get it? Cloud nine!"
+      }
+    },
+    "playStory": "Play a Story"
+  },
+  "lantern": {
+    "title": "The Last Lantern",
+    "objective": "The lantern is fading.",
+    "objectiveDark": "The lantern has gone out.",
+    "hintMove": "Tap the floor to walk. Tap things and people.",
+    "hintKeys": "Arrow keys walk · E looks · Enter continues",
+    "next": "Continue",
+    "restart": "Start over",
+    "home": "Home",
+    "you": "Mira (you)",
+    "speaker": {
+      "narrator": "",
+      "mira": "Mira",
+      "wren": "Wren",
+      "tobi": "Tobi"
+    },
+    "threads": {
+      "lantern": "the lantern",
+      "wren": "Wren",
+      "tobi": "Tobi"
+    },
+    "bond": {
+      "affinity": "warmth",
+      "trust": "trust",
+      "change": "{a} & {b}: {what} {delta}"
+    },
+    "intro": {
+      "0": "Night over Cloud Island. In the Lantern House, one lantern guides every night courier home.",
+      "1": "Tonight, it keeps flickering.",
+      "2": "It's been like that since sunset.",
+      "3": "Wren! Mira! Is the lantern okay?! I've got the moon run tonight!",
+      "4": "It was fine. Until someone flew into it.",
+      "5": "Me? The wind did that! Big wind. Huge wind.",
+      "6": "(…I should look around.)"
+    },
+    "lantern": {
+      "0": "The glass is cracked. A small dent. About the size of a courier's boot.",
+      "1": "Inside, the last drop of star-oil shivers.",
+      "2": "Don't touch it. Please."
+    },
+    "lanternAgain": {
+      "0": "…It won't last much longer."
+    },
+    "window": {
+      "0": "Far over the islands, a storm is folding up the clouds.",
+      "1": "Without the lantern… no one finds their way home tonight.",
+      "2": "That's right over my route."
+    },
+    "windowAgain": {
+      "0": "The storm is closer."
+    },
+    "shelf": {
+      "0": "Rows of empty star-oil bottles. And one jar of cloud-glass resin, for mending.",
+      "1": "Resin needs steady hands. And someone quick, before it sets."
+    },
+    "shelfAgain": {
+      "0": "Steady hands. Someone quick."
+    },
+    "cushion": {
+      "0": "…It's still warm. Someone sat here for a long time."
+    },
+    "cushionWren": {
+      "0": "…It's still warm.",
+      "1": "I sat there all evening.",
+      "2": "Waiting for the couriers?",
+      "3": "…Something like that."
+    },
+    "cushionAgain": {
+      "0": "(Just a moment to think.)"
+    },
+    "door": {
+      "0": "The wind leans on the door. Not tonight."
+    },
+    "plant": {
+      "0": "A sky fern. It leans toward the lantern, like everyone else in here."
+    },
+    "wren": {
+      "0": "He'll say it was the wind. He always has a story.",
+      "choiceSoft": "Maybe he's afraid to tell you.",
+      "choiceSide": "You're right. He's careless.",
+      "choiceQuiet": "(Say nothing. Just stay.)"
+    },
+    "wrenSoft": {
+      "0": "Tobi? Afraid? Of me?",
+      "1": "Of looking slow. Of being laughed at.",
+      "2": "…Huh."
+    },
+    "wrenSide": {
+      "0": "Thank you. Finally, someone sensible.",
+      "1": "I can hear you, you know."
+    },
+    "wrenQuiet": {
+      "0": "Don't look at me like that.",
+      "1": "…Fine. I'm worried. About the couriers. About the lantern."
+    },
+    "wrenAgain": {
+      "0": "Whatever happens, I'm not leaving this lantern."
+    },
+    "tobi": {
+      "0": "Okay. Okay okay okay. I clipped it. I came in too fast.",
+      "1": "Don't tell Wren! She already thinks I cheat at everything!",
+      "choiceConfess": "Tell her yourself. I'll stand with you.",
+      "choiceSecret": "I won't tell.",
+      "choiceScold": "You did cut her lane in the storm race."
+    },
+    "tobiConfess": {
+      "0": "You'd do that? For me?",
+      "1": "…Okay. After I catch my breath."
+    },
+    "tobiSecret": {
+      "0": "Mira! You're the best!",
+      "1": "…What are you two whispering about?"
+    },
+    "tobiScold": {
+      "0": "That was ONE time!",
+      "1": "…Fine. I know."
+    },
+    "tobiAgain": {
+      "0": "The moon run leaves soon. Like, SOON soon!"
+    },
+    "climax": {
+      "0": "The lantern gutters. Then, without a sound, it goes out.",
+      "1": "No no no no no—",
+      "2": "The couriers. They'll be flying blind.",
+      "3": "In Mira's pocket, something small and bright: the star she caught to mark the last island on her map.",
+      "choiceFix": "Mend the glass, all three of us.",
+      "choiceStar": "Give the lantern my star.",
+      "choiceDark": "Stay. Wait out the dark together."
+    },
+    "fixTogether": {
+      "0": "Wren holds the frame. Tobi, the resin. I'll light it."
+    },
+    "fixFails": {
+      "0": "I've got it! Just let me—",
+      "1": "Don't. Touch. It.",
+      "2": "The resin sets in Tobi's hands, useless. Nobody says anything for a long time."
+    },
+    "fixWorks": {
+      "0": "Wren. It was me. I hit the lantern.",
+      "1": "…I know. I saw you.",
+      "2": "You KNEW?",
+      "3": "Hold the jar. Steady. Steadier than your flying.",
+      "4": "Wren holds the glass. Tobi spreads the resin before it sets. Mira lights the wick, and the room fills with gold.",
+      "5": "We did that! The three of us! I'm telling everyone!"
+    },
+    "giveStar": {
+      "0": "Mira kneels by the lantern and opens her hand.",
+      "1": "It was for my map. But a map is for finding the way home, too.",
+      "2": "The star drops into the oil. The lantern blooms pale gold, brighter than it has ever been.",
+      "3": "Look at it! They'll see that from the moon!"
+    },
+    "starWren": {
+      "0": "Mira, I—",
+      "1": "…Thank you. That's all."
+    },
+    "starEnd": {
+      "0": "That was your best star. …Thank you."
+    },
+    "sitInDark": {
+      "0": "Nobody moves to fix it. Mira sits by the cold lantern. After a while, Wren sits beside her. Then Tobi.",
+      "1": "I missed the moon run.",
+      "2": "You'll fly tomorrow.",
+      "3": "…Was that nice? Did you just say something nice to me?",
+      "4": "Out in the dark, the storm passes over."
+    },
+    "endings": {
+      "together": {
+        "title": "Two Hands, One Light",
+        "text": "The lantern burns brighter than before. Next spring, Wren and Tobi fly the rematch, and Tobi stays in his own lane."
+      },
+      "star": {
+        "title": "A Star for the Lantern",
+        "text": "Mira's map has one blank island now. She doesn't mind. Wren checks on the lantern every night, just in case."
+      },
+      "dark": {
+        "title": "The Long Dark",
+        "text": "The couriers waited out the storm on the far islands. The Lantern House was dark that night, but it was never empty."
+      }
+    },
+    "end": {
+      "label": "Ending",
+      "found": "Endings found: {n} of {total}",
+      "bonds": "How they feel now",
+      "again": "Try another ending",
+      "create": "Create your own world",
+      "freePlay": "Keep playing with Mira, Wren & Tobi"
+    }
+  },
+  "avatar": {
+    "title": "Avatar designer",
+    "preview": "Live preview of your avatar",
+    "portrait": "Portrait",
+    "random": "Randomize",
+    "undo": "Undo",
+    "reset": "Reset",
+    "save": "Save and apply",
+    "saved": "Saved. The sprite and portrait are updated.",
+    "keepPortrait": "Your custom portrait stays; the designer's portrait is saved as the sprite's own.",
+    "tabs": {
+      "body": "Body",
+      "face": "Face",
+      "hair": "Hair",
+      "outfit": "Outfit",
+      "extras": "Extras"
+    },
+    "parts": {
+      "body": "Build",
+      "face": "Face shape",
+      "eyes": "Eyes",
+      "brows": "Brows",
+      "mouth": "Mouth",
+      "hairFront": "Front hair",
+      "hairBack": "Back hair",
+      "top": "Top",
+      "bottom": "Bottoms",
+      "dress": "Dress",
+      "coat": "Coat",
+      "shoes": "Shoes",
+      "hat": "Hat",
+      "glasses": "Glasses",
+      "jewelry": "Jewelry",
+      "accessory": "Accessory"
+    },
+    "colors": {
+      "skin": "Skin",
+      "eyeColor": "Eye colour",
+      "hairColor": "Hair colour",
+      "topColor": "Top colour",
+      "bottomColor": "Bottoms colour",
+      "dressColor": "Dress colour",
+      "coatColor": "Coat colour",
+      "shoeColor": "Shoe colour",
+      "hatColor": "Hat colour",
+      "accentColor": "Accent colour"
+    },
+    "swatch": "Colour {n}",
+    "options": {
+      "average": "Average",
+      "slim": "Slim",
+      "sturdy": "Sturdy",
+      "round": "Round",
+      "oval": "Oval",
+      "square": "Square",
+      "dot": "Dot",
+      "wide": "Wide",
+      "sleepy": "Sleepy",
+      "sharp": "Sharp",
+      "soft": "Soft",
+      "straight": "Straight",
+      "arched": "Arched",
+      "none": "None",
+      "smile": "Smile",
+      "flat": "Flat",
+      "open": "Open",
+      "smirk": "Smirk",
+      "fringe": "Fringe",
+      "side": "Side part",
+      "curtain": "Curtain",
+      "spiky": "Spiky",
+      "bald": "Bald",
+      "short": "Short",
+      "long": "Long",
+      "ponytail": "Ponytail",
+      "buns": "Buns",
+      "braid": "Braid",
+      "tee": "T-shirt",
+      "sweater": "Sweater",
+      "blouse": "Blouse",
+      "vest": "Vest",
+      "trousers": "Trousers",
+      "shorts": "Shorts",
+      "skirt": "Skirt",
+      "simple": "Simple",
+      "robe": "Robe",
+      "pinafore": "Pinafore",
+      "jacket": "Jacket",
+      "cloak": "Cloak",
+      "longcoat": "Long coat",
+      "boots": "Boots",
+      "sneakers": "Sneakers",
+      "slippers": "Slippers",
+      "beret": "Beret",
+      "cap": "Cap",
+      "witch": "Pointed hat",
+      "bandana": "Bandana",
+      "crown": "Crown",
+      "shades": "Shades",
+      "earrings": "Earrings",
+      "necklace": "Necklace",
+      "hairpin": "Hairpin",
+      "scarf": "Scarf",
+      "bag": "Bag",
+      "flower": "Flower",
+      "bow": "Bow"
+    }
   }
 }
