@@ -1,4 +1,5 @@
 import { getCharacterArt, type ArtAsset } from "@/assets/manifest";
+import { paperPerson } from "@/assets/paperArt";
 import type { Character } from "../types";
 
 /** The art a character shows everywhere: their custom sprite if they have one, else the placeholder they picked. */
@@ -13,6 +14,9 @@ export function artFor(c: Pick<Character, "portrait" | "art" | "portraits">): { 
       thumbnail: { src: p.portraitThumbnail, width: p.avatarW, height: p.avatarH, placeholder: false },
       custom: true,
     };
+  }
+  if (c.art?.avatar) {
+    return { portrait: { src: paperPerson(c.art.avatar,true), width:96,height:96,placeholder:false,smooth:true }, sprite: {src:paperPerson(c.art.avatar),width:32,height:32,placeholder:false,smooth:true}, custom:true };
   }
   if (c.art) {
     return {

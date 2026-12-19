@@ -1484,7 +1484,7 @@ export default function PlayPage() {
           {t("playArea.missingNotice")}
         </SceneNotice>
       )}
-      {here.placeholder && scene.kind === "builtin" && !scene.missingMapId && (
+      {here.placeholder && scene.kind === "builtin" && scene.art.placeholder && !scene.missingMapId && (
         <SceneNotice action={<PixelLink href="/builder" size="sm" variant="ghost" icon="map">{t("playArea.openBuilder")}</PixelLink>}>
           {t("explore.scene.placeholder", { name: envName })}
         </SceneNotice>

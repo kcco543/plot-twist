@@ -8,7 +8,9 @@ import { PixelStage, useStageSize } from "@/components/game/PixelStage";
 import { SceneLabels } from "@/components/game/SceneSprites";
 import { EmotionEffects } from "@/components/game/EmotionEffects";
 import { AmbientLayer } from "@/components/game/AmbientLayer";
-import { LiveSprite, type LiveSpriteHandle } from "@/components/LiveSprite";
+import type { LiveSpriteHandle } from "@/components/LiveSprite";
+import { LowPolyAvatar } from "@/components/LowPolyAvatar";
+import { paperLook } from "@/assets/paperArt";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { PixelIcon } from "@/components/ui/PixelIcon";
@@ -474,7 +476,7 @@ export function LanternStory() {
             <div className="flex gap-3">
               {speaker && speaker !== "narrator" && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={getCharacterArt(ART_INDEX[speaker]).portrait.src} alt="" className="pixelated size-14 shrink-0 sm:size-16" />
+                <img src={getCharacterArt(ART_INDEX[speaker]).portrait.src} alt="" className="size-14 shrink-0 sm:size-16" />
               )}
               <div className="min-w-0 flex-1">
                 {speaker && speaker !== "narrator" && <p className="lantern-name">{speaker === PLAYER ? t("lantern.you") : nameOf(speaker)}</p>}
@@ -528,9 +530,9 @@ function StorySprite({ a, hold, talking, reducedMotion, handle }: { a: ActorView
   const sitting = a.pose === "sit" && !a.walking;
   return (
     <div className="pointer-events-none absolute" style={{ left: Math.round(a.x) - 16, top: Math.round(a.y) - 32, width: 32, height: 32, zIndex: Math.round(a.y) }} data-actor={a.id} data-emotion={a.emotion}>
-      <span className="absolute bottom-0 left-1/2 h-[3px] w-6 -translate-x-1/2 bg-ink/40" aria-hidden />
+      <span className="absolute bottom-0 left-1/2 h-[3px] w-6 -translate-x-1/2 rounded-full bg-ink/20" aria-hidden />
       <div style={sitting ? ({ transform: "translateY(5px)", clipPath: "inset(0 0 7px 0)" } as CSSProperties) : undefined}>
-        <LiveSprite ref={handle} src={getCharacterArt(ART_INDEX[a.id as CastId] ?? 0).sprite.src} facing={a.facing} hold={hold} loop={a.walking ? "walk" : talking ? "talk" : null} reducedMotion={reducedMotion} className="size-8" />
+        <LowPolyAvatar animationRef={handle} look={paperLook(ART_INDEX[a.id as CastId] ?? 0)} facing={a.facing} walking={a.walking} speaking={talking} emotion={a.emotion} reducedMotion={reducedMotion} stage />
       </div>
     </div>
   );

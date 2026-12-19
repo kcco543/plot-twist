@@ -99,3 +99,27 @@ body [role=dialog] footer{border:0;border-top:1px solid #d2d0bf}
 .world-planet-choice:focus-visible{outline:2px solid #205c96;outline-offset:2px}
 @media(max-width:900px){.world-planet-choice{flex-basis:43%;min-width:0}.world-planet-row{scroll-padding-inline:8px}}
 @media(max-width:550px){.world-planet-choice{flex-basis:75%}.world-planet-row{gap:12px}.world-planet-choice strong{font-size:20px}}
+
+/* Paper diorama: one quiet surface system across save shelf, play and demo.
+   Explicit important overrides beat the older theme-specific pixel border images. */
+body:has(.editorial-game) .px-frame,body:has(.editorial-game) .px-panel,.lantern-page .px-frame{
+ border-image:none!important;border:1px solid #d9d4c5!important;border-radius:8px;filter:none!important;box-shadow:none!important;image-rendering:auto
+}
+body:has(.editorial-game) .px-btn,.lantern-page .px-btn{
+ border-image:none!important;border:1px solid #bcb9aa!important;border-radius:6px;filter:none!important;box-shadow:none!important;text-shadow:none!important;image-rendering:auto;transform:none!important
+}
+body:has(.editorial-game) .px-btn[style*="--frame-pink"],.lantern-page .px-btn[style*="--frame-pink"]{border-color:#202620!important;background:#202620;color:#fff}
+body:has(.editorial-game) .px-btn:hover:not(:disabled),.lantern-page .px-btn:hover:not(:disabled){background:#e5e9dc;color:#202620;border-color:#6d7768!important}
+body:has(.editorial-game) .px-panel::before,body:has(.editorial-game) .px-panel::after,body:has(.editorial-game) .px-portrait::after{display:none!important}
+.paper-save-card{padding:12px;border:1px solid #d9d4c5;border-radius:10px;background:#fffdf5;gap:5px}
+.paper-save-card[data-current=true]{border:1px solid #6d8975;box-shadow:inset 0 0 0 1px #6d8975}
+.paper-save-cover{border-radius:6px;background:#ece9d9;display:flex;align-items:center;justify-content:center}
+.paper-save-cover>canvas{width:auto;height:116%;max-width:100%;object-fit:contain;image-rendering:auto}
+.paper-save-card .px-btn{font-weight:600}
+.paper-save-card .px-btn:not([style*="--frame-pink"]){background:transparent}
+.editorial-game [data-stage-view],.lantern-page [data-stage-view]{background:#e8e4d7;border-radius:6px}
+.editorial-game [data-camera-controls]>*,.editorial-game [data-camera-controls] button{border-radius:4px;box-shadow:none!important}
+.editorial-game [data-dialogue-dock] .border-dashed{border-style:solid;border-width:1px;border-color:#e0dacf}
+.editorial-game [data-dialogue-dock]{font-size:16px}
+.lantern-page .stage-poly-avatar{position:absolute;width:44px;height:44px;max-width:none;left:-6px;top:-4px;pointer-events:none}
+@media(max-width:550px){.paper-save-card{padding:9px}.paper-save-cover{aspect-ratio:16/10}.paper-save-card .px-btn{min-height:44px}}

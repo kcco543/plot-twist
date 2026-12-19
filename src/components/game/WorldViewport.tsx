@@ -388,7 +388,7 @@ export function WorldViewport({
   };
 
   // Generated pictures: crisp (nearest-neighbour) when enlarged, smooth when shrunk.
-  const upscaled = !art.smooth || !imageWidth || (scale * dpr * art.width) / imageWidth >= 0.999;
+  const upscaled = !art.smooth;
   const w = art.width * scale;
   const h = art.height * scale;
   const zi = ZOOMS.indexOf(zoom);

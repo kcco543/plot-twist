@@ -13,6 +13,7 @@
  *   PNG with transparency, drawn at 1×. The app scales them up with nearest-neighbor.
  */
 import type { EnvironmentTypeId, WorldId } from "@/lib/types";
+import { paperScene, paperPerson, paperLook } from "./paperArt";
 
 export type ArtAsset = {
   src: string;
@@ -39,7 +40,7 @@ const ENV_IDS: EnvironmentTypeId[] = ["interior", "street", "wilderness", "ruins
 export const environmentArt = Object.fromEntries(
   WORLD_IDS.map((w) => [
     w,
-    Object.fromEntries(ENV_IDS.map((e) => [e, { src: `/assets/environments/${w}/${e}.png`, ...ENV_SIZE, placeholder: true }])),
+    Object.fromEntries(ENV_IDS.map((e) => [e, { src: paperScene(w,e), ...ENV_SIZE, placeholder: false, smooth: true }])),
   ]),
 ) as Record<WorldId, Record<EnvironmentTypeId, ArtAsset>>;
 
@@ -56,10 +57,10 @@ export const defaultWorld: WorldId = "otherworld";
 
 /** Portrait (96×96) + in-game sprite (32×32) pairs. A character stores the index it uses. */
 export const characterArt: { portrait: ArtAsset; sprite: ArtAsset }[] = [1, 2, 3, 4, 5, 6].map((n) => {
-  const id = String(n).padStart(2, "0");
+  const look = paperLook(n - 1);
   return {
-    portrait: { src: `/assets/characters/portrait-${id}.png`, width: 96, height: 96, placeholder: true },
-    sprite: { src: `/assets/characters/sprite-${id}.png`, width: 32, height: 32, placeholder: true },
+    portrait: { src: paperPerson(look,true), width: 96, height: 96, placeholder: false, smooth: true },
+    sprite: { src: paperPerson(look), width: 32, height: 32, placeholder: false, smooth: true },
   };
 });
 

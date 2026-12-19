@@ -4,6 +4,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { artFor } from "@/lib/character/art";
 import { useI18n } from "@/i18n";
 import { useStageSize } from "./PixelStage";
+import { paperLook } from "@/assets/paperArt";
 import { LowPolyAvatar } from "../LowPolyAvatar";
 import { LiveSprite } from "../LiveSprite";
 import { useSettings } from "@/lib/settingsStore";
@@ -72,6 +73,7 @@ export function SceneSprites({
         if (!a) return null;
         const active = c.id === selectedId;
         const art = artFor(c).sprite;
+        const look = c.art?.avatar ?? (!c.art ? paperLook(c.portrait) : null);
         const motion = a.body ? `body-${a.body}` : a.walking ? "body-walk" : active && a.state === "idle" ? "animate-bob" : "";
         return (
           <button
@@ -89,7 +91,7 @@ export function SceneSprites({
             // Touching a character never scrolls the page: touch-and-hold drags them instead.
             style={{ left: a.x - STAGE.sprite / 2, top: a.y - STAGE.sprite, width: STAGE.sprite, height: STAGE.sprite, zIndex: a.y, touchAction: onPressStart ? "none" : undefined, WebkitTouchCallout: "none" } as CSSProperties}
           >
-            <span className="absolute bottom-0 left-1/2 h-[3px] w-6 -translate-x-1/2 bg-ink/40" aria-hidden />
+            <span className="absolute bottom-0 left-1/2 h-[3px] w-6 -translate-x-1/2 rounded-full bg-ink/20" aria-hidden />
             <span
               key={`${a.body ?? (a.walking ? "walk" : "")}:${a.bodyKey}`}
               className={`relative block ${motion}`}
@@ -97,7 +99,7 @@ export function SceneSprites({
               style={{ transformOrigin: "50% 100%", ...(a.pose === "sit" && !a.walking ? { transform: "translateY(5px)", clipPath: "inset(0 0 7px 0)" } : {}) }}
             >
               {/* Breathes and blinks on its own; mouth moves while speaking; face follows the current emotion. */}
-              {c.art?.avatar ? <LowPolyAvatar look={c.art.avatar} walking={a.walking} reducedMotion={reducedMotion} facing={a.facing} stage /> : <LiveSprite
+              {look ? <LowPolyAvatar look={look} walking={a.walking} reducedMotion={reducedMotion} facing={a.facing} speaking={a.state === "speaking"} emotion={a.emotion} stage /> : <LiveSprite
                 src={art.src}
                 facing={a.facing < 0 ? -1 : 1}
                 hold={FACE[a.emotion] ?? []}
@@ -143,7 +145,7 @@ export function SceneLabels({
             style={{ left: `${(a.x / size.width) * 100}%`, top: `${((a.y + 2) / size.height) * 100}%`, zIndex: speaking ? 3 : active ? 2 : 1 }}
           >
             <span
-              className={`flex max-w-24 items-center gap-1 px-1 py-[1px] font-head text-[11px] font-bold leading-tight sm:text-xs ${
+              className={`flex max-w-24 items-center gap-1 rounded-sm px-1.5 py-[2px] font-head text-[11px] font-bold leading-tight sm:text-xs ${
                 speaking ? "bg-pink-hi text-ink shadow-[inset_0_-2px_0_var(--color-pink)]" : active ? "bg-butter text-ink" : "bg-white/90 text-ink"
               }`}
             >
