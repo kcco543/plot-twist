@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanetThumbnail } from "@/components/PlanetThumbnail";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ActionBar, ScreenHeader } from "@/components/ScreenHeader";
@@ -37,7 +38,8 @@ const THUMB_FOCUS: Record<EnvironmentTypeId, string> = {
 };
 
 export default function WorldBuilderPage() {
-  const { t, tx } = useI18n();
+  const { t, tx, locale } = useI18n();
+  const zh=locale==="zh-CN";
   const router = useRouter();
   const save = useSave();
   const status = useAiStatus();
@@ -237,7 +239,12 @@ export default function WorldBuilderPage() {
       <main className="content-grid flex-1 pt-8 sm:pt-10">
         <ScreenHeader kicker={t("builder.kicker")} title={t("builder.heading")} />
 
-        <div className="grid layout-gap lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <div className="builder-planet-selector">
+          <button type="button" aria-label={zh?"上一个环境":"Previous environment"} onClick={()=>gameActions.updateEnvironment({type:ENVIRONMENT_TYPES[(ENVIRONMENT_TYPES.indexOf(type)+ENVIRONMENT_TYPES.length-1)%ENVIRONMENT_TYPES.length]})}>‹</button>
+          <div><PlanetThumbnail theme={save.worldId??"new"} seed={type}/><strong>{envName}</strong></div>
+          <button type="button" aria-label={zh?"下一个环境":"Next environment"} onClick={()=>gameActions.updateEnvironment({type:ENVIRONMENT_TYPES[(ENVIRONMENT_TYPES.indexOf(type)+1)%ENVIRONMENT_TYPES.length]})}>›</button>
+        </div>
+        <div className="builder-editor-grid grid layout-gap">
           <div className="flex min-w-0 flex-col gap-8">
             <Panel title={t("builder.description")}>
               <Field
@@ -256,7 +263,7 @@ export default function WorldBuilderPage() {
                   </PixelButton>
                   {map && !working && <span className="text-sm text-ink-mute">{t("builder.map.iterateHint")}</span>}
                 </div>
-                {kit && <p className="text-sm leading-snug text-ink-mute" data-map-kit>{t("builder.map.kitHint")}</p>}
+                {kit && !status?.image && <p className="text-sm leading-snug text-ink-mute" data-map-kit>{t("builder.map.kitHint")}</p>}
                 <PixelLink href="/builder/map-lab" size="sm" variant="ghost" icon="map" className="self-start" data-open-map-lab>
                   {t("mapLab.open")}
                 </PixelLink>
@@ -283,7 +290,7 @@ export default function WorldBuilderPage() {
             </Panel>
 
             {/* On phones the preview sits right under the description, before the type picker. */}
-            <div ref={phonePreviewRef} className="scroll-mt-24 lg:hidden">{previewPanel}</div>
+            <div ref={phonePreviewRef} className="scroll-mt-24">{previewPanel}</div>
 
             <Panel title={t("builder.type")}>
               <div role="radiogroup" aria-label={t("builder.type")} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
@@ -318,7 +325,7 @@ export default function WorldBuilderPage() {
             <ThemePanel />
           </div>
 
-          <div className="sticky-col hidden min-w-0 lg:block">{previewPanel}</div>
+
         </div>
       </main>
 

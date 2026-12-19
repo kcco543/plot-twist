@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ActionBar, ScreenHeader } from "@/components/ScreenHeader";
 import { CharacterEditor, type StudioTab } from "@/components/game/CharacterEditor";
+import { StudioModel } from "@/components/StudioModel";
 import { CharacterRoster } from "@/components/game/CharacterRoster";
 import { LoadingState } from "@/components/ui/LoadingDots";
 import { Modal } from "@/components/ui/Modal";
@@ -88,8 +89,9 @@ export default function CharacterStudioPage() {
             </div>
           </Panel>
         ) : (
-          <div className="grid layout-gap lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <div className="grid layout-gap lg:grid-cols-[minmax(220px,1fr)_minmax(0,2fr)]">
             <aside className="sticky-col min-w-0">
+              {selected && <StudioModel key={selected.id} character={selected} onCustomize={()=>setTab("look")} />}
               <p className="mb-2 font-label text-xs uppercase text-ink-soft">{t("studio.castCount", { count: save.characters.length })}</p>
               <CharacterRoster characters={save.characters} selectedId={selected?.id ?? null} onSelect={setPickedId} onAdd={add} onImport={() => setPicking(true)} />
             </aside>

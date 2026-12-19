@@ -141,7 +141,7 @@ const DEFAULT_OBJECTS: Partial<Record<EnvironmentTypeId, Def[]>> = {
     { id: "bookshelf", type: "book", name: "bookshelf", bounds: rect(139, 24, 201, 46), collider: null, anchors: [{ x: 124, y: 147 }, { x: 196, y: 150 }], actions: ["read", "examine"], tags: ["bookshelf", "books", "book", "shelf", "reading", "书架", "书", "看书"], private: true },
     { id: "painting", type: "painting", name: "wallArt", bounds: rect(206, 24, 233, 57), collider: null, anchors: [{ x: 220, y: 147 }], actions: ["inspect"], tags: ["painting", "picture", "poster", "banner", "画", "挂画", "海报"] },
     { id: "door", type: "door", name: "door", bounds: rect(243, 28, 289, 105), collider: null, anchors: [{ x: 266, y: 146 }], actions: ["open"], tags: ["door", "exit", "outside", "门", "门口", "出去"] },
-    { id: "table-item", type: "table", name: "tableNote", bounds: rect(136, 100, 184, 128), collider: "table", anchors: [{ x: 160, y: 151 }, { x: 128, y: 146 }, { x: 192, y: 146 }], actions: ["examine"], tags: ["table", "note", "桌子", "桌", "纸条"] },
+    { id: "table-item", type: "table", name: "tableNote", bounds: rect(136, 107, 184, 142), collider: "table", anchors: [{ x: 160, y: 151 }, { x: 128, y: 146 }, { x: 192, y: 146 }], actions: ["examine"], tags: ["table", "note", "桌子", "桌", "纸条"] },
     { id: "rug", type: "seat", name: "rug", bounds: rect(92, 146, 228, 176), collider: null, anchors: [{ x: 116, y: 168 }, { x: 204, y: 168 }], actions: ["sit"], tags: ["rug", "carpet", "sit", "地毯", "坐"] },
     { id: "plant", type: "plant", name: "plant", bounds: rect(12, 94, 41, 134), collider: "plant", anchors: [{ x: 52, y: 146 }], actions: ["inspect"], tags: ["plant", "pot", "植物", "盆栽", "花"] },
   ],

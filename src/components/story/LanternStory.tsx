@@ -8,7 +8,10 @@ import { PixelStage, useStageSize } from "@/components/game/PixelStage";
 import { SceneLabels } from "@/components/game/SceneSprites";
 import { EmotionEffects } from "@/components/game/EmotionEffects";
 import { AmbientLayer } from "@/components/game/AmbientLayer";
-import { LiveSprite, type LiveSpriteHandle } from "@/components/LiveSprite";
+import type { LiveSpriteHandle } from "@/components/LiveSprite";
+import { actorBounds, PAPER_CANVAS, paperScale } from "@/lib/avatar/stageGeometry";
+import { LowPolyAvatar } from "@/components/LowPolyAvatar";
+import { paperLook } from "@/assets/paperArt";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { PixelIcon } from "@/components/ui/PixelIcon";
@@ -332,7 +335,7 @@ export function LanternStory() {
     if (!exploring) return advance();
     const r = e.currentTarget.getBoundingClientRect();
     const p = { x: ((e.clientX - r.left) / r.width) * 320, y: ((e.clientY - r.top) / r.height) * 192 };
-    const person = snap.actors.find((a) => a.id !== PLAYER && Math.abs(a.x - p.x) <= 11 && p.y >= a.y - 32 && p.y <= a.y + 3);
+    const person = snap.actors.find((a) => a.id !== PLAYER && Math.abs(a.x - p.x) <= actorBounds(undefined,a,{width:320,height:192}).halfW && p.y >= a.y - actorBounds(undefined,a,{width:320,height:192}).top && p.y <= a.y + 7);
     if (person) return goTo(person.id as Target);
     const o = hitObject(OBJECTS, p, 3);
     if (o && (HOTSPOTS as string[]).concat(["door", "plant"]).includes(o.id)) return goTo(o.id as Target);
@@ -440,7 +443,7 @@ export function LanternStory() {
                 }}
               />
             ))}
-            <EmotionEffects actors={snap.actors} reducedMotion={reducedMotion} />
+            <EmotionEffects actors={snap.actors} characters={cast} reducedMotion={reducedMotion} />
             {/* Tap layer over the whole room (art px). */}
             <div className="absolute inset-0" style={{ zIndex: 2000, cursor: exploring ? "pointer" : "default", touchAction: "manipulation" }} onPointerDown={onStagePointer} data-story-stage />
           </PixelStage>
@@ -474,7 +477,7 @@ export function LanternStory() {
             <div className="flex gap-3">
               {speaker && speaker !== "narrator" && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={getCharacterArt(ART_INDEX[speaker]).portrait.src} alt="" className="pixelated size-14 shrink-0 sm:size-16" />
+                <img src={getCharacterArt(ART_INDEX[speaker]).portrait.src} alt="" className="size-14 shrink-0 sm:size-16" />
               )}
               <div className="min-w-0 flex-1">
                 {speaker && speaker !== "narrator" && <p className="lantern-name">{speaker === PLAYER ? t("lantern.you") : nameOf(speaker)}</p>}
@@ -526,12 +529,12 @@ export function LanternStory() {
 /** One character on the stage, drawn with live pixel frames at its simulated position. */
 function StorySprite({ a, hold, talking, reducedMotion, handle }: { a: ActorView; hold: FrameEdit[]; talking: boolean; reducedMotion: boolean; handle: (h: LiveSpriteHandle | null) => void }) {
   const sitting = a.pose === "sit" && !a.walking;
+  const size = useStageSize();
+  const bounds = actorBounds(undefined,a,size);
+  const scale = paperScale(size,a.y);
   return (
-    <div className="pointer-events-none absolute" style={{ left: Math.round(a.x) - 16, top: Math.round(a.y) - 32, width: 32, height: 32, zIndex: Math.round(a.y) }} data-actor={a.id} data-emotion={a.emotion}>
-      <span className="absolute bottom-0 left-1/2 h-[3px] w-6 -translate-x-1/2 bg-ink/40" aria-hidden />
-      <div style={sitting ? ({ transform: "translateY(5px)", clipPath: "inset(0 0 7px 0)" } as CSSProperties) : undefined}>
-        <LiveSprite ref={handle} src={getCharacterArt(ART_INDEX[a.id as CastId] ?? 0).sprite.src} facing={a.facing} hold={hold} loop={a.walking ? "walk" : talking ? "talk" : null} reducedMotion={reducedMotion} className="size-8" />
-      </div>
+    <div className="pointer-events-none absolute" style={{ left: a.x-bounds.halfW, top: a.y-bounds.top, width: bounds.halfW*2, height: bounds.top+bounds.bottom, zIndex: Math.round(a.y) }} data-actor={a.id} data-emotion={a.emotion}>
+      <LowPolyAvatar animationRef={handle} look={paperLook(ART_INDEX[a.id as CastId] ?? 0)} facing={a.facing} walking={a.walking} speaking={talking} emotion={a.emotion} reducedMotion={reducedMotion} stage stageScale={scale} sitting={sitting} style={{left:bounds.halfW-PAPER_CANVAS.size*scale/2,top:bounds.top-PAPER_CANVAS.foot*scale}} />
     </div>
   );
 }

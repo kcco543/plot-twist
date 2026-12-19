@@ -51,12 +51,13 @@ const BODY = { halfW: 10, top: 30, bottom: 3 };
  * The character under `p` (art px), excluding `excludeId`. When boxes overlap
  * the nearer one (lower on screen) wins, like the drawing order.
  */
-export function hitCharacter(actors: { id: string; x: number; y: number }[], p: Point, excludeId: string | null, kind: PointerKind = "mouse"): string | null {
+export function hitCharacter(actors: { id: string; x: number; y: number }[], p: Point, excludeId: string | null, kind: PointerKind = "mouse", bounds?: (a: { id: string; x: number; y: number }) => typeof BODY): string | null {
   const pad = kind === "touch" ? DRAG.hitPad.touch : DRAG.hitPad.mouse;
   let best: { id: string; y: number } | null = null;
   for (const a of actors) {
     if (a.id === excludeId) continue;
-    const inside = p.x >= a.x - BODY.halfW - pad && p.x <= a.x + BODY.halfW + pad && p.y >= a.y - BODY.top - pad && p.y <= a.y + BODY.bottom + pad;
+    const b = bounds?.(a) ?? BODY;
+    const inside = p.x >= a.x - b.halfW - pad && p.x <= a.x + b.halfW + pad && p.y >= a.y - b.top - pad && p.y <= a.y + b.bottom + pad;
     if (inside && (!best || a.y > best.y)) best = { id: a.id, y: a.y };
   }
   return best?.id ?? null;

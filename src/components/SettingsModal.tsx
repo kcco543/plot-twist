@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Modal } from "./ui/Modal";
 import { Choice, Toggle } from "./ui/Choice";
+import { BetaPanel } from "./BetaPanel";
 import { AiConnectionCheck } from "./AiConnectionCheck";
 import { PixelButton } from "./ui/PixelButton";
 import { PixelIcon } from "./ui/PixelIcon";
@@ -144,6 +145,7 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
                 ))}
               </ul>
               <AiConnectionCheck />
+              <div className="mt-4"><BetaPanel /></div>
               {ai?.mode && (
                 <p className="mt-3 text-sm text-ink-soft" data-ai-mode={ai.mode}>
                   {t("settings.aiMode", { mode: t(`settings.aiModes.${ai.mode}`) })}

@@ -9,6 +9,7 @@ import { TEXT_SPEED_MS } from "@/lib/settingsStore";
 import { useTypewriter } from "@/lib/useTypewriter";
 import type { Character, TextSpeed } from "@/lib/types";
 import { useI18n } from "@/i18n";
+import { actorBounds } from "@/lib/avatar/stageGeometry";
 import { anchorOf } from "./SceneSprites";
 import { useStageSize } from "./PixelStage";
 import { SpeechBubble } from "./SpeechBubble";
@@ -54,7 +55,7 @@ export function AutoConvoLayer({
   const lineId = live && turn ? `${live.id}:${live.turns.length}` : "none";
   const typer = useTypewriter(text, TEXT_SPEED_MS[textSpeed], { id: lineId, paused: stage.paused });
   const nameOf = (id: string) => characters.find((c) => c.id === id)?.name.trim() || t("common.unnamed");
-  const bubbleAnchor = live?.speaker && live.speaker !== mainSpeakerId && !mainSpeakerId ? anchorOf(snap.actors.find((a) => a.id === live.speaker), size) : null;
+  const bubbleAnchor = live?.speaker && live.speaker !== mainSpeakerId && !mainSpeakerId ? anchorOf(snap.actors.find((a) => a.id === live.speaker), size, characters.find(c=>c.id===live.speaker)) : null;
 
   return (
     <>
@@ -78,7 +79,7 @@ export function AutoConvoLayer({
                 onInspect(c.id);
               }}
               className={`pointer-events-auto absolute flex h-4 -translate-x-1/2 items-center gap-[2px] px-1 shadow-[0_0_0_2px_var(--color-line)] ${talkingNow ? "bg-butter-hi" : "bg-surface"} ${c.writing ? "opacity-80" : ""}`}
-              style={{ left: `${(a.x / size.width) * 100}%`, top: `calc(${((a.y - 32 - 6) / size.height) * 100}% - 14px)`, zIndex: 4 }}
+              style={{ left: `${(a.x / size.width) * 100}%`, top: `calc(${((a.y - actorBounds(characters.find(c=>c.id===id),a,size).top - 6) / size.height) * 100}% - 14px)`, zIndex: 4 }}
             >
               {[0, 1, 2].map((i) => (
                 <span key={i} className={`block size-[3px] bg-label ${c.writing || talkingNow ? "animate-blink" : ""}`} style={{ animationDelay: `${i * 180}ms` }} />

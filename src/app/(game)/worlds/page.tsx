@@ -2,28 +2,32 @@
 
 import { useRouter } from "next/navigation";
 import { ActionBar, ScreenHeader } from "@/components/ScreenHeader";
-import { WorldCard } from "@/components/game/WorldCard";
+import { PlanetThumbnail } from "@/components/PlanetThumbnail";
 import { PixelButton, PixelLink } from "@/components/ui/PixelButton";
 import { gameActions, useSave } from "@/lib/gameStore";
 import { WORLDS, getWorld } from "@/lib/worlds";
 import { useI18n } from "@/i18n";
-import { useWorldIndex } from "@/lib/saves/worldSaves";
 
 export default function WorldSelectPage() {
-  const { t, tx } = useI18n();
+  const { t, tx, locale } = useI18n();
+  const zh=locale==="zh-CN";
+  const cues = zh ? ["城堡 · 森林", "城市 · 高楼", "山水 · 楼阁", "晶体 · 幻境"] : ["Castles · Forests","Cities · Skylines","Mountains · Temples","Crystals · Reverie"];
   const router = useRouter();
   const save = useSave();
   const selected = getWorld(save.worldId);
-  const index = useWorldIndex();
-  const savesOf = (id: string) => index.worlds.filter((w) => w.theme === id).length;
 
   return (
     <>
-      <main className="content-grid flex-1 pt-8 sm:pt-10">
+      <main className="world-select-main content-grid flex-1 pt-8 sm:pt-10">
         <ScreenHeader kicker={t("worlds.kicker")} title={t("worlds.heading")} />
-        <div role="radiogroup" aria-label={t("worlds.group")} className="grid layout-gap grid-cols-1 min-[560px]:grid-cols-2 xl:grid-cols-4">
-          {WORLDS.map((w) => (
-            <WorldCard key={w.id} world={w} selected={save.worldId === w.id} saves={savesOf(w.id)} onSelect={() => gameActions.selectWorld(w.id)} />
+        <div role="radiogroup" aria-label={t("worlds.group")} className="world-planet-row">
+          {WORLDS.map((w, i) => (
+            <button key={w.id} type="button" role="radio" aria-checked={save.worldId===w.id} className="world-planet-choice" onClick={()=>gameActions.selectWorld(w.id)}>
+              <PlanetThumbnail theme={w.id} seed={w.id}/>
+              <strong>{tx(`worlds.list.${w.id}.name`)}</strong>
+              <small>{cues[i]}</small>
+
+            </button>
           ))}
         </div>
       </main>

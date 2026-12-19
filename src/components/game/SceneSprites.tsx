@@ -4,12 +4,15 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { artFor } from "@/lib/character/art";
 import { useI18n } from "@/i18n";
 import { useStageSize } from "./PixelStage";
+import { paperLook } from "@/assets/paperArt";
+import { LowPolyAvatar } from "../LowPolyAvatar";
 import { LiveSprite } from "../LiveSprite";
 import { useSettings } from "@/lib/settingsStore";
 import { useReducedMotion } from "@/lib/stage/useStage";
 import type { FrameEdit } from "@/lib/sprites/frames";
 import type { Emotion } from "@/lib/emotion/emotions";
 import type { Character } from "@/lib/types";
+import { actorBounds, PAPER_CANVAS, paperScale } from "@/lib/avatar/stageGeometry";
 import type { ActorView } from "@/lib/stage/sim";
 
 /** Stage size and sprite size, in art pixels (320×192 room, 32×32 sprites). */
@@ -24,9 +27,9 @@ export const MAX_ON_STAGE = 6;
  * live position (from the stage simulation), so everything anchored to a
  * character follows it while it walks and when the stage is resized.
  */
-export function anchorOf(view: { x: number; y: number } | null | undefined, size: { width: number; height: number } = STAGE): { x: number; y: number } | null {
+export function anchorOf(view: { x: number; y: number; pose?: string | null; walking?: boolean } | null | undefined, size: { width: number; height: number } = STAGE, character?: Character): { x: number; y: number } | null {
   if (!view) return null;
-  return { x: view.x / size.width, y: (view.y - STAGE.sprite) / size.height };
+  return { x: view.x / size.width, y: (view.y - actorBounds(character,view,size).top) / size.height };
 }
 
 /**
@@ -64,6 +67,7 @@ export function SceneSprites({
   const { t } = useI18n();
   const reducedMotion = useReducedMotion(useSettings().reduceMotion);
   const pos = byId(actors);
+  const size = useStageSize();
   return (
     <>
       {characters.slice(0, MAX_ON_STAGE).map((c) => {
@@ -71,6 +75,9 @@ export function SceneSprites({
         if (!a) return null;
         const active = c.id === selectedId;
         const art = artFor(c).sprite;
+        const look = c.art?.avatar ?? (!c.art ? paperLook(c.portrait) : null);
+        const bounds = actorBounds(c,a,size);
+        const scale = paperScale(size,a.y);
         const motion = a.body ? `body-${a.body}` : a.walking ? "body-walk" : active && a.state === "idle" ? "animate-bob" : "";
         return (
           <button
@@ -86,17 +93,17 @@ export function SceneSprites({
             data-pose={a.pose ?? undefined}
             className="actor-hit group absolute cursor-grab select-none focus-visible:outline-1 focus-visible:outline-dashed focus-visible:outline-label"
             // Touching a character never scrolls the page: touch-and-hold drags them instead.
-            style={{ left: a.x - STAGE.sprite / 2, top: a.y - STAGE.sprite, width: STAGE.sprite, height: STAGE.sprite, zIndex: a.y, touchAction: onPressStart ? "none" : undefined, WebkitTouchCallout: "none" } as CSSProperties}
+            style={{ left: a.x - bounds.halfW, top: a.y - bounds.top, width: bounds.halfW*2, height: bounds.top+bounds.bottom, zIndex: a.y, touchAction: onPressStart ? "none" : undefined, WebkitTouchCallout: "none" } as CSSProperties}
           >
-            <span className="absolute bottom-0 left-1/2 h-[3px] w-6 -translate-x-1/2 bg-ink/40" aria-hidden />
+            {!look && <span className="absolute bottom-0 left-1/2 h-[3px] w-6 -translate-x-1/2 rounded-full bg-ink/20" aria-hidden />}
             <span
               key={`${a.body ?? (a.walking ? "walk" : "")}:${a.bodyKey}`}
-              className={`relative block ${motion}`}
+              className={look ? "absolute inset-0 block" : `relative block ${motion}`}
               // Sitting: the legs fold out of sight and the body drops a few pixels (whole art pixels, so edges stay crisp).
-              style={{ transformOrigin: "50% 100%", ...(a.pose === "sit" && !a.walking ? { transform: "translateY(5px)", clipPath: "inset(0 0 7px 0)" } : {}) }}
+              style={{ transformOrigin: "50% 100%", ...(!look && a.pose === "sit" && !a.walking ? { transform: "translateY(5px)", clipPath: "inset(0 0 7px 0)" } : {}) }}
             >
               {/* Breathes and blinks on its own; mouth moves while speaking; face follows the current emotion. */}
-              <LiveSprite
+              {look ? <LowPolyAvatar look={look} walking={a.walking} reducedMotion={reducedMotion} facing={a.facing} speaking={a.state === "speaking"} emotion={a.emotion} stage stageScale={scale} sitting={a.pose==="sit"&&!a.walking} style={{left:bounds.halfW-PAPER_CANVAS.size*scale/2,top:bounds.top-PAPER_CANVAS.foot*scale}} /> : <LiveSprite
                 src={art.src}
                 facing={a.facing < 0 ? -1 : 1}
                 hold={FACE[a.emotion] ?? []}
@@ -104,7 +111,7 @@ export function SceneSprites({
                 idle={!a.walking}
                 reducedMotion={reducedMotion}
                 className="block size-8"
-              />
+              />}
             </span>
           </button>
         );
@@ -139,10 +146,10 @@ export function SceneLabels({
           <span
             key={c.id}
             className="absolute -translate-x-1/2"
-            style={{ left: `${(a.x / size.width) * 100}%`, top: `${((a.y + 2) / size.height) * 100}%`, zIndex: speaking ? 3 : active ? 2 : 1 }}
+            style={{ left: `${(a.x / size.width) * 100}%`, top: `${((Math.min(a.y + 7,size.height-7)) / size.height) * 100}%`, zIndex: speaking ? 3 : active ? 2 : 1 }}
           >
             <span
-              className={`flex max-w-24 items-center gap-1 px-1 py-[1px] font-head text-[11px] font-bold leading-tight sm:text-xs ${
+              className={`flex max-w-24 items-center gap-1 rounded-sm px-1.5 py-[2px] font-head text-[11px] font-bold leading-tight sm:text-xs ${
                 speaking ? "bg-pink-hi text-ink shadow-[inset_0_-2px_0_var(--color-pink)]" : active ? "bg-butter text-ink" : "bg-white/90 text-ink"
               }`}
             >
@@ -164,7 +171,7 @@ export function SceneLabels({
             key="marker"
             aria-hidden
             className="absolute -translate-x-1/2 animate-bob text-label"
-            style={{ left: `${(a.x / size.width) * 100}%`, top: `calc(${((a.y - STAGE.sprite) / size.height) * 100}% - 16px)` }}
+            style={{ left: `${(a.x / size.width) * 100}%`, top: `calc(${((a.y - actorBounds(c,a,size).top) / size.height) * 100}% - 16px)` }}
           >
             <svg width="12" height="10" viewBox="0 0 6 5" shapeRendering="crispEdges" fill="currentColor">
               <rect x="0" y="0" width="6" height="1" fill="var(--color-ink)" />

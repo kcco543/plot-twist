@@ -1,0 +1,125 @@
+@font-face{font-family:"Climate Crisis";src:url("/assets/fonts/climate-crisis.ttf") format("truetype");font-display:swap;font-weight:400}
+.climate-logo{font-family:"Climate Crisis",sans-serif;font-weight:400;line-height:1.1;color:inherit;white-space:nowrap}
+.editorial-game,body:has(.editorial-game),body:has(.planet-home),body:has(.lantern-page){
+ --color-ink:#202620!important;--color-ink-soft:#555d53!important;--color-ink-mute:#6a7266!important;
+ --color-surface:#fff9e9!important;--color-well:#f0eddf!important;--color-line:#d2d0bf!important;--color-outline:#a7aa99!important;
+ --color-label:#205c96!important;--color-rose:#a34d45!important;--color-butter:#e6d594!important;
+ --font-body:Arial,Helvetica,var(--font-noto-sc),sans-serif!important;--font-head:var(--font-body)!important;--font-display:var(--font-body)!important;--font-label:var(--font-body)!important;--font-shout:var(--font-body)!important;
+ background:#fff9e9!important;color:var(--color-ink);font-family:var(--font-body);
+}
+.editorial-game header,.editorial-game [data-world-strip]{background:#fff9e9;border-color:#d2d0bf;box-shadow:none}
+.editorial-game h1{text-shadow:none!important;letter-spacing:-.04em;font-weight:700}
+.editorial-game h1+span[aria-hidden]{display:none}
+.editorial-game .px-panel,body:has(.editorial-game) [role=dialog] .px-panel{background:#fffdf5;border:1px solid #d2d0bf;border-image:none;filter:none;image-rendering:auto}
+.editorial-game .px-panel>span[aria-hidden]{display:none}
+.editorial-game .panel-tab-row{position:static;margin:0 0 8px;padding:0 14px;padding-top:14px}
+.editorial-game .px-tab{background:none;border:0;border-image:none;box-shadow:none;filter:none;color:#202620;padding:0;font-size:14px;font-weight:700;}
+.editorial-game .px-tab svg{display:none}
+.editorial-game .px-panel>.panel-pad{padding-top:12px!important}
+.editorial-game .px-btn,body:has(.editorial-game) [role=dialog] .px-btn,body:has(.planet-home) [role=dialog] .px-btn{
+ border:1px solid #a7aa99;border-image:none;background:#fffdf5;color:#202620;filter:none;box-shadow:none;image-rendering:auto;font-size:14px;transition:background-color .15s,color .15s;min-height:44px
+}
+.editorial-game .px-btn[style*="--frame-pink"],body:has(.editorial-game) [role=dialog] .px-btn[style*="--frame-pink"]{background:#202620;color:white;border-color:#202620}
+.editorial-game .px-btn:hover:not(:disabled),body:has(.editorial-game) [role=dialog] .px-btn:hover:not(:disabled){background:#205c96;color:white;filter:none}
+.editorial-game .px-btn:disabled{opacity:.45;cursor:not-allowed}
+.editorial-game .px-input,body:has(.editorial-game) [role=dialog] .px-input{border:1px solid #a7aa99;border-image:none;background:#fffdf5;padding:12px;image-rendering:auto;font-size:16px;line-height:1.5}
+.editorial-game .px-input:focus{border-color:#205c96;outline:1px solid #205c96}
+.editorial-game .action-bar{border-top:1px solid #d2d0bf;box-shadow:none;background:#fff9e9}
+.editorial-game .action-bar::before{display:none}
+.editorial-game .px-lift:hover,.editorial-game .px-selected{filter:none}
+.editorial-game .px-selected{outline:2px solid #205c96;outline-offset:2px}
+.editorial-steps{display:flex;justify-content:center;gap:12px;padding:6px 0}
+.editorial-steps a{width:34px;height:34px;display:grid;place-items:center}
+.editorial-steps a span{width:10px;height:10px;border-radius:50%;background:#c9cbbf}
+.editorial-steps a[aria-current=step] span{background:#202620}
+.editorial-steps a[data-done=true]:not([aria-current=step]) span{background:#6a9878}
+.world-planet-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:clamp(12px,2vw,32px);padding:clamp(14px,5vh,55px) 4px 28px;scrollbar-width:thin}
+.world-planet-choice{flex:0 0 min(29%,360px);min-width:200px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 4px;border:1px solid transparent;background:none;cursor:pointer;color:#202620}
+.world-planet-choice canvas{width:100%;height:auto;image-rendering:auto}
+.world-planet-choice strong{font-size:clamp(15px,1.6vw,23px);font-weight:600}
+.world-planet-choice[aria-checked=true]{border-color:#202620}
+.world-planet-choice:hover{color:#205c96}
+.builder-planet-selector{display:grid;grid-template-columns:44px minmax(0,400px) 44px;align-items:center;justify-content:center;gap:clamp(8px,6vw,90px);margin:0 auto 24px}
+.builder-planet-selector canvas{width:100%;height:auto;image-rendering:auto;display:block}
+.builder-planet-selector strong{display:block;text-align:center;font-size:17px}
+.builder-planet-selector button{width:44px;height:44px;border-radius:50%;background:#202620;color:white;font-size:32px;line-height:1}
+.builder-planet-selector button:hover{background:#205c96}
+.builder-editor-grid{width:min(100%,820px);margin-inline:auto}
+.studio-model{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.studio-model-stage{background:#f0eddf;border:1px solid #d2d0bf;aspect-ratio:1}
+.low-poly-avatar{display:block;width:100%;height:auto;image-rendering:auto}
+.editorial-text-link{text-align:left;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.editorial-game .avatar-preview-stage{background:#f0eddf;border:1px solid #d2d0bf;box-shadow:none;overflow:hidden}
+.editorial-game .avatar-preview-stage>.low-poly-avatar{width:100%;height:100%;object-fit:contain}
+.editorial-game .avatar-preview-stage .avatar-small-sprite{position:absolute;left:8px;bottom:8px;width:58px;height:58px}
+@media(max-width:700px){.world-planet-choice{flex-basis:72%;min-width:0}.world-planet-row{padding-block:10px 20px}.editorial-steps{padding:0}.studio-model-stage{max-height:300px;display:grid;place-items:center}.studio-model-stage canvas{height:100%;width:auto;max-width:100%}.builder-planet-selector{grid-template-columns:44px minmax(0,1fr) 44px;gap:8px}}
+
+.lantern-page{background:#fff9e9!important;color:#202620;font-family:var(--font-body)}
+.lantern-page .lantern-chip,.lantern-page .lantern-choice,.lantern-page .lantern-dialogue{box-shadow:none;border:1px solid #a7aa99;background:#fffdf5;}
+.lantern-page .lantern-choice:hover,.lantern-page .lantern-chip:hover{background:#f0eddf}
+.editorial-game .avatar-preview-stage::before{display:none}
+body .planet-beta{display:block;padding:12px 0;font-size:13px;--planet-ink:#202620;--planet-accent:#205c96}
+body .planet-beta-title{font-weight:700;margin-bottom:8px}
+body .planet-beta-field{display:flex;gap:8px;align-items:center}
+body .planet-beta-input{min-width:0;width:100%;border:1px solid #a7aa99;padding:10px;font-size:16px;background:#fffdf5}
+body .planet-beta-action{background:#202620;color:white;padding:10px;min-height:44px;white-space:nowrap}
+body .planet-beta-action:disabled{opacity:.5}
+.world-planet-choice:focus-visible,.editorial-steps a:focus-visible,.builder-planet-selector button:focus-visible{outline:2px solid #205c96;outline-offset:3px}
+
+/* Shared editorial surfaces: the objects are colourful, the interface is quiet. */
+html:has(.editorial-game),html:has(.planet-home),html:has(.lantern-page){background:#fff9e9!important;background-image:none!important}
+body:has(.editorial-game),body:has(.planet-home),body:has(.lantern-page){image-rendering:auto;-webkit-font-smoothing:antialiased}
+.editorial-game{--color-lavender-hi:#ecece2!important;--color-pink-hi:#f5e7d9!important;--color-mint-hi:#e2eddf!important;--color-butter-hi:#f4ebcf!important;--color-peach-hi:#f4e1d7!important;--color-coral-deep:#a03f34!important}
+.editorial-game .px-frame,body [role=dialog].px-frame,.lantern-page .px-frame{border-image:none!important;border:1px solid #d2d0bf;background:#fffdf5;image-rendering:auto;filter:none}
+.editorial-game .px-checker{background:#ebe9de;background-image:none}
+.editorial-game .px-tab::after,body [role=dialog] .px-tab::after,.editorial-game .px-scallop::before,.editorial-game .skin-ambient{display:none!important}
+body [role=dialog] .panel-tab-row{position:static;margin:0;padding:14px 18px 0}
+body [role=dialog] .px-tab{border:0!important;background:none;color:#202620;font:600 19px/1.3 var(--font-body);box-shadow:none}
+body [role=dialog].px-frame{border-radius:12px}
+body [role=dialog] footer{border:0;border-top:1px solid #d2d0bf}
+.editorial-game .px-btn[aria-checked=true],body [role=dialog] .px-btn[aria-checked=true],.editorial-game .px-btn[aria-selected=true]{background:#202620;color:#fff;border-color:#202620}
+.editorial-game .px-btn[role=tab]{border:0;border-bottom:2px solid transparent;background:transparent;color:#666d61;border-radius:0}
+.editorial-game .px-btn[role=tab][aria-selected=true]{border-color:#202620;color:#202620}
+.editorial-game .px-btn,.editorial-game .px-input,body [role=dialog] .px-btn,body [role=dialog] .px-input{border-radius:5px}
+.editorial-game .px-panel{border-radius:8px}
+.editorial-game .bubble{--bubble-fill:#fffdf5;--bubble-line:#a7aa99;filter:none}
+.editorial-game .bubble-body{border:1px solid #a7aa99;border-radius:7px;box-shadow:none}
+.editorial-game [data-dialogue-dock] .px-tab{font-size:15px;font-weight:700}
+.editorial-game .avatar-tool,.editorial-game .avatar-subtab,.editorial-game .avatar-option{border-radius:5px;box-shadow:inset 0 0 0 1px #d2d0bf}
+.editorial-game .avatar-subtab[aria-pressed=true],.editorial-game .avatar-option[aria-pressed=true]{background:#e6e9dd;box-shadow:inset 0 0 0 2px #202620}
+.editorial-game .stage-poly-avatar{position:absolute;max-width:none;pointer-events:none}
+.editorial-game .world-select-main{max-width:1600px;display:flex;flex-direction:column;justify-content:center}
+.world-select-main h1{font-size:clamp(24px,3vw,42px);text-align:center}
+.world-planet-row{gap:clamp(8px,2vw,32px);padding:clamp(10px,3vh,28px) 4px 24px;align-items:center}
+.world-planet-choice{flex:0 0 calc((100% - 3 * clamp(8px,2vw,32px))/4);min-width:0;border:0;gap:4px;padding:12px 0 22px;position:relative;border-radius:8px}
+.world-planet-choice strong{font-size:clamp(17px,1.7vw,26px);line-height:1.3}
+.world-planet-choice small{font-size:12px;color:#626b60}
+.world-planet-choice[aria-checked=true]{background:#eeeee2;border:0;outline:none}
+.world-planet-choice[aria-checked=true]::after{content:"";position:absolute;bottom:8px;left:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:#202620}
+.world-planet-choice:focus-visible{outline:2px solid #205c96;outline-offset:2px}
+@media(max-width:900px){.world-planet-choice{flex-basis:43%;min-width:0}.world-planet-row{scroll-padding-inline:8px}}
+@media(max-width:550px){.world-planet-choice{flex-basis:75%}.world-planet-row{gap:12px}.world-planet-choice strong{font-size:20px}}
+
+/* Paper diorama: one quiet surface system across save shelf, play and demo.
+   Explicit important overrides beat the older theme-specific pixel border images. */
+body:has(.editorial-game) .px-frame,body:has(.editorial-game) .px-panel,.lantern-page .px-frame{
+ border-image:none!important;border:1px solid #d9d4c5!important;border-radius:8px;filter:none!important;box-shadow:none!important;image-rendering:auto
+}
+body:has(.editorial-game) .px-btn,.lantern-page .px-btn{
+ border-image:none!important;border:1px solid #bcb9aa!important;border-radius:6px;filter:none!important;box-shadow:none!important;text-shadow:none!important;image-rendering:auto;transform:none!important
+}
+body:has(.editorial-game) .px-btn[style*="--frame-pink"],.lantern-page .px-btn[style*="--frame-pink"]{border-color:#202620!important;background:#202620;color:#fff}
+body:has(.editorial-game) .px-btn:hover:not(:disabled),.lantern-page .px-btn:hover:not(:disabled){background:#e5e9dc;color:#202620;border-color:#6d7768!important}
+body:has(.editorial-game) .px-panel::before,body:has(.editorial-game) .px-panel::after,body:has(.editorial-game) .px-portrait::after{display:none!important}
+.paper-save-card{padding:12px;border:1px solid #d9d4c5;border-radius:10px;background:#fffdf5;gap:5px}
+.paper-save-card[data-current=true]{border:1px solid #6d8975;box-shadow:inset 0 0 0 1px #6d8975}
+.paper-save-cover{border-radius:6px;background:#ece9d9;display:flex;align-items:center;justify-content:center}
+.paper-save-cover>canvas{width:auto;height:116%;max-width:100%;object-fit:contain;image-rendering:auto}
+.paper-save-card .px-btn{font-weight:600}
+.paper-save-card .px-btn:not([style*="--frame-pink"]){background:transparent}
+.editorial-game [data-stage-view],.lantern-page [data-stage-view]{background:#e8e4d7;border-radius:6px}
+.editorial-game [data-camera-controls]>*,.editorial-game [data-camera-controls] button{border-radius:4px;box-shadow:none!important}
+.editorial-game [data-dialogue-dock] .border-dashed{border-style:solid;border-width:1px;border-color:#e0dacf}
+.editorial-game [data-dialogue-dock]{font-size:16px}
+.lantern-page .stage-poly-avatar{position:absolute;max-width:none;pointer-events:none}
+@media(max-width:550px){.paper-save-card{padding:9px}.paper-save-cover{aspect-ratio:16/10}.paper-save-card .px-btn{min-height:44px}}

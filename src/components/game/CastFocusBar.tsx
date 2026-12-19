@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getCharacterArt } from "@/assets/manifest";
+import { artFor } from "@/lib/character/art";
 import { useI18n } from "@/i18n";
 import type { Activity } from "@/lib/camera/activity";
 import type { Character } from "@/lib/types";
@@ -75,7 +75,7 @@ export function CastFocusBar({
               className={`px-focus relative grid size-9 shrink-0 place-items-center overflow-hidden bg-well sm:size-10 ${sel ? "shadow-[0_0_0_2px_var(--color-butter-lo),inset_0_0_0_2px_var(--color-butter-hi)]" : "shadow-[inset_0_0_0_2px_var(--color-line)]"} ${away ? "opacity-45 grayscale" : ""}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- pixel portrait */}
-              <img src={ch.art?.portrait ?? getCharacterArt(ch.portrait).portrait.src} alt="" width={32} height={32} draggable={false} className="pixelated size-full object-cover" />
+              <img src={artFor(ch).portrait.src} alt="" width={32} height={32} draggable={false} className="size-full object-cover" />
             </button>
           );
         })}

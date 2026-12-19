@@ -15,7 +15,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { defaultWorld, environmentArt, type ArtAsset } from "@/assets/manifest";
-import { AiRequestError, requestMap, requestMapEdit, type AiErrorCode } from "./ai/client";
+import { AiRequestError, fetchAiStatus, requestMap, requestMapEdit, type AiErrorCode } from "./ai/client";
 import { gameActions, getSave } from "./gameStore";
 import { makeId } from "./id";
 import { MAP_HISTORY_LIMIT, clearAllMaps, deleteMaps, listMaps, patchMap, putMap, type StoredMap } from "./mapLibrary";
@@ -25,7 +25,7 @@ import type { EnvironmentTypeId, WorldId } from "./types";
 import { activeWorldId, getIndex } from "./saves/worldSaves";
 import { mapOwner, tagMap, type OwnedMap } from "./saves/worldMaps";
 import { isNativeSize, snapMapToGrid } from "./pixelArt/mapPixels";
-import { blobToImg, compositeNative, enlargeForEdit, firstLayout, imgToPng, snapGenerated } from "./pixelArt/mapPixelsBrowser";
+import { blobToImg, compositeNative, enlargeForEdit, firstLayout, imgToPng } from "./pixelArt/mapPixelsBrowser";
 import { readLayout } from "./scene/layout";
 import { KIT_ID, generateKitMap, kitSupports, type KitReport, type LabelKey } from "./mapgen";
 import { currentLocale, translate } from "@/i18n";
@@ -132,15 +132,13 @@ async function decode(dataUrl: string): Promise<{ blob: Blob; width: number; hei
 }
 
 /**
- * A new picture from the image service → a map on the game's pixel grid
- * (PIXEL_ART_STYLE_GUIDE.md §3) with a first-guess play area from its open
- * ground. If the browser can't do the conversion, the picture is kept as it
- * came (still playable, just not on the grid).
+ * A new low-poly picture from the image service stays at full resolution.
+ * Derive the first-guess editable play area without quantizing its artwork.
  */
-async function toPixelMap(dataUrl: string): Promise<{ blob: Blob; width: number; height: number; scene?: unknown }> {
+async function toLowPolyMap(dataUrl: string): Promise<{ blob: Blob; width: number; height: number; scene?: unknown }> {
   const raw = await decode(dataUrl);
   try {
-    return await snapGenerated(raw.blob);
+    return { ...raw, scene: firstLayout(await blobToImg(raw.blob)) };
   } catch {
     return raw;
   }
@@ -162,14 +160,16 @@ async function kitMap(req: MapRequest, nonce?: number): Promise<DrawnMap> {
 export type DrawnMap = { blob: Blob; width: number; height: number; scene?: unknown; model: string; report?: KitReport };
 
 /**
- * A new map for a request: the pixel map kit where it applies, otherwise the image service.
+ * A new map: configured image service, or free offline kit where supported.
  * THE production path: World Builder, new scenes from Play and the Map Lab all call this.
  * `nonce` (kit only) picks the variation; left out, every call is a new one.
  */
 export async function drawMap(req: MapRequest, nonce?: number): Promise<DrawnMap> {
-  if (kitSupports(req.worldId, req.type)) return kitMap(req, nonce);
+  // Map Lab uses an explicit nonce for reproducible offline kit samples.
+  // Real generation prefers a configured/unlocked image provider; keep the free kit as the offline fallback.
+  if (kitSupports(req.worldId, req.type) && (nonce !== undefined || !(await fetchAiStatus()).image)) return kitMap(req, nonce);
   const out = await requestMap({ description: req.description.trim(), type: req.type, world: req.worldId });
-  return { ...(await toPixelMap(out.image)), model: out.model };
+  return { ...(await toLowPolyMap(out.image)), model: out.model };
 }
 
 /** Map Lab → "Use this map": store a preview exactly as Generate Map would have, and put it in use. */

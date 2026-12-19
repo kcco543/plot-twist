@@ -19,6 +19,7 @@ import { roomSize, type Point } from "@/lib/stage/room";
 import type { ActorView, StageSim } from "@/lib/stage/sim";
 import type { Character } from "@/lib/types";
 import { useI18n } from "@/i18n";
+import { actorBounds } from "@/lib/avatar/stageGeometry";
 import { useStageSize } from "./PixelStage";
 
 export type DragView = {
@@ -70,6 +71,7 @@ type Press = {
 
 export function useCharacterDrag({
   stage,
+  characters,
   canDrag,
   distanceFor,
   onDrop,
@@ -79,6 +81,7 @@ export function useCharacterDrag({
   toWorld,
 }: {
   stage: StageSim;
+  characters: Character[];
   /**
    * Screen → world conversion from the camera viewport. Without it, the
    * sprite layer's on-screen box is used (pages without a camera).
@@ -98,9 +101,10 @@ export function useCharacterDrag({
   const store = useRef(new DragStore()).current;
   const press = useRef<Press | null>(null);
   const swallowClickUntil = useRef(0);
-  const cbs = useRef({ canDrag, distanceFor, onDrop, onDropEmpty, onDropObject, onDropGround, toWorld });
-  cbs.current = { canDrag, distanceFor, onDrop, onDropEmpty, onDropObject, onDropGround, toWorld };
+  const cbs = useRef({ characters, canDrag, distanceFor, onDrop, onDropEmpty, onDropObject, onDropGround, toWorld });
+  cbs.current = { characters, canDrag, distanceFor, onDrop, onDropEmpty, onDropObject, onDropGround, toWorld };
 
+  const bounds = useCallback((a: {id:string}) => actorBounds(cbs.current.characters.find(c=>c.id===a.id), stage.getSnapshot().actors.find(v=>v.id===a.id) ?? {}, roomSize(stage.room)), [stage]);
   const clear = useCallback(
     (swallow: boolean) => {
       const p = press.current;
@@ -121,8 +125,8 @@ export function useCharacterDrag({
       p.cy = clientY;
       // Always through the camera (or the live layer box): the view may have moved or zoomed since the press.
       const pt = cbs.current.toWorld?.(clientX, clientY) ?? toStagePoint(clientX, clientY, p.box, roomSize(stage.room));
-      const target = hitCharacter(stage.getSnapshot().actors, pt, p.id, p.kind);
-      const onSelf = !target && hitCharacter(stage.getSnapshot().actors, pt, null, p.kind) === p.id;
+      const target = hitCharacter(stage.getSnapshot().actors, pt, p.id, p.kind,bounds);
+      const onSelf = !target && hitCharacter(stage.getSnapshot().actors, pt, null, p.kind,bounds) === p.id;
       const obj = !target && !onSelf && cbs.current.onDropObject ? hitObject(stage.objects, pt, p.kind === "touch" ? 4 : 2) : null;
       const key = target ? `c:${target}` : obj ? `o:${obj.id}` : onSelf ? "self" : "ground";
       if (key !== p.lastTarget) {
@@ -145,7 +149,7 @@ export function useCharacterDrag({
       }
       store.set({ actorId: p.id, point: pt, targetId: target, objectId: obj?.id ?? null, route: target || obj || key === "ground" ? p.route : null, adjusted: p.adjusted, kind: p.kind });
     },
-    [stage, store],
+    [stage, store,bounds],
   );
 
   const startDrag = useCallback(
@@ -181,7 +185,7 @@ export function useCharacterDrag({
       clear(true);
       if (!v) return;
       if (v.targetId) cbs.current.onDrop(p.id, v.targetId);
-      else if (hitCharacter(stage.getSnapshot().actors, v.point, null, p.kind) === p.id) return; // dropped back on itself: cancel
+      else if (hitCharacter(stage.getSnapshot().actors, v.point, null, p.kind,bounds) === p.id) return; // dropped back on itself: cancel
       else if (v.objectId && cbs.current.onDropObject) cbs.current.onDropObject(p.id, v.objectId);
       else if (cbs.current.onDropGround) cbs.current.onDropGround(p.id, v.point);
       else cbs.current.onDropEmpty(p.id);
@@ -214,7 +218,7 @@ export function useCharacterDrag({
       window.removeEventListener("touchmove", touchmove);
       clear(false);
     };
-  }, [clear, startDrag, update, store, stage]);
+  }, [clear, startDrag, update, store, stage, bounds]);
 
   /** pointerdown on a character sprite. */
   const onPressStart = useCallback(
@@ -256,11 +260,12 @@ export function useDragView(store: { subscribe: (l: () => void) => () => void; g
 }
 
 const pct = (x: number, total: number) => `${(x / total) * 100}%`;
-const RING = { halfW: 13, top: 34, bottom: 4 };
+
 
 /** Brackets around a character (art px), drawn in the overlay so they stay crisp. */
-function Ring({ a, tone, pulse = false }: { a: ActorView; tone: "ok" | "bad" | "pick" | "self"; pulse?: boolean }) {
+function Ring({ a, character, tone, pulse = false }: { a: ActorView; character?: Character; tone: "ok" | "bad" | "pick" | "self"; pulse?: boolean }) {
   const STAGE = useStageSize();
+  const RING = actorBounds(character,a,STAGE);
   const color = tone === "ok" ? "var(--color-mint-deep)" : tone === "bad" ? "var(--color-coral-deep)" : tone === "self" ? "var(--color-label)" : "var(--color-rose)";
   return (
     <span
@@ -300,6 +305,7 @@ export function DragOverlay({
 }) {
   const { t } = useI18n();
   const STAGE = useStageSize();
+  const character = (id:string) => characters.find(c=>c.id===id);
   const byId = new Map(actors.map((a) => [a.id, a]));
   const name = (id: string | null) => {
     const c = id ? characters.find((x) => x.id === id) : null;
@@ -311,10 +317,10 @@ export function DragOverlay({
     const me = byId.get(chooser.actorId);
     return (
       <>
-        {me && <Ring a={me} tone="self" />}
+        {me && <Ring a={me} character={character(me.id)} tone="self" />}
         {chooser.choices.map((id) => {
           const a = byId.get(id);
-          return a ? <Ring key={id} a={a} tone="pick" pulse /> : null;
+          return a ? <Ring key={id} a={a} character={character(id)} tone="pick" pulse /> : null;
         })}
       </>
     );
@@ -326,8 +332,8 @@ export function DragOverlay({
   const obj = !target && view.objectId ? (objects.find((o) => o.id === view.objectId) ?? null) : null;
   const ground = !target && !obj;
   const reachable = view.route !== null && (!!target || !!obj || ground);
-  const from = { x: me.x, y: me.y - 12 };
-  const to = target ? { x: target.x, y: target.y - 12 } : obj ? { x: (obj.bounds.x0 + obj.bounds.x1) / 2, y: (obj.bounds.y0 + obj.bounds.y1) / 2 } : view.point;
+  const from = { x: me.x, y: me.y - actorBounds(character(me.id),me,STAGE).top/2 };
+  const to = target ? { x: target.x, y: target.y - actorBounds(character(target.id),target,STAGE).top/2 } : obj ? { x: (obj.bounds.x0 + obj.bounds.x1) / 2, y: (obj.bounds.y0 + obj.bounds.y1) / 2 } : view.point;
   const objName = obj ? (obj.type === "gift" ? obj.tags[0] || t("objects.names.gift") : (obj.label ?? t(`objects.names.${obj.name}` as "objects.names.door"))) : "";
   const objAction = obj ? defaultAction(obj, view.actorId) : null;
   const hint = obj && reachable && objectHint ? objectHint(view.actorId, obj) : null;
@@ -354,8 +360,8 @@ export function DragOverlay({
 
   return (
     <>
-      <Ring a={me} tone="self" />
-      {target && <Ring a={target} tone={reachable ? "ok" : "bad"} />}
+      <Ring a={me} character={character(me.id)} tone="self" />
+      {target && <Ring a={target} character={character(target.id)} tone={reachable ? "ok" : "bad"} />}
       {obj && (
         <span
           aria-hidden

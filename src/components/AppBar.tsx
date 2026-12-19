@@ -39,35 +39,6 @@ export function AppBar() {
         <Link href="/" className="px-focus flex min-h-11 shrink-0 items-center" aria-label={t("nav.home")}>
           <Logo size="sm" />
         </Link>
-        <nav aria-label={t("nav.steps")} className="hidden lg:block">
-          <ol className="flex items-center gap-1">
-            {STEPS.map((s, i) => {
-              const active = i === current;
-              const done = hydrated && i !== current && finished[i];
-              return (
-                <li key={s.href} className="flex items-center gap-1">
-                  {i > 0 && (
-                    <span className="text-ink-mute" aria-hidden>
-                      <PixelIcon name="right" size={8} />
-                    </span>
-                  )}
-                  <Link
-                    href={s.href}
-                    aria-current={active ? "step" : undefined}
-                    className={`px-focus flex min-h-11 items-center gap-1.5 px-2 font-label text-xs uppercase transition-colors ${
-                      active ? "bg-lavender-hi text-label shadow-[inset_0_-3px_0_var(--color-lavender)]" : done ? "text-mint-deep hover:bg-mint-hi hover:text-ink" : "text-ink-soft hover:bg-well hover:text-ink"
-                    }`}
-                  >
-                    <span className={`grid size-5 place-items-center text-[10px] ${active ? "bg-butter text-ink shadow-[1px_1px_0_var(--color-butter-lo)]" : done ? "bg-mint text-ink" : "bg-line text-ink-soft"}`}>
-                      {done ? <PixelIcon name="check" size={9} /> : i + 1}
-                    </span>
-                    {t(s.label)}
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
         <div className="flex items-center gap-1 min-[360px]:gap-2">
           {!online && (
             <span className="flex items-center gap-1 bg-coral px-1.5 py-1 font-label text-[10px] uppercase text-ink" role="status">
@@ -82,17 +53,9 @@ export function AppBar() {
         </div>
       </div>
       {current >= 0 && (
-        <div className="border-t border-line bg-well/80 lg:hidden" data-step-row>
-          <div className="content-grid flex items-center justify-between gap-3 py-1.5">
-          <span className="font-label text-[10px] uppercase text-ink-soft">{t("nav.stepOf", { n: current + 1, total: STEPS.length })}</span>
-          <span className="font-head text-sm font-semibold text-label">{t(STEPS[current].label)}</span>
-          <span className="flex gap-1" aria-hidden>
-            {STEPS.map((s, i) => (
-              <span key={s.href} className={`block h-2 w-5 ${i === current ? "bg-label" : i < current ? "bg-mint" : "bg-line"}`} />
-            ))}
-          </span>
-          </div>
-        </div>
+        <nav className="editorial-steps" aria-label={t("nav.steps")}>
+          {STEPS.map((step,i)=><Link key={step.href} href={step.href} aria-label={t(step.label)} title={t(step.label)} aria-current={i===current?"step":undefined} data-done={hydrated&&finished[i]}><span/></Link>)}
+        </nav>
       )}
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </header>

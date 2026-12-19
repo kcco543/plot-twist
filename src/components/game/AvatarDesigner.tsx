@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LowPolyAvatar } from "@/components/LowPolyAvatar";
 import { AVATAR_COLORS, AVATAR_OPTIONS, DEFAULT_AVATAR, normalizeAvatar, randomAvatar, renderAvatar, renderPortrait, type AvatarColor, type AvatarLook, type AvatarPart } from "@/lib/avatar/layers";
 import type { Pixels } from "@/lib/sprites/frames";
 import { gameActions } from "@/lib/gameStore";
@@ -115,8 +116,8 @@ export function AvatarDesigner({ character }: { character: Character }) {
       <div className="avatar-workbench">
         <div className="avatar-preview-column">
           <div className="avatar-preview-stage">
-            <div className="avatar-preview-shadow" aria-hidden />
-            {sprite && <LiveSprite ref={live} src={sprite} label={t("avatar.preview")} className="avatar-live" reducedMotion={reducedMotion} />}
+            <LowPolyAvatar look={look} reducedMotion={reducedMotion} />
+            {sprite && <LiveSprite ref={live} src={sprite} label={t("avatar.preview")} className="avatar-live avatar-small-sprite" reducedMotion={reducedMotion} />}
             {portrait && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={portrait} alt={t("avatar.portrait")} width={96} height={96} className="avatar-preview-portrait pixelated" />

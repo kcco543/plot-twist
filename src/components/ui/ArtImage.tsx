@@ -39,7 +39,7 @@ export function ArtImage({
         width={art.width}
         height={art.height}
         draggable={false}
-        className={`pixelated absolute inset-0 h-full w-full ${fit === "native" ? "object-none" : fit === "cover" ? "object-cover" : "object-contain"}`}
+        className={`${art.smooth ? "" : "pixelated "}absolute inset-0 h-full w-full ${fit === "native" && !art.smooth ? "object-none" : fit === "cover" || fit === "native" ? "object-cover" : "object-contain"}`}
         style={focus ? { objectPosition: focus } : undefined}
       />
       {showTag && art.placeholder && (
