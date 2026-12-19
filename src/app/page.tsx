@@ -38,7 +38,7 @@ export default function TitleScreen() {
   const [orbitPaused, setOrbitPaused] = useState(false);
   const slotStyle = (slot:number):CSSProperties => {
     const p=galaxySlot(slot,orbitPhase.current);
-    return {left:p.x+"%",top:p.y+"%",scale:p.scale,zIndex:p.depth<0?1:3};
+    return {left:p.x+"%",top:p.y+"%",scale:p.scale,zIndex:p.depth<0?3:4};
   };
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const reset = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -72,7 +72,7 @@ export default function TitleScreen() {
         stage.querySelectorAll<HTMLElement>("[data-orbit-slot]").forEach(node=>{
           const p=galaxySlot(Number(node.dataset.orbitSlot),orbitPhase.current);
           node.style.left=p.x+"%";node.style.top=p.y+"%";node.style.scale=String(p.scale);
-          node.style.zIndex=p.depth<0?"1":"3";
+          node.style.zIndex=p.depth<0?"3":"4";
         });
       }
       frame=requestAnimationFrame(tick);

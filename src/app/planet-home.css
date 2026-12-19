@@ -403,3 +403,6 @@ body:has(.planet-home) [role="dialog"] .px-btn[aria-checked="true"] {background:
 .planet-orbit-toggle{display:inline-grid;place-items:center;flex:0 0 44px;height:44px;border:0;background:none;color:var(--planet-ink);font-size:14px;cursor:pointer}
 .planet-orbit-toggle:hover{color:var(--planet-accent)}
 .planet-orbit-toggle:focus-visible{outline:2px solid var(--planet-accent);outline-offset:-6px;border-radius:8px}
+
+/* Circular hit areas keep transparent canvas corners from stealing planet clicks. */
+.galaxy-system>.planet-orb,.galaxy-system>.planet-satellite{border-radius:50%}
