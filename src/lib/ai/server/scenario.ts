@@ -17,7 +17,7 @@ export function scenarioError(status: number): AiError {
   return new AiError("failed", `Scenario service error ${status}`);
 }
 type Job = { jobId?: string; status?: string; metadata?: { assetIds?: string[] } };
-type Result = { job?: Job; asset?: { id?: string }; url?: string };
+type Result = { job?: Job; asset?: { id?: string; url?: string }; url?: string };
 async function request(path: string, signal: AbortSignal, body?: object): Promise<Result> {
   const res = await fetch(API + path, { headers: scenarioHeaders(), signal, redirect: "error", ...(body ? { method: "POST", body: JSON.stringify(body) } : {}) });
   if (!res.ok) {
@@ -26,6 +26,28 @@ async function request(path: string, signal: AbortSignal, body?: object): Promis
     throw scenarioError(res.status);
   }
   return await res.json();
+}
+
+/** Follow only bounded HTTPS redirects on the documented CDN; never forward API auth. */
+async function downloadImage(url: string, signal: AbortSignal): Promise<Buffer> {
+  let target = new URL(url);
+  for (let i = 0; i < 4; i++) {
+    if (target.protocol !== "https:" || target.hostname !== CDN || target.port || target.username || target.password)
+      throw new AiError("invalid_output", "Unexpected Scenario download host");
+    const image = await fetch(target, { signal, redirect: "manual" });
+    if ([301, 302, 303, 307, 308].includes(image.status)) {
+      const location = image.headers.get("location");
+      if (!location) throw new AiError("invalid_output", "Scenario download redirect has no destination");
+      target = new URL(location, target);
+      continue;
+    }
+    if (!image.ok) {
+      console.warn("[scenario] CDN HTTP", image.status);
+      throw new AiError("failed", "Scenario image download failed");
+    }
+    return Buffer.from(await image.arrayBuffer());
+  }
+  throw new AiError("invalid_output", "Too many Scenario download redirects");
 }
 
 /** One paid generation per request. No automatic re-submission after a timeout. */
@@ -67,17 +89,23 @@ export async function generateScenario(prompt: string, kind: "map" | "sprite" | 
     const asset = job.metadata?.assetIds?.[0];
     if (!asset) throw new AiError("invalid_output", "Scenario generated no asset");
     // Use a signed CDN URL, not API auth, for the binary. WebP keeps the map response smaller.
-    const { url } = await request(`/assets/${encodeURIComponent(asset)}/download`, signal, { targetFormat: isMap ? "webp" : "png" });
+    const { url } = await request(`/assets/${encodeURIComponent(asset)}/download` + query, signal, { targetFormat: isMap ? "webp" : "png" });
     if (!url) throw new AiError("invalid_output", "Scenario returned no download URL");
-    const target = new URL(url);
-    if (target.protocol !== "https:" || target.hostname !== CDN) throw new AiError("invalid_output", "Unexpected Scenario download host");
     phase = "download image";
-    const image = await fetch(target, { signal, redirect: "error" });
-    if (!image.ok) {
-      console.warn("[scenario] CDN HTTP", image.status);
-      throw new AiError("failed", "Scenario image download failed");
+    let bytes: Buffer;
+    try {
+      bytes = await downloadImage(url, signal);
+    } catch (error) {
+      if (signal.aborted || (error instanceof AiError && error.code === "invalid_output")) throw error;
+      // A transformed CDN URL may be temporarily unavailable. Retrieve the
+      // original asset URL, rather than generating (and charging for) it again.
+      console.warn("[scenario] transformed download failed; retrieving existing asset");
+      phase = "retrieve original asset";
+      const original = await request(`/assets/${encodeURIComponent(asset)}` + query, signal);
+      if (!original.asset?.url) throw new AiError("invalid_output", "Scenario returned no original asset URL");
+      phase = "download original image";
+      bytes = await downloadImage(original.asset.url, signal);
     }
-    const bytes = Buffer.from(await image.arrayBuffer());
     // The existing API returns base64 in JSON; stay within Vercel's response limit.
     phase = "validate response size";
     if (bytes.length > 3_100_000) throw new AiError("invalid_output", "Generated image exceeds the server response limit; use 2K");

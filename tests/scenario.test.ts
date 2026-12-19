@@ -32,6 +32,28 @@ describe("Scenario integration (mocked, no credits)", () => {
     await expect(generateScenario("map","map")).rejects.toMatchObject({code:"invalid_output"});
     expect(mock).toHaveBeenCalledTimes(2);
   });
+  it("follows same-CDN redirects without forwarding authorization", async () => {
+    mock.mockResolvedValueOnce(job()).mockResolvedValueOnce(download())
+      .mockResolvedValueOnce(new Response(null, {status:302,headers:{location:"https://cdn.cloud.scenario.com/assets/final"}}))
+      .mockResolvedValueOnce(new Response("image"));
+    expect((await generateScenario("map","map")).toString()).toBe("image");
+    expect(mock.mock.calls[3][1].headers).toBeUndefined();
+  });
+  it("rejects redirects outside the documented CDN", async () => {
+    mock.mockResolvedValueOnce(job()).mockResolvedValueOnce(download())
+      .mockResolvedValueOnce(new Response(null,{status:302,headers:{location:"https://example.com/"}}));
+    await expect(generateScenario("map","map")).rejects.toMatchObject({code:"invalid_output"});
+    expect(mock).toHaveBeenCalledTimes(3);
+  });
+  it("recovers the same asset after CDN network failure without generating again", async () => {
+    mock.mockResolvedValueOnce(job()).mockResolvedValueOnce(download())
+      .mockRejectedValueOnce(new TypeError("fetch failed"))
+      .mockResolvedValueOnce(Response.json({asset:{url:"https://cdn.cloud.scenario.com/assets/original"}}))
+      .mockResolvedValueOnce(new Response("image"));
+    expect((await generateScenario("avatar","sprite")).toString()).toBe("image");
+    expect(mock.mock.calls[3][0]).toContain("/assets/asset_1");
+    expect(mock.mock.calls.filter(([url])=>String(url).includes("/generate/"))).toHaveLength(1);
+  });
   it("does not call the API without credentials", async () => {
     vi.stubEnv("SCENARIO_API_SECRET","");
     await expect(generateScenario("map","map")).rejects.toMatchObject({code:"not_configured"});
