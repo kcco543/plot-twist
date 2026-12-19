@@ -34,7 +34,7 @@ export function StageActors({
   return (
     <>
       <SceneSprites characters={characters} actors={snap.actors} selectedId={selectedId} onSelect={onSelect} onPressStart={onPressStart} />
-      <EmotionEffects actors={snap.actors} reducedMotion={reducedMotion} />
+      <EmotionEffects actors={snap.actors} characters={characters} reducedMotion={reducedMotion} />
     </>
   );
 }
@@ -69,7 +69,7 @@ export function StageOverlay({
 }) {
   const snap = useStageSnapshot(stage);
   const size = useStageSize();
-  const anchor = anchorOf(speakerId ? snap.actors.find((a) => a.id === speakerId) : null, size);
+  const anchor = anchorOf(speakerId ? snap.actors.find((a) => a.id === speakerId) : null, size, characters.find(c=>c.id===speakerId));
   return (
     <>
       {showNav && <NavLayer stage={stage} />}

@@ -473,6 +473,7 @@ export default function PlayPage() {
   blockDrag.current = anyModal || frozen;
   const drag = useCharacterDrag({
     stage,
+    characters: cast,
     canDrag: () => !blockDrag.current && !isTyping(document.activeElement) && !talkRef.current?.session?.composing,
     distanceFor: (a, b) => {
       const s = getStory();

@@ -87,7 +87,7 @@ body [role=dialog] footer{border:0;border-top:1px solid #d2d0bf}
 .editorial-game [data-dialogue-dock] .px-tab{font-size:15px;font-weight:700}
 .editorial-game .avatar-tool,.editorial-game .avatar-subtab,.editorial-game .avatar-option{border-radius:5px;box-shadow:inset 0 0 0 1px #d2d0bf}
 .editorial-game .avatar-subtab[aria-pressed=true],.editorial-game .avatar-option[aria-pressed=true]{background:#e6e9dd;box-shadow:inset 0 0 0 2px #202620}
-.editorial-game .stage-poly-avatar{position:absolute;width:44px;height:44px;max-width:none;left:-6px;top:-4px;pointer-events:none}
+.editorial-game .stage-poly-avatar{position:absolute;max-width:none;pointer-events:none}
 .editorial-game .world-select-main{max-width:1600px;display:flex;flex-direction:column;justify-content:center}
 .world-select-main h1{font-size:clamp(24px,3vw,42px);text-align:center}
 .world-planet-row{gap:clamp(8px,2vw,32px);padding:clamp(10px,3vh,28px) 4px 24px;align-items:center}
@@ -121,5 +121,5 @@ body:has(.editorial-game) .px-panel::before,body:has(.editorial-game) .px-panel:
 .editorial-game [data-camera-controls]>*,.editorial-game [data-camera-controls] button{border-radius:4px;box-shadow:none!important}
 .editorial-game [data-dialogue-dock] .border-dashed{border-style:solid;border-width:1px;border-color:#e0dacf}
 .editorial-game [data-dialogue-dock]{font-size:16px}
-.lantern-page .stage-poly-avatar{position:absolute;width:44px;height:44px;max-width:none;left:-6px;top:-4px;pointer-events:none}
+.lantern-page .stage-poly-avatar{position:absolute;max-width:none;pointer-events:none}
 @media(max-width:550px){.paper-save-card{padding:9px}.paper-save-cover{aspect-ratio:16/10}.paper-save-card .px-btn{min-height:44px}}

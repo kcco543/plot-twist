@@ -149,7 +149,13 @@ export function WorldViewport({
     120,
     phone ? Math.round(Math.min(boxW * 0.92, maxHeight ?? Infinity)) : Math.round(Math.min(maxHeight ?? boxW * 0.62, boxW * (maxHeight ? 0.85 : 0.75))),
   );
-  const scales = useMemo(() => (boxW ? zoomScales(world, { width: boxW, height: maxH }, phone, dpr) : null), [boxW, maxH, phone, dpr, world]);
+  const paper = art.src.startsWith("data:image/svg+xml");
+  const scales = useMemo(() => {
+    if (!boxW) return null;
+    if (!paper) return zoomScales(world, { width: boxW, height: maxH }, phone, dpr);
+    const fit = Math.min(boxW/world.width,maxH/world.height);
+    return { wide:fit, normal:fit*(phone?1.25:1.12), close:fit*(phone?1.6:1.4) };
+  }, [boxW, maxH, phone, dpr, world, paper]);
   const scale = scales ? scales[zoom] : 0;
   const viewH = scale ? viewportHeight(world, scale, maxH) : 0;
   const cam = useRef<Camera>({ x: 0, y: 0, scale: 1, viewW: 1, viewH: 1 });
@@ -164,14 +170,14 @@ export function WorldViewport({
   const glide = useRef<{ vx: number; vy: number } | null>(null);
   const [view, setView] = useState<StageView>(null);
   const lastView = useRef<{ x: number; y: number } | null>(null);
-  const deps = useRef({ stage, focusId, drag, onDragScroll, reducedMotion, followSpeed, world, dpr });
-  deps.current = { stage, focusId, drag, onDragScroll, reducedMotion, followSpeed, world, dpr };
+  const deps = useRef({ stage, focusId, drag, onDragScroll, reducedMotion, followSpeed, world, dpr, paper });
+  deps.current = { stage, focusId, drag, onDragScroll, reducedMotion, followSpeed, world, dpr, paper };
 
   const focusPoint = useCallback((): Point | null => {
     const { stage: s, focusId: id } = deps.current;
     const p = id ? s.position(id) : null;
     // Aim at the middle of the body, not the feet.
-    return p ? { x: p.x, y: p.y - 14 } : null;
+    return p ? { x: p.x, y: p.y - (deps.current.paper ? 24 : 14) } : null;
   }, []);
 
   const apply = useCallback(() => {

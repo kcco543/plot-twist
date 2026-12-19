@@ -48,7 +48,7 @@ export function paperScene(world:WorldId,place:EnvironmentTypeId): string {
    const dx=other?260:243,dy=other?26:28,dw=45,dh=other?88:77;
    s+=box(dx-2,dy-2,dw+4,dh+3,p.dark,3)+rect(dx,dy,dw,dh,p.wood,2)+polygon([[dx,dy],[dx+dw,dy],[dx+dw,dy+dh]],shade(p.wood,.83),.6)+rect(dx+6,dy+7,dw-12,dh-15,shade(p.wood,1.14),1)+ellipse(dx+dw-8,dy+dh*.64,2,2,p.light);
    if(!other)s+=polygon([[100,146],[210,146],[228,171],[216,176],[92,176],[84,168]],p.green)+polygon([[102,149],[208,149],[220,170],[214,173],[96,173],[92,168]],shade(p.green,1.25))+polygon([[108,152],[204,152],[214,169],[100,169]],p.green);
-   const ty=other?136:128;s+=shadow(160,ty+14,31,6)+box(138,ty-22,5,36,p.wood,3)+box(177,ty-22,5,36,p.wood,3)+polygon([[136,ty-22],[145,ty-29],[176,ty-29],[184,ty-22],[182,ty-16],[138,ty-16]],shade(p.wood,1.23))+polygon([[138,ty-16],[182,ty-16],[182,ty-12],[138,ty-12]],shade(p.wood,.78))+polygon([[150,ty-24],[160,ty-27],[171,ty-24],[161,ty-20]],p.light)+crystal(174,ty-23,7,10,p.accent);
+   const ty=other?136:128;s+=shadow(160,ty+14,31,6)+box(138,ty-14,5,28,p.wood,3)+box(177,ty-14,5,28,p.wood,3)+polygon([[136,ty-14],[145,ty-21],[176,ty-21],[184,ty-14],[182,ty-8],[138,ty-8]],shade(p.wood,1.23))+polygon([[138,ty-8],[182,ty-8],[182,ty-4],[138,ty-4]],shade(p.wood,.78))+polygon([[150,ty-16],[160,ty-19],[171,ty-16],[161,ty-12]],p.light)+crystal(174,ty-15,7,10,p.accent);
    s+=other?plant(231,165,31,45,p)+box(78,154,29,19,p.accent,4)+crystal(31,166,19,30,p.light):plant(26,142,25,48,p);
  } else {
    s+=ellipse(251,28,16,16,p.light);

@@ -3,6 +3,8 @@
 import { memo, type CSSProperties } from "react";
 import { effectFor, glyphPixels, particlesFor, type FxSlot, type GlyphId } from "@/lib/emotion/effects";
 import type { ActorView } from "@/lib/stage/sim";
+import { actorBounds } from "@/lib/avatar/stageGeometry";
+import type { Character } from "@/lib/types";
 import { useStageSize } from "./PixelStage";
 
 /**
@@ -16,8 +18,9 @@ import { useStageSize } from "./PixelStage";
  * - Afterwards: one quiet particle at level 2+, nothing at level 1.
  * - Reduced motion: the same symbols, standing still.
  */
-export function EmotionEffects({ actors, reducedMotion }: { actors: ActorView[]; reducedMotion: boolean }) {
-  const stageW = useStageSize().width;
+export function EmotionEffects({ actors, characters, reducedMotion }: { actors: ActorView[]; characters?: Character[]; reducedMotion: boolean }) {
+  const size = useStageSize();
+  const stageW = size.width;
   return (
     <div className="pointer-events-none absolute inset-0" style={{ zIndex: 500 }} aria-hidden data-emotion-layer>
       {actors.map((a) => {
@@ -29,7 +32,7 @@ export function EmotionEffects({ actors, reducedMotion }: { actors: ActorView[];
         const minX = Math.min(...slots.map((s) => s.x)) - 6;
         const maxX = Math.max(...slots.map((s) => s.x)) + 6;
         const headX = Math.max(2 - minX, Math.min(stageW - 2 - maxX, a.x));
-        const headY = Math.max(16, a.y - 30);
+        const headY = Math.max(16, a.y - actorBounds(characters?.find(c=>c.id===a.id),a,size).top + 2);
         return (
           <div key={a.id} data-fx={a.emotion} className="absolute" style={{ left: headX, top: headY, zIndex: 1000 + a.y }}>
             {slots.map((s, i) => (
