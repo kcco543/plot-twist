@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import { FloatingCast } from "@/components/FloatingCast";
+import { environmentArt } from "@/assets/manifest";
 import { useRouter } from "next/navigation";
 import { MyWorlds, byLastPlayed, useContinueWorld, useCreateWorld } from "@/components/worlds/MyWorlds";
 import { useWorldName } from "@/components/worlds/worldNames";
@@ -18,10 +21,15 @@ import { useI18n } from "@/i18n";
 import { playDemo } from "@/lib/demo/demoWorld";
 import "./planet-home.css";
 
+const EmbeddedStory = dynamic(() => import("@/components/story/LanternStory").then(m => m.LanternStory), { ssr: false });
+
 export default function TitleScreen() {
   const { t, tx, locale } = useI18n();
   const router = useRouter();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
+  const storySection = useRef<HTMLElement>(null);
+  const storyButton = useRef<HTMLButtonElement>(null);
   const [entering, setEntering] = useState(false);
   const [enteringWorld, setEnteringWorld] = useState<WorldSave | null>(null);
   const [orbitPage, setOrbitPage] = useState(0);
@@ -59,6 +67,15 @@ export default function TitleScreen() {
     }, 570);
   };
   const zh = locale === "zh-CN";
+  const openStory = () => {
+    setStoryOpen(true);
+    storySection.current?.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth", block: "start" });
+  };
+  const closeStory = () => {
+    setStoryOpen(false);
+    storySection.current?.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth", block: "start" });
+    requestAnimationFrame(() => storyButton.current?.focus({ preventScroll: true }));
+  };
 
   return (
     <div className="planet-home flex min-h-dvh flex-col">
@@ -97,11 +114,12 @@ export default function TitleScreen() {
               </div>
             )}
             {worlds.length === 0 && (
-              <Link href="/story" className="planet-satellite planet-slot-2 planet-example" aria-label={t("home.playStory") + " — " + t("home.playStoryMeta")}>
+              <button type="button" onClick={openStory} className="planet-satellite planet-slot-2 planet-example" aria-label={t("home.playStory") + " — " + t("home.playStoryMeta")}>
                 <PlanetThumbnail theme="otherworld" seed="last-lantern-demo" />
                 <span className="planet-world-label"><strong>{t("home.playStoryMeta")}</strong><small>{t("home.playStory")}</small></span>
-              </Link>
+              </button>
             )}
+            <FloatingCast reducedMotion={reducedMotion} disabled={entering} />
           </div>
           {pageCount > 1 && <nav className="planet-pagination" aria-label={zh ? "其他世界" : "More worlds"}>
             <button type="button" disabled={page === 0 || entering} onClick={() => setOrbitPage(page - 1)} aria-label={zh ? "上一组世界" : "Previous worlds"}>←</button>
@@ -117,14 +135,31 @@ export default function TitleScreen() {
         </div>
 
         <nav className="planet-bottom" aria-label={t("title.menu")}>
-          <Link href="/story" data-play-story className="planet-story">
+          <button type="button" onClick={openStory} data-play-story className="planet-story">
             <span aria-hidden="true">▶</span> <strong>{t("home.playStory")}</strong>
             <span className="planet-meta">{t("home.playStoryMeta")}</span>
-          </Link>
+          </button>
           <button type="button" onClick={startDemo} data-play-demo>{t("home.sandboxDemo")}</button>
           {last && <button className="planet-continue" type="button" onClick={() => continueWorld(last.id)}>{t("myWorlds.continueLast", { name: nameOf(last) })}</button>}
         </nav>
       </main>
+
+      <section ref={storySection} id="story-example" className="planet-story-example" aria-label={zh ? "互动故事示例" : "Interactive story example"}>
+        {storyOpen ? <EmbeddedStory embedded onClose={closeStory} /> : <div className="planet-story-cover">
+          <div className="planet-story-art" aria-hidden="true">
+            {/* The real in-game paper diorama, not a decorative mockup. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={environmentArt.otherworld.interior.src} alt="" loading="lazy" />
+          </div>
+          <div className="planet-story-intro">
+            <p className="planet-story-duration">{zh ? "互动故事 · 3 分钟" : "Interactive story · 3 min"}</p>
+            <h2>{t("lantern.title")}</h2>
+            <p>{zh ? "灯笼正在熄灭。和 Mira、Wren、Tobi 一起寻找答案，你的选择将改变结局。" : "The lantern is fading. Explore with Mira, Wren and Tobi. Your choices shape the ending."}</p>
+            <button ref={storyButton} type="button" className="planet-enter" onClick={openStory}>{zh ? "开始故事" : "Play the story"} <span aria-hidden="true">↗</span></button>
+            <Link href="/story" className="planet-story-full">{zh ? "全屏游玩" : "Play full screen"} ↗</Link>
+          </div>
+        </div>}
+      </section>
 
       {index.worlds.length > 0 && (
         <section id="my-worlds" aria-label={t("myWorlds.heading")} className="planet-band scroll-mt-4">

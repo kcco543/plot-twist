@@ -91,7 +91,9 @@ function bondDeltas(before: LanternState, after: LanternState): Omit<Toast, "id"
   return out;
 }
 
-export function LanternStory() {
+export function LanternStory({ embedded = false, onClose }: { embedded?: boolean; onClose?: () => void } = {}) {
+  const storyRoot = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (embedded) storyRoot.current?.focus({ preventScroll: true }); }, [embedded]);
   const { t, tx, locale } = useI18n();
   const router = useRouter();
   const create = useCreateWorld();
@@ -345,6 +347,7 @@ export function LanternStory() {
   // Keyboard: arrows walk, E interacts, Enter/Space continue, 1–3 choose.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (embedded && (!storyRoot.current || !storyRoot.current.contains(document.activeElement))) return;
       if (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
       if (ending) return;
       if (scene) {
@@ -376,7 +379,7 @@ export function LanternStory() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [scene, ending, choices.length, pick, advance, sim, walk, goTo, snap.actors]);
+  }, [scene, ending, choices.length, pick, advance, sim, walk, goTo, snap.actors, embedded]);
 
   const restart = () => {
     setStory(startState());
@@ -402,14 +405,16 @@ export function LanternStory() {
     return () => window.removeEventListener("resize", on);
   }, []);
 
+  const Content = embedded ? "div" : "main";
+  const Heading = embedded ? "h2" : "h1";
   return (
-    <div className="lantern-page flex min-h-dvh flex-col" data-lantern-story>
+    <div ref={storyRoot} tabIndex={embedded ? 0 : undefined} onPointerDownCapture={embedded ? (e) => { if (e.target instanceof Element && !e.target.closest("button,a,input,textarea,select")) storyRoot.current?.focus({ preventScroll: true }); } : undefined} className={`lantern-page flex flex-col ${embedded ? "lantern-embedded" : "min-h-dvh"}`} data-lantern-story>
       <header className="content-grid flex items-center justify-between gap-2 py-2" style={{ paddingTop: "max(8px, env(safe-area-inset-top, 0px))" }}>
-        <Link href="/" className="lantern-chip px-focus" aria-label={t("lantern.home")}>
+        {embedded ? <button type="button" className="lantern-chip px-focus" onClick={onClose} aria-label={locale === "zh-CN" ? "关闭故事" : "Close story"}>← <span>{locale === "zh-CN" ? "返回" : "Back"}</span></button> : <Link href="/" className="lantern-chip px-focus" aria-label={t("lantern.home")}>
           <PixelIcon name="home" size={14} />
           <span className="hidden sm:inline">{t("lantern.home")}</span>
-        </Link>
-        <h1 className="truncate font-head text-base font-bold text-ink sm:text-lg">{t("lantern.title")}</h1>
+        </Link>}
+        <Heading className="truncate font-head text-base font-bold text-ink sm:text-lg">{t("lantern.title")}</Heading>
         <div className="flex items-center gap-2">
           <button type="button" className="lantern-chip px-focus" onClick={restart} aria-label={t("lantern.restart")}>
             <PixelIcon name="undo" size={14} />
@@ -419,7 +424,7 @@ export function LanternStory() {
         </div>
       </header>
 
-      <main className="content-grid flex flex-1 flex-col gap-3 pb-4">
+      <Content className="content-grid flex flex-1 flex-col gap-3 pb-4">
         <div className="relative">
           <PixelStage art={art} label={t("lantern.title")} frame="panel" fit="device" maxHeight={Math.max(220, vh - 280)} squareOnPhones={1} focusX={me?.x}
             overlay={
@@ -521,7 +526,7 @@ export function LanternStory() {
             {!moved && <p className="mt-2 text-sm text-ink-soft">{t("lantern.hintMove")}<span className="hidden lg:inline"> · {t("lantern.hintKeys")}</span></p>}
           </section>
         )}
-      </main>
+      </Content>
     </div>
   );
 }

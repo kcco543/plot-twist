@@ -248,3 +248,77 @@ body:has(.planet-home) [role="dialog"] .px-btn[aria-checked="true"] {background:
 
 .planet-wordmark {font-family:"Climate Crisis",sans-serif;font-weight:400;line-height:1.05;white-space:nowrap;text-align:center;width:auto;max-width:100%;font-size:clamp(24px,6.2vw,94px);letter-spacing:0;}
 @media(max-width:700px){.planet-wordmark{font-size:clamp(21px,7.3vw,48px);width:auto}}
+
+/* Three independent characters float in the clear space below the planet. */
+.planet-system {height:calc(var(--central-size) + 94px);padding-bottom:94px}
+.planet-floating-cast {
+  position:absolute;bottom:0;left:50%;translate:-50% 0;
+  display:flex;align-items:flex-end;justify-content:space-evenly;
+  width:min(var(--central-size),390px);height:105px;z-index:5;
+  pointer-events:none;
+}
+.planet-cast-slot {position:relative;flex:0 0 78px;pointer-events:auto}
+.planet-cast-wren {margin-bottom:17px}
+.planet-cast-button {
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  width:78px;height:106px;min-width:44px;border:0;background:none;color:var(--planet-ink);
+  cursor:pointer;touch-action:manipulation;padding:0;outline-offset:3px;
+}
+.planet-cast-button:focus-visible {outline:2px solid var(--planet-accent);border-radius:8px}
+.planet-cast-button:hover .planet-cast-name {color:var(--planet-accent);text-decoration:underline;text-underline-offset:3px}
+.planet-cast-float {position:absolute;top:0;left:0;width:100%;height:88px;pointer-events:none;animation:cast-drift 4.7s ease-in-out infinite}
+.planet-cast-wren .planet-cast-float{animation-delay:-1.6s}
+.planet-cast-tobi .planet-cast-float{animation-delay:-3.1s}
+.planet-cast-model {position:absolute;inset:0;transform-origin:50% 65%;pointer-events:none}
+.planet-cast-model canvas {position:absolute;width:145px;height:145px;max-width:none;left:50%;top:-26px;transform:translateX(-50%);image-rendering:auto}
+.planet-cast-name {font-size:11px;line-height:1.2;font-weight:600;color:#444e42}
+.planet-cast-speech {
+  position:absolute;bottom:103%;left:50%;translate:-50% 0;z-index:9;
+  width:max-content;max-width:155px;padding:8px 11px;border:1px solid #b9bdac;
+  background:#fffdf5;color:#202620;font-size:12px;line-height:1.35;font-weight:500;
+  text-align:center;border-radius:5px;box-shadow:0 3px 12px #282b1c12;pointer-events:none;
+}
+.planet-cast-speech::after {content:"";position:absolute;bottom:-5px;left:calc(50% - 4px);width:8px;height:8px;background:#fffdf5;border-bottom:1px solid #b9bdac;border-right:1px solid #b9bdac;rotate:45deg}
+@keyframes cast-drift {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes cast-shy {0%,100%{transform:rotate(0)}35%{transform:rotate(-13deg) translateY(-6px)}70%{transform:rotate(7deg)}}
+@keyframes cast-nod {0%,100%{transform:rotate(0)}30%{transform:rotate(10deg)}65%{transform:rotate(-8deg)}}
+@keyframes cast-hop {0%,100%{transform:translateY(0) rotate(0)}42%{transform:translateY(-24px) rotate(12deg)}70%{transform:translateY(-5px) rotate(-8deg)}}
+.planet-cast-model[data-reaction="shy"]{animation:cast-shy .8s ease}
+.planet-cast-model[data-reaction="nod"]{animation:cast-nod .7s ease}
+.planet-cast-model[data-reaction="hop"]{animation:cast-hop .85s cubic-bezier(.2,.65,.3,1)}
+.planet-floating-cast[data-reduced-motion="true"] .planet-cast-model,.planet-floating-cast[data-reduced-motion="true"] .planet-cast-float{animation:none}
+.planet-hero[data-entering="true"] .planet-floating-cast{opacity:0;visibility:hidden;pointer-events:none}
+.planet-story-example{width:100%;scroll-margin-top:14px;border-top:1px solid #d9d6c7;background:#fffdf5}
+.planet-story-cover{max-width:1120px;margin:auto;display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,5vw,72px);align-items:center;padding:clamp(25px,5vw,72px) clamp(20px,4vw,55px)}
+.planet-story-art{overflow:hidden;border-radius:5px;border:1px solid #c9c5b6}
+.planet-story-art img{width:100%;display:block;aspect-ratio:5/3;object-fit:cover;image-rendering:auto}
+.planet-story-intro{display:flex;flex-direction:column;align-items:flex-start;gap:15px}
+.planet-story-duration{font-size:12px;letter-spacing:.04em;color:#596451}
+.planet-story-intro h2{font-size:clamp(28px,4vw,56px);font-weight:800;line-height:1.06;letter-spacing:-.04em}
+.planet-story-intro>p:not(.planet-story-duration){font-size:clamp(15px,1.5vw,18px);line-height:1.55;max-width:32ch}
+.planet-story-full{min-height:44px;display:inline-flex;align-items:center;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.planet-story-full:hover{color:var(--planet-accent)}
+.lantern-embedded{padding:15px 0 40px;outline-offset:-4px}
+@media(max-width:700px){
+  .planet-system{height:calc(var(--central-size) + 200px);padding-bottom:100px;padding-top:80px}
+  .planet-floating-cast{width:min(69vw,280px);height:98px;bottom:4px}
+  .planet-cast-slot{flex-basis:64px}
+  .planet-cast-button{width:64px;height:94px}
+  .planet-cast-model canvas{width:129px;height:129px;top:-24px}
+  .planet-cast-wren{margin-bottom:9px}
+  .planet-cast-speech{max-width:115px;font-size:11px;padding:6px 8px}
+  .planet-story-cover{grid-template-columns:1fr;gap:20px;padding:28px 20px}
+  .planet-story-intro{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){.planet-cast-float,.planet-cast-model{animation:none!important}}
+/* Keep every satellite target separate from the character buttons. */
+@media(min-width:701px){.planet-system{--central-size:min(48vh,43vw,490px)}}
+@media(max-width:700px){.planet-slot-1,.planet-slot-3{bottom:108px}}
+/* Alternate equivalent motion clips so rapid clicks visibly retrigger a reaction. */
+@keyframes cast-shy-again {0%,100%{transform:rotate(0)}35%{transform:rotate(-13deg) translateY(-6px)}70%{transform:rotate(7deg)}}
+@keyframes cast-nod-again {0%,100%{transform:rotate(0)}30%{transform:rotate(10deg)}65%{transform:rotate(-8deg)}}
+@keyframes cast-hop-again {0%,100%{transform:translateY(0) rotate(0)}42%{transform:translateY(-24px) rotate(12deg)}70%{transform:translateY(-5px) rotate(-8deg)}}
+.planet-cast-model[data-reaction="shy"][data-beat="1"]{animation-name:cast-shy-again}
+.planet-cast-model[data-reaction="nod"][data-beat="1"]{animation-name:cast-nod-again}
+.planet-cast-model[data-reaction="hop"][data-beat="1"]{animation-name:cast-hop-again}
+.planet-floating-cast[data-reduced-motion="true"] .planet-cast-model{animation:none}

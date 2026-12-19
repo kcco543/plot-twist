@@ -8,7 +8,7 @@ import { PAPER_CANVAS, projectPaper } from "@/lib/avatar/stageGeometry";
 type Vec = [number, number, number];
 type Face = { points: Vec[]; color: string; depth: number };
 /** Original little faceted model, projected from an elevated three-quarter view. */
-export function LowPolyAvatar({ look, reducedMotion = false, walking = true, facing = 1, stage = false, stageScale = 1, sitting = false, style, speaking = false, emotion, animationRef }: { look: AvatarLook; reducedMotion?: boolean; walking?: boolean; facing?: number; stage?: boolean; stageScale?: number; sitting?: boolean; style?: CSSProperties; speaking?: boolean; emotion?: string; animationRef?: Ref<LiveSpriteHandle> }) {
+export function LowPolyAvatar({ look, reducedMotion = false, walking = true, facing = 1, stage = false, stageScale = 1, sitting = false, style, speaking = false, emotion, animationRef, floating = false }: { look: AvatarLook; reducedMotion?: boolean; walking?: boolean; facing?: number; stage?: boolean; stageScale?: number; sitting?: boolean; style?: CSSProperties; speaking?: boolean; emotion?: string; animationRef?: Ref<LiveSpriteHandle>; floating?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [gesture,setGesture]=useState(false);
   const timeout=useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -44,7 +44,7 @@ export function LowPolyAvatar({ look, reducedMotion = false, walking = true, fac
         }
       };
       ctx.clearRect(0,0,640,640);
-      ctx.fillStyle="#22261b20";ctx.beginPath();ctx.ellipse(320,505,92,24,0,0,Math.PI*2);ctx.fill();
+      if (!floating) { ctx.fillStyle="#22261b20";ctx.beginPath();ctx.ellipse(320,505,92,24,0,0,Math.PI*2);ctx.fill(); }
       const width=look.body==="slim"?.48:look.body==="sturdy"?.66:.57;
       for (const s of [-1,1]) {
         const a=s*swing;
@@ -86,6 +86,6 @@ export function LowPolyAvatar({ look, reducedMotion = false, walking = true, fac
     };
     render(0);
     return ()=>cancelAnimationFrame(frame);
-  },[look,reducedMotion,walking,stage,speaking,emotion,gesture,facing,sitting]);
+  },[look,reducedMotion,walking,stage,speaking,emotion,gesture,facing,sitting,floating]);
   return <canvas ref={canvas} width={stage?480:640} height={stage?480:640} className={stage?"low-poly-avatar stage-poly-avatar":"low-poly-avatar"} style={stage?{width:PAPER_CANVAS.size*stageScale,height:PAPER_CANVAS.size*stageScale,...style}:style} aria-hidden="true" />;
 }
