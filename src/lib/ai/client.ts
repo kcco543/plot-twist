@@ -15,7 +15,7 @@ import { activeWorldId } from "../saves/worldSaves";
 
 export type AiMode = "offline" | "balanced" | "full";
 export type BetaInfo = { required: boolean; unlocked: boolean; textAvailable: boolean; imageAvailable: boolean; allowance?: { text: number; auto: number; images: number; store: string } };
-export type AiStatus = { text: boolean; image: boolean; textModel: string | null; imageModel: string | null; talk?: "ai" | "mock" | null; mode?: AiMode; beta?: BetaInfo };
+export type AiStatus = { text: boolean; image: boolean; textModel: string | null; imageModel: string | null; imageProvider?: string; talk?: "ai" | "mock" | null; mode?: AiMode; beta?: BetaInfo };
 export type AiErrorCode = "not_configured" | "refused" | "invalid_output" | "rate_limited" | "auth" | "failed" | "offline" | "bad_request" | "too_large" | "bad_type" | "timeout" | "busy" | "limit" | "unsupported" | "billing" | "ai_off" | "budget" | "beta_locked" | "quota";
 
 export class AiRequestError extends Error {
@@ -170,9 +170,9 @@ export async function requestTurn(req: TurnRequest): Promise<TurnResult> {
   return post<TurnResult>("/api/ai/turn", req);
 }
 
-export async function requestSprite(image: Blob, opts: { appearance: string; world: string | null }): Promise<{ image: string; model: string }> {
+export async function requestSprite(image: Blob | null, opts: { appearance: string; world: string | null }): Promise<{ image: string; model: string; provider?: string }> {
   const form = new FormData();
-  form.set("image", image, "reference");
+  if (image) form.set("image", image, "reference");
   form.set("appearance", opts.appearance);
   if (opts.world) form.set("world", opts.world);
   let res: Response;

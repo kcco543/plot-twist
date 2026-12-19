@@ -3,6 +3,8 @@ import OpenAI, { toFile } from "openai";
 import { IMAGE_MODEL, IMAGE_PROVIDER, imageConfigured } from "./config";
 import { AiError } from "./claude";
 import { geminiProvider } from "./gemini";
+import { scenarioProvider } from "./scenario";
+import { characterPrompt } from "../stylePrompts";
 
 /**
  * IMAGE GENERATION ADAPTER
@@ -144,6 +146,7 @@ export function getImageProvider(): ImageProvider {
   if (!imageConfigured()) throw new AiError("not_configured", "No image generation API is configured");
   if (IMAGE_PROVIDER === "openai") return openaiProvider;
   if (IMAGE_PROVIDER === "gemini") return geminiProvider;
+  if (IMAGE_PROVIDER === "scenario") return scenarioProvider;
   throw new AiError("not_configured", `Unknown IMAGE_PROVIDER "${IMAGE_PROVIDER}"`);
 }
 
@@ -155,7 +158,8 @@ const WORLD_STYLE: Record<string, string> = {
 };
 
 /** Art direction from docs/DESIGN_SYSTEM.md, so results match the game's sprites. */
-export function spritePrompt(opts: { appearance: string; world: string | null }) {
+export function spritePrompt(opts: { appearance: string; world: string | null; hasReference?: boolean }) {
+  if (IMAGE_PROVIDER === "scenario") return characterPrompt(opts);
   return [
     "Redraw the person or character in the reference image as a single full-body pixel-art game sprite.",
     "Keep what makes them recognizable: hairstyle and hair color, face shape, skin tone, key clothing pieces and their colors, accessories.",

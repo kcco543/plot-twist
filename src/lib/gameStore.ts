@@ -230,7 +230,7 @@ export const gameActions = {
   },
 };
 
-const pick = (a: SpriteAsset): CharacterArt => ({ assetId: a.assetId, sprite: a.sprite, portrait: a.portrait, source: a.source, ...(a.avatar ? { avatar: a.avatar } : {}) });
+const pick = (a: SpriteAsset): CharacterArt => ({ assetId: a.assetId, sprite: a.sprite, portrait: a.portrait, source: a.source, ...(a.smooth ? { smooth: true } : {}), ...(a.avatar ? { avatar: a.avatar } : {}) });
 
 /** Where "Continue" should take the player, based on what is filled in. */
 export function nextStepFor(save: SaveData): "/worlds" | "/studio" | "/builder" | "/play" {

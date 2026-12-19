@@ -100,10 +100,13 @@ export function SceneSprites({
               key={`${a.body ?? (a.walking ? "walk" : "")}:${a.bodyKey}`}
               className={look ? "absolute inset-0 block" : `relative block ${motion}`}
               // Sitting: the legs fold out of sight and the body drops a few pixels (whole art pixels, so edges stay crisp).
-              style={{ transformOrigin: "50% 100%", ...(!look && a.pose === "sit" && !a.walking ? { transform: "translateY(5px)", clipPath: "inset(0 0 7px 0)" } : {}) }}
+              style={{ transformOrigin: "50% 100%", ...(!look && !art.smooth && a.pose === "sit" && !a.walking ? { transform: "translateY(5px)", clipPath: "inset(0 0 7px 0)" } : {}) }}
             >
               {/* Breathes and blinks on its own; mouth moves while speaking; face follows the current emotion. */}
-              {look ? <LowPolyAvatar look={look} walking={a.walking} reducedMotion={reducedMotion} facing={a.facing} speaking={a.state === "speaking"} emotion={a.emotion} stage stageScale={scale} sitting={a.pose==="sit"&&!a.walking} style={{left:bounds.halfW-PAPER_CANVAS.size*scale/2,top:bounds.top-PAPER_CANVAS.foot*scale}} /> : <LiveSprite
+              {look ? <LowPolyAvatar look={look} walking={a.walking} reducedMotion={reducedMotion} facing={a.facing} speaking={a.state === "speaking"} emotion={a.emotion} stage stageScale={scale} sitting={a.pose==="sit"&&!a.walking} style={{left:bounds.halfW-PAPER_CANVAS.size*scale/2,top:bounds.top-PAPER_CANVAS.foot*scale}} /> : art.smooth ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={art.src} alt="" draggable={false} className="block size-8 object-contain" style={{ transform: a.facing < 0 ? "scaleX(-1)" : undefined }} />
+              ) : <LiveSprite
                 src={art.src}
                 facing={a.facing < 0 ? -1 : 1}
                 hold={FACE[a.emotion] ?? []}
