@@ -6,36 +6,23 @@ import { useRouter } from "next/navigation";
 import { ActionBar, ScreenHeader } from "@/components/ScreenHeader";
 import { MapEditOverlay, MapEditPanel, useRegionEdit } from "@/components/game/MapEditPanel";
 import { MapStage } from "@/components/game/MapStage";
-import { PixelStage } from "@/components/game/PixelStage";
-import { ArtImage } from "@/components/ui/ArtImage";
 import { Field } from "@/components/ui/Field";
 import { LoadingDots } from "@/components/ui/LoadingDots";
 import { Panel } from "@/components/ui/Panel";
 import { PixelButton, PixelLink, buttonStyle } from "@/components/ui/PixelButton";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { ThemePanel } from "@/components/theme/ThemePanel";
-import { defaultWorld, environmentArt } from "@/assets/manifest";
 import { ENVIRONMENT_TYPES } from "@/lib/environments";
-import type { EnvironmentTypeId } from "@/lib/types";
 import { gameActions, useSave } from "@/lib/gameStore";
 import { useAiStatus } from "@/lib/ai/client";
 import { kitSupports } from "@/lib/mapgen";
-import { currentMap, dismissMapError, generateMap, makePixelGridCopy, mapIsOutdated, placeholderArt, removeMap, selectMap, useMapStudio } from "@/lib/mapGenerator";
+import { currentMap, dismissMapError, generateMap, makePixelGridCopy, mapIsOutdated, removeMap, selectMap, useMapStudio } from "@/lib/mapGenerator";
 import { isNativeSize } from "@/lib/pixelArt/mapPixels";
 import { getWorld } from "@/lib/worlds";
 import { useI18n } from "@/i18n";
 import { SceneEditor } from "@/components/game/SceneEditor";
 import { mapDisplayName } from "@/lib/scene/useScene";
 import { readLayout } from "@/lib/scene/layout";
-
-/** Where each environment thumbnail crops to (the scene's most readable spot). */
-const THUMB_FOCUS: Record<EnvironmentTypeId, string> = {
-  interior: "50% 62%",
-  street: "48% 66%",
-  wilderness: "62% 30%",
-  ruins: "50% 58%",
-  dreamscape: "74% 14%",
-};
 
 export default function WorldBuilderPage() {
   const { t, tx, locale } = useI18n();
@@ -92,13 +79,13 @@ export default function WorldBuilderPage() {
     </div>
   );
 
-  const previewPanel = (
+  const previewPanel = (map || working || studio.maps.length > 0) && (
     <Panel
       sparkles
       title={t("builder.preview")}
       titleRight={
         <span className="mt-1 bg-well px-1.5 py-1 font-label text-[10px] uppercase text-ink-soft">
-          {!studio.loaded ? <LoadingDots /> : working && map ? t("builder.map.showingWhileDrawing", { n: versionOf(map.id) }) : map ? t("builder.map.version", { n: versionOf(map.id) }) : t("builder.sampleTag")}
+          {!studio.loaded ? <LoadingDots /> : working && map ? t("builder.map.showingWhileDrawing", { n: versionOf(map.id) }) : map ? t("builder.map.version", { n: versionOf(map.id) }) : null}
         </span>
       }
     >
@@ -108,19 +95,9 @@ export default function WorldBuilderPage() {
             <MapEditOverlay edit={edit} />
             {drawing}
           </MapStage>
-        ) : (
-          <div className="relative">
-            <PixelStage art={placeholderArt(save.worldId, type)} label={t("builder.previewAlt", { title })} frame={world?.frame ?? "card"}>
-              <span className="absolute left-1 top-1 bg-white/90 px-1 py-[1px] font-label text-[6px] uppercase leading-none text-ink">{title}</span>
-            </PixelStage>
-            {drawing}
-            {/* Never let the built-in art pass for a map made from the player's words. */}
-            <p data-sample-notice className="mt-2 flex items-start gap-2 bg-well px-3 py-2 text-sm leading-snug text-ink-soft shadow-[inset_4px_0_0_var(--color-line)]">
-              <PixelIcon name="image" size={12} className="mt-0.5 shrink-0 text-label" />
-              {t("builder.sampleNotice", { place: envName })}
-            </p>
-          </div>
-        )}
+        ) : working ? (
+          <div className="relative min-h-28" aria-live="polite">{drawing}</div>
+        ) : null}
 
         {outdated && !working && (
           <p className="flex items-start gap-2 bg-butter-hi px-3 py-2 text-base leading-snug shadow-[inset_4px_0_0_var(--color-butter-lo)]">
@@ -147,9 +124,7 @@ export default function WorldBuilderPage() {
           </div>
         )}
 
-        <p className="min-h-12 text-lg leading-snug text-ink-soft">
-          {map ? `“${map.description}”` : description.trim() ? t("builder.notDrawnYet", { text: description.trim() }) : null}
-        </p>
+
 
         {studio.maps.length > 0 && (
           <div className="flex flex-col gap-2">
@@ -258,23 +233,11 @@ export default function WorldBuilderPage() {
               />
               <div className="mt-4 flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-3">
-                  <PixelButton variant="magic" icon="sparkle" loading={working} disabled={!canGenerate} onPointerDown={keepFocus} onClick={generate}>
+                  <PixelButton variant="magic" icon="sparkle" loading={working} disabled={!canGenerate} title={!kit && status && !status.image ? t("builder.map.unavailable") : undefined} onPointerDown={keepFocus} onClick={generate}>
                     {working ? t("builder.map.generating") : t("builder.map.generate")}
                   </PixelButton>
                   {map && !working && <span className="text-sm text-ink-mute">{t("builder.map.iterateHint")}</span>}
                 </div>
-                {kit && !status?.image && <p className="text-sm leading-snug text-ink-mute" data-map-kit>{t("builder.map.kitHint")}</p>}
-                <PixelLink href="/builder/map-lab" size="sm" variant="ghost" icon="map" className="self-start" data-open-map-lab>
-                  {t("mapLab.open")}
-                </PixelLink>
-                {!kit && status && !status.image && (
-                  <p className="flex items-start gap-2 text-sm leading-snug text-ink-soft" role="note">
-                    <PixelIcon name="offline" size={12} className="mt-1 shrink-0 text-coral-deep" />
-                    <span>
-                      <span className="font-bold text-ink">{t("builder.map.unavailable")}.</span> {t("builder.map.unavailableHint")}
-                    </span>
-                  </p>
-                )}
                 {studio.error && !working && (
                   <div role="alert" className="flex flex-wrap items-center gap-3 bg-peach-hi px-3 py-2 text-base shadow-[inset_4px_0_0_var(--color-peach-lo)]">
                     <span className="min-w-0 flex-1">{t("builder.map.failed", { reason: tx(`ai.errors.${studio.error}`) })}</span>
@@ -289,38 +252,8 @@ export default function WorldBuilderPage() {
               </div>
             </Panel>
 
-            {/* On phones the preview sits right under the description, before the type picker. */}
-            <div ref={phonePreviewRef} className="scroll-mt-24">{previewPanel}</div>
-
-            <Panel title={t("builder.type")}>
-              <div role="radiogroup" aria-label={t("builder.type")} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
-                {ENVIRONMENT_TYPES.map((env) => {
-                  const active = env === type;
-                  return (
-                    <button
-                      key={env}
-                      role="radio"
-                      aria-checked={active}
-                      title={t(`environments.${env}.hint` as const)}
-                      onClick={() => gameActions.updateEnvironment({ type: env })}
-                      className={`px-frame px-focus relative flex flex-col text-left ${active ? "px-selected" : "px-lift"}`}
-                      style={{ "--frame": `var(--frame-${active ? "gold-card" : "card"})` } as React.CSSProperties}
-                    >
-                      <div className="relative">
-                        <ArtImage art={environmentArt[save.worldId ?? defaultWorld][env]} alt="" showTag={false} fit="native" focus={THUMB_FOCUS[env]} className="w-full border-2 border-outline/40" />
-                        {active && (
-                          <span className="absolute right-1 top-1 grid size-5 animate-pop place-items-center bg-butter text-ink shadow-[1px_1px_0_var(--color-butter-lo)]">
-                            <PixelIcon name="check" size={9} />
-                          </span>
-                        )}
-                      </div>
-                      <span className={`pt-2 font-head text-base font-bold leading-tight ${active ? "text-label" : "text-ink"}`}>{t(`environments.${env}.name` as const)}</span>
-                      <span className="text-sm leading-snug text-ink-soft">{t(`environments.${env}.hint` as const)}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </Panel>
+            {/* Generated maps and history remain accessible; no built-in sample or duplicate environment picker. */}
+            <div ref={phonePreviewRef} className={previewPanel ? "scroll-mt-24" : "hidden"}>{previewPanel}</div>
 
             <ThemePanel />
           </div>
