@@ -71,7 +71,7 @@ export const imagesAllowed = (env: Record<string, string | undefined> = process.
 
 // ---------------------------------------------------------------- stores
 
-type Take = { ok: true } | { ok: false; scope: "tester" | "network" | "site" };
+type Take = { ok: true } | { ok: false; scope: "tester" | "network" | "site"; unavailable?: boolean };
 
 interface QuotaStore {
   take(buckets: string[], limits: number[], cost: number): Promise<{ ok: boolean; bucket?: string }>;
@@ -152,10 +152,20 @@ export async function takeQuota(feature: string, testerId: string | null, req: R
   // Without a pass (BETA_OPEN=1) the network address is the tester.
   if (!testerId) limits[1] = a.perTester[cost.kind];
   let store: QuotaStore = supabaseConfig() ? supabaseStore : memoryStore;
+  // Paid images must not rely on per-instance counters on deployed hosts.
+  const requireDurable = cost.kind === "image" && process.env.NODE_ENV === "production";
+  if (requireDurable && store.name !== "supabase") {
+    console.warn("[ai-quota] paid image blocked: no durable quota store");
+    return { ok: false, scope: "site", unavailable: true };
+  }
   let r: { ok: boolean; bucket?: string };
   try {
     r = await store.take(buckets, limits, cost.units);
   } catch {
+    if (requireDurable) {
+      console.warn("[ai-quota] paid image blocked: durable quota store unavailable");
+      return { ok: false, scope: "site", unavailable: true };
+    }
     // The durable store is unreachable: fall back to this instance's memory rather than to no limit.
     console.warn("[ai-quota] durable store unavailable, using in-memory limits");
     store = memoryStore;

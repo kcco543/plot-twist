@@ -20,7 +20,11 @@ type Job = { jobId?: string; status?: string; metadata?: { assetIds?: string[] }
 type Result = { job?: Job; asset?: { id?: string }; url?: string };
 async function request(path: string, signal: AbortSignal, body?: object): Promise<Result> {
   const res = await fetch(API + path, { headers: scenarioHeaders(), signal, redirect: "error", ...(body ? { method: "POST", body: JSON.stringify(body) } : {}) });
-  if (!res.ok) throw scenarioError(res.status);
+  if (!res.ok) {
+    // Log only the endpoint class and code; never credentials, prompts or signed URLs.
+    console.warn("[scenario] HTTP", res.status, path.split("?")[0].split("/").slice(0, 2).join("/"));
+    throw scenarioError(res.status);
+  }
   return await res.json();
 }
 
@@ -33,8 +37,10 @@ export async function generateScenario(prompt: string, kind: "map" | "sprite" | 
   const query = project ? `?projectId=${encodeURIComponent(project)}` : "";
   const styleAsset = process.env.SCENARIO_STYLE_ASSET_ID;
   const referenceImages: string[] = styleAsset ? [styleAsset] : [];
+  let phase = "prepare";
   try {
     if (reference) {
+      phase = "upload reference";
       if (reference.image.length >= 4 * 1024 * 1024) throw new AiError("invalid_output", "Scenario reference must be below 4 MB");
       const uploaded = await request("/assets" + query, signal, { name: "plot-twist-reference", image: reference.image.toString("base64") });
       if (!uploaded.asset?.id) throw new AiError("invalid_output", "Scenario did not return a reference ID");
@@ -47,14 +53,17 @@ export async function generateScenario(prompt: string, kind: "map" | "sprite" | 
       background: isMap ? "opaque" : "transparent", outputFormat: "png", numOutputs: 1,
       ...(referenceImages.length ? { referenceImages } : {}),
     };
+    phase = "submit generation";
     let { job } = await request(`/generate/custom/${encodeURIComponent(SCENARIO_MODEL)}` + query, signal, payload);
     const id = job?.jobId;
     if (!id) throw new AiError("invalid_output", "Scenario did not return a job ID");
+    phase = "poll generation";
     while (job?.status !== "success") {
       if (["failure","failed","canceled","cancelled"].includes(job?.status ?? "")) throw new AiError("failed", "Scenario generation did not complete");
       await new Promise(resolve => setTimeout(resolve, 2000));
       ({ job } = await request(`/jobs/${encodeURIComponent(id)}`, signal));
     }
+    phase = "retrieve asset";
     const asset = job.metadata?.assetIds?.[0];
     if (!asset) throw new AiError("invalid_output", "Scenario generated no asset");
     // Use a signed CDN URL, not API auth, for the binary. WebP keeps the map response smaller.
@@ -62,13 +71,19 @@ export async function generateScenario(prompt: string, kind: "map" | "sprite" | 
     if (!url) throw new AiError("invalid_output", "Scenario returned no download URL");
     const target = new URL(url);
     if (target.protocol !== "https:" || target.hostname !== CDN) throw new AiError("invalid_output", "Unexpected Scenario download host");
+    phase = "download image";
     const image = await fetch(target, { signal, redirect: "error" });
-    if (!image.ok) throw new AiError("failed", "Scenario image download failed");
+    if (!image.ok) {
+      console.warn("[scenario] CDN HTTP", image.status);
+      throw new AiError("failed", "Scenario image download failed");
+    }
     const bytes = Buffer.from(await image.arrayBuffer());
     // The existing API returns base64 in JSON; stay within Vercel's response limit.
+    phase = "validate response size";
     if (bytes.length > 3_100_000) throw new AiError("invalid_output", "Generated image exceeds the server response limit; use 2K");
     return bytes;
   } catch (error) {
+    console.warn("[scenario] generation failed", phase, error instanceof AiError ? error.code : signal.aborted ? "timeout" : "network_or_parse");
     if (error instanceof AiError) throw error;
     if (signal.aborted) throw new AiError("timeout", "Scenario generation took too long");
     throw new AiError("failed", "Could not reach Scenario");
