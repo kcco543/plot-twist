@@ -5,8 +5,8 @@ import "server-only";
  * (.env.local in development) and never sent to the browser.
  *   ANTHROPIC_API_KEY   dialogue, story wording, personality analysis (Claude)
  *   OPENAI_API_KEY      pixel character + map generation (OpenAI image model)
- *   GEMINI_API_KEY      optional second image provider, only with IMAGE_PROVIDER=gemini
- *                       and GEMINI_IMAGE_MODEL (paid; see gemini.ts)
+ *   GEMINI_API_KEY      text if no Anthropic key, or TEXT_PROVIDER=gemini;
+ *                       images only with IMAGE_PROVIDER=gemini and GEMINI_IMAGE_MODEL
  * Optional: OPENAI_IMAGE_MODEL, IMAGE_PROVIDER, AI_DISABLED=1, AI_TALK_MOCK=1
  * (TEST replies in development only).
  *
@@ -17,17 +17,20 @@ import "server-only";
  *   ANTHROPIC_AUTO_TALK_MODEL  autonomous conversations between characters (batched)  default = story model
  * Usage modes, limits and the usage dashboard: see usage.ts.
  */
-export const TEXT_MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
-export const TALK_MODEL = process.env.ANTHROPIC_TALK_MODEL || "claude-sonnet-5-5";
-export const STORY_MODEL = process.env.ANTHROPIC_STORY_MODEL || "claude-haiku-5-5";
+/** Prefer an existing Claude configuration; a Gemini key alone enables Gemini text. */
+export const textProvider = () => (process.env.TEXT_PROVIDER || (process.env.ANTHROPIC_API_KEY ? "anthropic" : process.env.GEMINI_API_KEY ? "gemini" : "anthropic")).toLowerCase();
+export const GEMINI_TEXT_MODEL = process.env.GEMINI_TEXT_MODEL || "gemini-3.1-flash-lite";
+export const TEXT_MODEL = textProvider() === "gemini" ? GEMINI_TEXT_MODEL : process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
+export const TALK_MODEL = textProvider() === "gemini" ? GEMINI_TEXT_MODEL : process.env.ANTHROPIC_TALK_MODEL || "claude-sonnet-5-5";
+export const STORY_MODEL = textProvider() === "gemini" ? GEMINI_TEXT_MODEL : process.env.ANTHROPIC_STORY_MODEL || "claude-haiku-5-5";
 /** Autonomous character-to-character conversations (one request writes a whole short exchange). */
-export const AUTO_TALK_MODEL = process.env.ANTHROPIC_AUTO_TALK_MODEL || STORY_MODEL;
+export const AUTO_TALK_MODEL = textProvider() === "gemini" ? GEMINI_TEXT_MODEL : process.env.ANTHROPIC_AUTO_TALK_MODEL || STORY_MODEL;
 export const IMAGE_PROVIDER = (process.env.IMAGE_PROVIDER || "openai").toLowerCase();
 export const IMAGE_MODEL = IMAGE_PROVIDER === "gemini" ? process.env.GEMINI_IMAGE_MODEL || "" : process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.5-flare";
 
 const disabled = () => process.env.AI_DISABLED === "1";
 
-export const textConfigured = () => !disabled() && Boolean(process.env.ANTHROPIC_API_KEY);
+export const textConfigured = () => !disabled() && (textProvider() === "gemini" ? Boolean(process.env.GEMINI_API_KEY) : textProvider() === "anthropic" && Boolean(process.env.ANTHROPIC_API_KEY));
 export const imageConfigured = () =>
   !disabled() &&
   ((IMAGE_PROVIDER === "openai" && Boolean(process.env.OPENAI_API_KEY)) ||
@@ -46,7 +49,7 @@ export function aiStatus(mode: AiMode = "balanced"): AiStatus {
   return {
     text,
     image: imageConfigured(),
-    textModel: text ? TALK_MODEL : null,
+    textModel: text ? (textProvider() === "gemini" ? GEMINI_TEXT_MODEL : TALK_MODEL) : null,
     imageModel: imageConfigured() ? IMAGE_MODEL : null,
     talk: text ? "ai" : mode !== "offline" && talkMock() ? "mock" : null,
     mode,
