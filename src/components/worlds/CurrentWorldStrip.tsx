@@ -9,7 +9,7 @@ import { getWorld } from "@/lib/worlds";
 import { useI18n } from "@/i18n";
 import { useWorldName } from "./worldNames";
 
-/** Slim bar under the top bar on game screens: which world save you are in, and a way back to My Worlds. */
+/** Slim bar under the top bar on game screens: which world save you are in, and a way back to the title galaxy. */
 export function CurrentWorldStrip() {
   const { t } = useI18n();
   const world = useActiveWorld();
@@ -37,7 +37,7 @@ export function CurrentWorldStrip() {
             <span className="hidden sm:inline">{t("library.menu")}</span>
             <span className="sr-only sm:hidden">{t("library.menu")}</span>
           </Link>
-          <Link href="/#my-worlds" className="px-focus flex min-h-9 items-center gap-1 px-1 font-label text-[10px] uppercase text-label hover:bg-well">
+          <Link href="/" className="px-focus flex min-h-9 items-center gap-1 px-1 font-label text-[10px] uppercase text-label hover:bg-well">
             <PixelIcon name="globe" size={10} />
             {t("myWorlds.switch")}
           </Link>
