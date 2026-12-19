@@ -1,7 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
-import { IMAGE_MODEL, IMAGE_PROVIDER, TEXT_MODEL, TALK_MODEL, STORY_MODEL, AUTO_TALK_MODEL, imageConfigured, textConfigured } from "./config";
+import { IMAGE_MODEL, IMAGE_PROVIDER, TEXT_MODEL, TALK_MODEL, STORY_MODEL, AUTO_TALK_MODEL, imageConfigured, textConfigured, textProvider, GEMINI_TEXT_MODEL } from "./config";
 
 /**
  * LIVE KEY CHECK — asks each provider whether the configured key works and
@@ -14,7 +14,7 @@ import { IMAGE_MODEL, IMAGE_PROVIDER, TEXT_MODEL, TALK_MODEL, STORY_MODEL, AUTO_
  *   model_missing  the key works but this model isn't available to it
  *   unreachable    the provider couldn't be reached (network, outage)
  */
-export type KeyCheck = { service: "anthropic" | "openai" | "gemini"; uses: string; model: string; result: "ok" | "missing" | "auth" | "model_missing" | "unreachable"; detail?: string };
+export type KeyCheck = { service: "anthropic" | "openai" | "gemini" | "gemini-text"; uses: string; model: string; result: "ok" | "missing" | "auth" | "model_missing" | "unreachable"; detail?: string };
 
 let cache: { at: number; checks: KeyCheck[] } | null = null;
 const CACHE_MS = 60_000;
@@ -46,11 +46,11 @@ async function checkOpenAI(): Promise<KeyCheck> {
 }
 
 /** Gemini's Models API checks the key without spending image quota. */
-async function checkGemini(): Promise<KeyCheck> {
-  const base = { service: "gemini" as const, uses: "map and character images", model: IMAGE_MODEL };
-  if (!imageConfigured()) return { ...base, result: "missing" };
+async function checkGemini(text = false): Promise<KeyCheck> {
+  const base = text ? { service: "gemini-text" as const, uses: "dialogue and analysis", model: GEMINI_TEXT_MODEL } : { service: "gemini" as const, uses: "map and character images", model: IMAGE_MODEL };
+  if (!(text ? textConfigured() : imageConfigured())) return { ...base, result: "missing" };
   try {
-    const name = IMAGE_MODEL.replace(/^models\//, "");
+    const name = base.model.replace(/^models\//, "");
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(name)}`, {
       headers: { "x-goog-api-key": process.env.GEMINI_API_KEY! }, signal: AbortSignal.timeout(10_000),
     });
@@ -63,7 +63,7 @@ async function checkGemini(): Promise<KeyCheck> {
 }
 export async function verifyKeys(force = false): Promise<KeyCheck[]> {
   if (!force && cache && Date.now() - cache.at < CACHE_MS) return cache.checks;
-  const checks = await Promise.all([...Array.from(new Set([TEXT_MODEL,TALK_MODEL,STORY_MODEL,AUTO_TALK_MODEL])).map(checkAnthropic), IMAGE_PROVIDER === "gemini" ? checkGemini() : checkOpenAI()]);
+  const checks = await Promise.all([...(textProvider() === "gemini" ? [checkGemini(true)] : Array.from(new Set([TEXT_MODEL,TALK_MODEL,STORY_MODEL,AUTO_TALK_MODEL])).map(checkAnthropic)), IMAGE_PROVIDER === "gemini" ? checkGemini() : checkOpenAI()]);
   cache = { at: Date.now(), checks };
   return checks;
 }
