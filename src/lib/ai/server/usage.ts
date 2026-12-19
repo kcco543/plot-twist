@@ -46,6 +46,7 @@ export type Limits = { perMinute: number; concurrent: number; maxOutputTokens: n
 
 /** USD per million tokens. Cache writes (5-minute) cost 1.25× input; reads are listed per model. Update when prices change. */
 export const PRICES: Record<string, { input: number; output: number; cacheRead: number }> = {
+  "gemini-3.1-flash-lite": { input: 0.25, output: 1.5, cacheRead: 0.025 },
   "claude-fable-5-2": { input: 8, output: 40, cacheRead: 0.2 },
   "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2 },
   "claude-opus-5": { input: 5, output: 25, cacheRead: 0.5 },
