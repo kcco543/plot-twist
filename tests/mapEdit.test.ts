@@ -8,7 +8,7 @@ vi.mock("@/lib/ai/server/image", async (orig) => {
 
 import { getImageProvider, type ImageProvider } from "@/lib/ai/server/image";
 import { buildMask, imageSize, regionToPixels } from "@/lib/ai/server/mapMask";
-import { MAP_EDIT_CONSISTENCY, MAP_STYLE, mapEditPrompt } from "@/lib/ai/server/mapPrompt";
+import { MAP_EDIT_CONSISTENCY, mapEditPrompt } from "@/lib/ai/server/mapPrompt";
 import { featherFor, growRegion, moveRegion, oppositeCorner, regionFromPoints, regionIsUsable, regionPixels } from "@/lib/mapSelection";
 import { POST as edit } from "@/app/api/ai/map/edit/route";
 
@@ -100,7 +100,7 @@ describe("mapEditPrompt", () => {
   it("keeps the house style and asks for a seamless local change", () => {
     const p = mapEditPrompt({ instruction: "Turn this area into a flower garden.", description: "a village", type: "street", world: "ancient-china" });
     expect(p).toContain(MAP_EDIT_CONSISTENCY);
-    expect(p).toContain(MAP_STYLE);
+    expect(p).toContain("Maintain the source image");
     expect(p).toContain("Turn this area into a flower garden.");
     expect(p).toContain("curved tiled roofs");
     expect(p).toMatch(/no text/i);

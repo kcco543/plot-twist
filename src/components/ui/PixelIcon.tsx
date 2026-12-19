@@ -57,21 +57,13 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
-export function PixelIcon({ name, size = 16, className = "" }: { name: IconName; size?: number; className?: string }) {
-  const rows = ICONS[name];
-  return (
-    <svg
-      viewBox="0 0 7 7"
-      width={size}
-      height={size}
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-      className={`inline-block shrink-0 ${className}`}
-      fill="currentColor"
-    >
-      {rows.flatMap((row, y) =>
-        [...row].map((ch, x) => (ch === "#" ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} /> : null)),
-      )}
-    </svg>
-  );
+/** A lightweight, original line-icon set. Game art is independent of UI icons. */
+const PATHS: Record<IconName,string> = {
+ play:"M9 5l12 7-12 7z",load:"M3 7h7l2 3h9v10H3z",gear:"M12 8a4 4 0 100 8 4 4 0 000-8z M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2",
+ left:"M20 12H4m7-7-7 7 7 7",right:"M4 12h16m-7-7 7 7-7 7",plus:"M12 5v14M5 12h14",trash:"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6",book:"M3 5h7l2 2 2-2h7v15h-7l-2 1-2-1H3zM12 7v14",pause:"M9 5v14m6-14v14",close:"M6 6l12 12M6 18 18 6",check:"M4 12l5 5L20 6",user:"M12 3a4 4 0 100 8 4 4 0 000-8zM4 21v-2a8 8 0 0116 0v2",
+ map:"M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16",star:"M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z",chat:"M4 4h16v12H10l-6 5zM8 10h8",eye:"M2 12q10-13 20 0-10 13-20 0zM12 9a3 3 0 100 6 3 3 0 000-6z",clock:"M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l4 2",
+ home:"M3 10l9-7 9 7M5 9v12h5v-7h4v7h5V9",sword:"M5 19L19 5m0 0h-6m6 0v6M4 14l6 6",phone:"M7 3h10v18H7zM11 18h2",lantern:"M9 3h6m-3 0v3M7 7h10v12H7zM10 10v6m4-6v6M10 21h4",pencil:"M4 20l4-1L20 7l-4-4L4 15zM13 6l4 4",heart:"M12 21 4 12C-1 4 8 1 12 7c4-6 13-3 8 5z",globe:"M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3q-8 9 0 18m0-18q8 9 0 18",cloud:"M5 18a4 4 0 010-8 7 7 0 0113 1 4 4 0 010 7z",offline:"M3 3l18 18M4 9q8-7 16 0M7 13q3-3 6-2m-1 7h.01",up:"M12 21V3m-7 7 7-7 7 7",lock:"M6 10h12v11H6zM8 10V7a4 4 0 018 0v3",unlock:"M6 10h12v11H6zM8 10V7a4 4 0 017-3",sparkle:"M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z",upload:"M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5",image:"M3 3h18v18H3zM3 17l6-6 4 4 3-3 5 5M16 7h.01",undo:"M5 11h10a5 5 0 010 10M5 11l5-5m-5 5 5 5",dice:"M4 4h16v16H4zM8 8h.01m8 0h.01m-4 4h.01m-4 4h.01m8 0h.01",drop:"M12 3q-9 10-7 14a7 7 0 0014 0Q21 13 12 3z",eraser:"M3 14l11-11 7 7-10 11H9zM8 9l8 8",down:"M12 3v18m-7-7 7 7 7-7",camera:"M3 6h5l2-3h4l2 3h5v14H3zM12 9a4 4 0 100 8 4 4 0 000-8z",gift:"M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C3 8 5 0 9 4zm0 0c9 0 7-8 3-4z",flip:"M3 8h18M3 8l4-4m-4 4 4 4M21 16H3m18 0-4-4m4 4-4 4",redo:"M19 11H9a5 5 0 000 10m10-10-5-5m5 5-5 5",bookmark:"M6 3h12v19l-6-4-6 4z",minus:"M5 12h14",crop:"M7 2v15h15M2 7h15v15",bucket:"M3 13l9-9 9 9-9 8zM3 13h18",hand:"M6 12V7a2 2 0 014 0v4-7a2 2 0 014 0v7-5a2 2 0 014 0v9q0 7-7 7H9l-5-7q-1-3 2-3z",mirror:"M12 2v20M9 4l-7 8 7 8zm6 0 7 8-7 8z",layers:"M12 3l10 6-10 6L2 9zM2 13l10 6 10-6M2 17l10 5 10-5",pin:"M12 22l-7-10a7 7 0 1114 0zM12 7a2 2 0 100 4 2 2 0 000-4z",move:"M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4m12-8 4 4-4 4"
+};
+export function PixelIcon({name,size=16,className=""}:{name:IconName;size?:number;className?:string}){
+ return <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className={`inline-block shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={PATHS[name]}/></svg>;
 }

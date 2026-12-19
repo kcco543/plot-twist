@@ -1,7 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
-import { IMAGE_MODEL, IMAGE_PROVIDER, TEXT_MODEL, imageConfigured, textConfigured } from "./config";
+import { IMAGE_MODEL, IMAGE_PROVIDER, TEXT_MODEL, TALK_MODEL, STORY_MODEL, AUTO_TALK_MODEL, imageConfigured, textConfigured } from "./config";
 
 /**
  * LIVE KEY CHECK — asks each provider whether the configured key works and
@@ -14,16 +14,16 @@ import { IMAGE_MODEL, IMAGE_PROVIDER, TEXT_MODEL, imageConfigured, textConfigure
  *   model_missing  the key works but this model isn't available to it
  *   unreachable    the provider couldn't be reached (network, outage)
  */
-export type KeyCheck = { service: "anthropic" | "openai"; uses: string; model: string; result: "ok" | "missing" | "auth" | "model_missing" | "unreachable"; detail?: string };
+export type KeyCheck = { service: "anthropic" | "openai" | "gemini"; uses: string; model: string; result: "ok" | "missing" | "auth" | "model_missing" | "unreachable"; detail?: string };
 
 let cache: { at: number; checks: KeyCheck[] } | null = null;
 const CACHE_MS = 60_000;
 
-async function checkAnthropic(): Promise<KeyCheck> {
-  const base = { service: "anthropic" as const, uses: "dialogue, personality analysis, feedback refinement, photo and gift reactions", model: TEXT_MODEL };
+async function checkAnthropic(model: string): Promise<KeyCheck> {
+  const base = { service: "anthropic" as const, uses: "dialogue, personality analysis, feedback refinement, photo and gift reactions", model };
   if (!textConfigured()) return { ...base, result: "missing" };
   try {
-    await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 0, timeout: 10_000 }).models.retrieve(TEXT_MODEL);
+    await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 0, timeout: 10_000 }).models.retrieve(model);
     return { ...base, result: "ok" };
   } catch (err) {
     if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) return { ...base, result: "auth" };
@@ -45,9 +45,25 @@ async function checkOpenAI(): Promise<KeyCheck> {
   }
 }
 
+/** Gemini's Models API checks the key without spending image quota. */
+async function checkGemini(): Promise<KeyCheck> {
+  const base = { service: "gemini" as const, uses: "map and character images", model: IMAGE_MODEL };
+  if (!imageConfigured()) return { ...base, result: "missing" };
+  try {
+    const name = IMAGE_MODEL.replace(/^models\//, "");
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(name)}`, {
+      headers: { "x-goog-api-key": process.env.GEMINI_API_KEY! }, signal: AbortSignal.timeout(10_000),
+    });
+    if (res.status === 401 || res.status === 403) return { ...base, result: "auth" };
+    if (res.status === 404) return { ...base, result: "model_missing" };
+    if (!res.ok) return { ...base, result: "unreachable", detail: `HTTP ${res.status}` };
+    const data = await res.json() as { supportedGenerationMethods?: string[] };
+    return { ...base, result: data.supportedGenerationMethods?.includes("generateContent") ? "ok" : "model_missing" };
+  } catch { return { ...base, result: "unreachable" }; }
+}
 export async function verifyKeys(force = false): Promise<KeyCheck[]> {
   if (!force && cache && Date.now() - cache.at < CACHE_MS) return cache.checks;
-  const checks = await Promise.all([checkAnthropic(), checkOpenAI()]);
+  const checks = await Promise.all([...Array.from(new Set([TEXT_MODEL,TALK_MODEL,STORY_MODEL,AUTO_TALK_MODEL])).map(checkAnthropic), IMAGE_PROVIDER === "gemini" ? checkGemini() : checkOpenAI()]);
   cache = { at: Date.now(), checks };
   return checks;
 }

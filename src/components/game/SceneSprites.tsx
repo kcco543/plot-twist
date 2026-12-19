@@ -4,6 +4,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { artFor } from "@/lib/character/art";
 import { useI18n } from "@/i18n";
 import { useStageSize } from "./PixelStage";
+import { LowPolyAvatar } from "../LowPolyAvatar";
 import { LiveSprite } from "../LiveSprite";
 import { useSettings } from "@/lib/settingsStore";
 import { useReducedMotion } from "@/lib/stage/useStage";
@@ -96,7 +97,7 @@ export function SceneSprites({
               style={{ transformOrigin: "50% 100%", ...(a.pose === "sit" && !a.walking ? { transform: "translateY(5px)", clipPath: "inset(0 0 7px 0)" } : {}) }}
             >
               {/* Breathes and blinks on its own; mouth moves while speaking; face follows the current emotion. */}
-              <LiveSprite
+              {c.art?.avatar ? <LowPolyAvatar look={c.art.avatar} walking={a.walking} reducedMotion={reducedMotion} facing={a.facing} stage /> : <LiveSprite
                 src={art.src}
                 facing={a.facing < 0 ? -1 : 1}
                 hold={FACE[a.emotion] ?? []}
@@ -104,7 +105,7 @@ export function SceneSprites({
                 idle={!a.walking}
                 reducedMotion={reducedMotion}
                 className="block size-8"
-              />
+              />}
             </span>
           </button>
         );

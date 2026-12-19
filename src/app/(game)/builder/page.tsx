@@ -263,7 +263,7 @@ export default function WorldBuilderPage() {
                   </PixelButton>
                   {map && !working && <span className="text-sm text-ink-mute">{t("builder.map.iterateHint")}</span>}
                 </div>
-                {kit && <p className="text-sm leading-snug text-ink-mute" data-map-kit>{t("builder.map.kitHint")}</p>}
+                {kit && !status?.image && <p className="text-sm leading-snug text-ink-mute" data-map-kit>{t("builder.map.kitHint")}</p>}
                 <PixelLink href="/builder/map-lab" size="sm" variant="ghost" icon="map" className="self-start" data-open-map-lab>
                   {t("mapLab.open")}
                 </PixelLink>

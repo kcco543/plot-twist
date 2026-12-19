@@ -1,7 +1,7 @@
 import type { EnvironmentTypeId, WorldId } from "@/lib/types";
 
 /**
- * MAP ART DIRECTION — the prompt side of PIXEL_ART_STYLE_GUIDE.md
+ * MAP ART DIRECTION — original low-poly world dioramas
  * (shared: the server sends it to the image service; the Map Lab shows the
  * exact same text, so what you read there is what the model receives)
  * --------------------------------------------------------------------------
@@ -10,19 +10,14 @@ import type { EnvironmentTypeId, WorldId } from "@/lib/types";
  * is in the map; the environment type decides the layout; the world adds a
  * palette and architecture flavour. None of them can change the style.
  *
- * The numbers here are the style guide's: the map is drawn for a 480×320
- * art-pixel canvas (the browser snaps the result onto exactly that grid,
- * see lib/pixelArt/mapPixels.ts), a standing character is 28 of those pixels
- * tall, and about two thirds of the picture is open, walkable ground.
- * Change the guide and these lines together.
+ * The map is rendered at full image resolution. Gameplay geometry uses the
+ * equivalent 480×320 reference grid; about two thirds of the picture is
+ * open, walkable ground. Legacy maps retain their art style during edits.
  */
 export const MAP_STYLE = [
-  "Art style: handcrafted pixel art for a top-down RPG, low-to-medium detail, in a consistent three-quarter top-down view (the ground seen from about 60 degrees; walls, cliff faces and the front sides of objects are visible; every building, prop and tree uses the same camera angle).",
-  "Pixel scale: the whole scene is drawn on a 480 by 320 pixel canvas and enlarged with hard square pixels, so every pixel is a clearly visible square block of the same size everywhere. Build shapes from deliberate clusters of these big pixels. Do not add detail smaller than one of these pixels; it must not look like a high-resolution digital painting with a pixel filter.",
-  "Scale on that canvas: a standing person would be about 28 pixels tall (about one eleventh of the image height). Doorways are about 18 pixels wide and 28 tall, a table about 30 pixels wide, a bench about 24, a tree canopy at most about 70 pixels wide, a path at least 40 pixels wide.",
-  "Outlines: selective dark warm-brown outlines one pixel thick around buildings, props and objects (never pure black); softer outlines in a darker shade of the local colour on ground details and distant scenery.",
-  "Shading: three to five flat tones per material with crisp steps between light and shadow, light from the upper left, cast shadows to the lower right as solid darker shapes. No gradients, no blur, no airbrush, no glow, no soft brush strokes, no anti-aliasing, no dithering noise.",
-  "Colour: warm, inviting and richly but not overly saturated, about 32 to 40 colours in total. Each terrain material has a clearly different colour and value (grass, dirt, sand, stone, wood floor, water). Walkable ground is lighter and calmer than the obstacles around it, and the background is calmer than the foreground.",
+  "Art style: polished faceted low-poly 3D diorama, orthographic three-quarter top-down game environment. Low polygon count, clean angular planes, matte clay-like materials, warm natural light from upper left. Clear geometry, beveled only where useful; no pixel-art filter, no heavy outlines.",
+  "Scale: compose for an equivalent 480 by 320 gameplay grid, where a standing person would be 28 pixels tall (roughly one eleventh of image height); keep doors, paths, benches and other props consistently scaled. Render the scene at full image resolution, crisp edges with anti-aliasing.",
+  "Use a restrained but distinctive colour palette, large flat colour planes, intentional solid cast shadows and readable materials; no gradients, no blur, no noisy textures, no text or UI.",
 ].join(" ");
 
 export const MAP_COMPOSITION = [
@@ -54,7 +49,7 @@ export const MAP_WORLD: Record<WorldId, string> = {
   "western-fantasy": "Setting flavor: a storybook fantasy village with timber-framed cottages, stone wells and lanterns. Palette: warm greens, honey ochre, terracotta roofs, warm grey stone.",
   modern: "Setting flavor: a cozy small modern neighborhood with cafés, potted plants, bicycles, vending machines and string lights. Palette: warm brick, sage green, cream paving, teal accents.",
   "ancient-china": "Setting flavor: an ancient Chinese courtyard town with curved tiled roofs, red lanterns, moon gates, bamboo and stone bridges. Palette: vermilion, jade green, warm grey tiles, pale stone.",
-  otherworld: "Setting flavor: a whimsical otherworld with soft rounded houses, crystal flowers and gentle floating lights. Palette: warm mint and moss greens, cream, peach, lavender accents.",
+  otherworld: "Setting flavor: an otherworld with amethyst crystal formations, floating islands, surreal geometric architecture and luminous turquoise accents. Palette: violet, deep indigo, orchid, turquoise.",
 };
 
 export function mapPrompt(opts: { description: string; type: EnvironmentTypeId; world: WorldId | null }): string {
@@ -80,7 +75,7 @@ export function mapPrompt(opts: { description: string; type: EnvironmentTypeId; 
  */
 export const MAP_EDIT_CONSISTENCY = [
   "This is a local edit of an existing game map. Only repaint the masked (transparent) area; everything outside it must stay exactly as it is.",
-  "The repainted area must look like it was always part of this same map: match its big square pixels exactly (the same pixel size and grid), the same three-quarter top-down perspective, the same palette, lighting direction, flat shading steps and outline treatment.",
+  "The repainted area must look like it was always part of this same map: if the source is pixel art, match the same pixel size and grid; if it is low-poly geometry, match the faceted materials and crisp silhouettes. Match its perspective, palette, lighting and outline treatment.",
   "Blend seamlessly into the surrounding pixels at the edges of the area: continue paths, grass, walls, water and ground textures across the border so no seam or box is visible.",
   "Keep the scale of new objects consistent with nearby buildings, trees and props, and keep walkable ground open: add fewer, larger things rather than many small ones.",
 ].join(" ");
@@ -93,7 +88,7 @@ export function mapEditPrompt(opts: { instruction: string; description?: string;
     `The change the player wants in this area (it may be written in Chinese or English; follow its meaning, never write its words into the image): """${instruction}"""`,
     description ? `For context, the whole map shows: """${description}"""` : "",
     opts.world ? MAP_WORLD[opts.world] : "",
-    MAP_STYLE,
+    "Maintain the source image’s exact art style; do not turn an existing pixel-art map into a low-poly map or vice versa.",
     "Where the requested change and the art style disagree, keep the art style and adapt the change to it.",
     "Absolutely no text, letters, numbers, labels or watermarks. Do not add a frame, border or UI.",
   ]

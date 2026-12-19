@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { project, rotatePoint, makePlanetRenderer, buildPlanetMesh } from "../src/lib/planet/renderer";
+import { project, rotatePoint, makePlanetRenderer, buildPlanetMesh, fitPlanetRadius } from "../src/lib/planet/renderer";
 describe("Low-poly Living Planet", () => {
   it("projects a point behind the planet after a half turn", () => {
     expect(project(0,0,{yaw:0,pitch:0})).toEqual({x:0,y:0,z:1});
@@ -17,6 +17,17 @@ describe("Low-poly Living Planet", () => {
     expect(a.some(f=>!f.shell && Math.hypot(f.a.x,f.a.y,f.a.z)>1.1)).toBe(true);
     expect(a).not.toEqual(buildPlanetMesh({seed:"beta"}));
     expect(a).not.toEqual(buildPlanetMesh({seed:"alpha",theme:"otherworld"}));
+  });
+  it("builds distinct landmark geometry for each world and keeps it within the render frame", () => {
+    const themes = ["western-fantasy","modern","ancient-china","otherworld"] as const;
+    const counts = themes.map(theme=>buildPlanetMesh({theme,seed:theme}).filter(f=>!f.shell).length);
+    expect(new Set(counts).size).toBe(themes.length);
+    for (const theme of themes) {
+      const mesh=buildPlanetMesh({theme,seed:theme});
+      const height=Math.max(...mesh.flatMap(f=>[f.a,f.b,f.c]).map(p=>Math.hypot(p.x,p.y,p.z)));
+      expect(height).toBeGreaterThan(1.25);
+      expect(height*fitPlanetRadius(mesh,theme)).toBeLessThan(.5);
+    }
   });
   it("renders finite triangular coordinates and changes them on rotation", () => {
     const points:number[][]=[];

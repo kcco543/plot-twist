@@ -5,16 +5,20 @@ import type { AvatarLook } from "@/lib/avatar/layers";
 type Vec = [number, number, number];
 type Face = { points: Vec[]; color: string; depth: number };
 /** Original little faceted model, projected from an elevated three-quarter view. */
-export function LowPolyAvatar({ look, reducedMotion = false }: { look: AvatarLook; reducedMotion?: boolean }) {
+export function LowPolyAvatar({ look, reducedMotion = false, walking = true, facing = 1, stage = false }: { look: AvatarLook; reducedMotion?: boolean; walking?: boolean; facing?: number; stage?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
     if (!ctx) return;
-    let frame = 0;
+    let frame = 0,last = -1000;
+    const scale=stage?.30:1;
+    ctx.setTransform(scale,0,0,scale,0,0);
     const render = (now: number) => {
-      const t = reducedMotion ? 0 : now * .005;
+      if(stage && now-last<65){frame=requestAnimationFrame(render);return;}
+      last=now;
+      const t = reducedMotion || !walking ? 0 : now * .005;
       const swing = Math.sin(t) * .45;
-      const bob = reducedMotion ? 0 : Math.abs(Math.sin(t)) * .045;
+      const bob = reducedMotion || !walking ? 0 : Math.abs(Math.sin(t)) * .045;
       const faces: Face[] = [];
       const project = ([x,y,z]: Vec): Vec => [320 + (x*.84-z*.54)*166, 505-(y*.94+(x*.54+z*.84)*.34)*166, (x*.54+z*.84)*.94-y*.34];
       const box = (x:number,y:number,z:number,w:number,h:number,d:number,color:string,angle=0) => {
@@ -56,10 +60,10 @@ export function LowPolyAvatar({ look, reducedMotion = false }: { look: AvatarLoo
       box(0,1.62,.30,.09,.032,.024,"#8c4f40");
       faces.sort((a,b)=>a.depth-b.depth);
       for(const f of faces){ctx.beginPath();f.points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=f.color;ctx.fill();}
-      if(!reducedMotion)frame=requestAnimationFrame(render);
+      if(!reducedMotion && walking)frame=requestAnimationFrame(render);
     };
     render(0);
     return ()=>cancelAnimationFrame(frame);
-  },[look,reducedMotion]);
-  return <canvas ref={canvas} width={640} height={640} className="low-poly-avatar" aria-hidden="true" />;
+  },[look,reducedMotion,walking,stage]);
+  return <canvas ref={canvas} width={stage?192:640} height={stage?192:640} className={stage?"low-poly-avatar stage-poly-avatar":"low-poly-avatar"} style={stage?{transform:facing<0?"scaleX(-1)":undefined}:undefined} aria-hidden="true" />;
 }

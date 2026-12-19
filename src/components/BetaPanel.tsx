@@ -34,9 +34,9 @@ export function BetaPanel() {
       <h2 className="planet-beta-title">{t("beta.title")}</h2>
       <div className="planet-beta-content">
         <p>{t("beta.savesNote")}</p>
-        {beta && !beta.textAvailable && <p role="status" className="planet-beta-status">{t("beta.aiUnavailable")}</p>}
+        {beta && !beta.textAvailable && !beta.imageAvailable && <p role="status" className="planet-beta-status">{t("beta.aiUnavailable")}</p>}
 
-        {beta?.required && beta.textAvailable && !beta.unlocked && (
+        {beta?.required && !beta.unlocked && (
           <form onSubmit={submit} className="planet-beta-form">
             <p className="planet-beta-status">{t("beta.aiLocked")}</p>
             <label htmlFor={id} className="planet-beta-label">
@@ -67,7 +67,7 @@ export function BetaPanel() {
           </form>
         )}
 
-        {beta?.unlocked && beta.textAvailable && (
+        {beta?.unlocked && (beta.required || beta.textAvailable || beta.imageAvailable) && (
           <div className="planet-beta-details">
             <p className="planet-beta-status">{t("beta.aiUnlocked")}</p>
             {beta.allowance && <p>{t("beta.allowance", { text: beta.allowance.text, auto: beta.allowance.auto })}</p>}
