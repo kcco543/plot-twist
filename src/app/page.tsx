@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { FloatingCast } from "@/components/FloatingCast";
+import { FloatingProps } from "@/components/FloatingCast";
 import { environmentArt } from "@/assets/manifest";
 import { useRouter } from "next/navigation";
 import { MyWorlds, byLastPlayed, useContinueWorld, useCreateWorld } from "@/components/worlds/MyWorlds";
@@ -134,7 +134,7 @@ export default function TitleScreen() {
           <div ref={galaxyRef} className="planet-system galaxy-system"
             aria-label={zh ? "围绕中心星球公转的世界" : "Worlds orbiting the central planet"}>
             <LivingPlanet key={enteringWorld?.id ?? "new"} onEnter={() => enter()} reducedMotion={reducedMotion}
-              entering={entering} locale={locale} theme={enteringWorld?.theme ?? "new"} seed={enteringWorld?.id ?? "living-planet"} showCast={!enteringWorld} />
+              entering={entering} locale={locale} theme={enteringWorld?.theme ?? "new"} seed={enteringWorld?.id ?? "living-planet"} showCast={false} />
             {satellites.map((world, i) => (
               <button type="button" className={`planet-satellite planet-slot-${i}`} style={slotStyle(i)} data-orbit-slot={i} key={world.id}
                 onClick={() => enter(world)} disabled={entering} aria-label={`${nameOf(world)} — ${describe(world)}`}>
@@ -155,7 +155,7 @@ export default function TitleScreen() {
                 <span className="planet-world-label"><strong>{t("home.playStoryMeta")}</strong><small>{t("home.playStory")}</small></span>
               </button>
             )}
-            <FloatingCast reducedMotion={reducedMotion} disabled={entering} />
+            <FloatingProps reducedMotion={reducedMotion} />
           </div>
           {pageCount > 1 && <nav className="planet-pagination" aria-label={zh ? "其他世界" : "More worlds"}>
             <button type="button" disabled={page === 0 || entering} onClick={() => setOrbitPage(page - 1)} aria-label={zh ? "上一组世界" : "Previous worlds"}>←</button>
@@ -168,7 +168,7 @@ export default function TitleScreen() {
           <p className="planet-tagline">{zh ? "创造角色，让故事自己发生。" : "Create the characters. Let their stories unfold."}</p>
           <button type="button" className="planet-enter" onClick={() => enter()} disabled={entering}>{t("home.createWorld")} <span aria-hidden="true">↗</span></button>
           <div className="planet-hint-row">
-            <p className="planet-hint">{zh ? "点击星球进入 · 拖动角色互动" : "Click a planet · Drag characters together"}</p>
+            <p className="planet-hint">{zh ? "点击星球进入" : "Click a planet to enter"}</p>
             {!reducedMotion&&<button type="button" className="planet-orbit-toggle" aria-label={orbitPaused?(zh?"继续公转":"Resume orbit"):(zh?"暂停公转":"Pause orbit")}
               title={orbitPaused?(zh?"继续公转":"Resume orbit"):(zh?"暂停公转":"Pause orbit")} aria-pressed={orbitPaused} onClick={()=>setOrbitPaused(v=>!v)}>
               <span aria-hidden="true">{orbitPaused?"▶":"Ⅱ"}</span>
