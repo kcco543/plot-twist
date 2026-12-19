@@ -93,7 +93,7 @@ function bondDeltas(before: LanternState, after: LanternState): Omit<Toast, "id"
 
 export function LanternStory({ embedded = false, onClose }: { embedded?: boolean; onClose?: () => void } = {}) {
   const storyRoot = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (embedded) storyRoot.current?.focus({ preventScroll: true }); }, [embedded]);
+  useEffect(() => { if (embedded) { storyRoot.current?.scrollIntoView({ block: "start", behavior: "instant" }); storyRoot.current?.focus({ preventScroll: true }); } }, [embedded]);
   const { t, tx, locale } = useI18n();
   const router = useRouter();
   const create = useCreateWorld();

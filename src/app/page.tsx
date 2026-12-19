@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { FloatingCast } from "@/components/FloatingCast";
@@ -19,6 +19,7 @@ import { useSettings } from "@/lib/settingsStore";
 import { useReducedMotion } from "@/lib/stage/useStage";
 import { useI18n } from "@/i18n";
 import { playDemo } from "@/lib/demo/demoWorld";
+import { galaxySlot, wrapYaw } from "@/lib/planet/galaxy";
 import "./planet-home.css";
 
 const EmbeddedStory = dynamic(() => import("@/components/story/LanternStory").then(m => m.LanternStory), { ssr: false });
@@ -33,6 +34,32 @@ export default function TitleScreen() {
   const [entering, setEntering] = useState(false);
   const [enteringWorld, setEnteringWorld] = useState<WorldSave | null>(null);
   const [orbitPage, setOrbitPage] = useState(0);
+  const [orbitYaw, setOrbitYaw] = useState(0);
+  const [orbitDragging, setOrbitDragging] = useState(false);
+  const orbitDrag = useRef<{ id:number; x:number; y:number; lastX:number; moved:boolean } | null>(null);
+  const suppressOrbitClick = useRef(false);
+  const turnGalaxy = (delta:number) => setOrbitYaw(yaw => wrapYaw(yaw+delta));
+  const slotStyle = (slot:number):CSSProperties => {
+    const p=galaxySlot(slot,orbitYaw);
+    return {left:p.x+"%",top:p.y+"%",scale:p.scale,zIndex:p.depth<0?1:3};
+  };
+  const orbitDown = (e:PointerEvent<HTMLDivElement>) => {
+    suppressOrbitClick.current=false;
+    if (entering || e.button!==0 || !(e.target instanceof Element) || e.target.closest(".planet-orb,.planet-floating-cast")) return;
+    orbitDrag.current={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,moved:false};
+  };
+  const orbitMove = (e:PointerEvent<HTMLDivElement>) => {
+    const d=orbitDrag.current;if(!d||d.id!==e.pointerId)return;
+    if(!d.moved&&Math.abs(e.clientX-d.x)>7&&Math.abs(e.clientX-d.x)>Math.abs(e.clientY-d.y)){
+      d.moved=true;setOrbitDragging(true);e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    if(d.moved){turnGalaxy((e.clientX-d.lastX)*.006);}
+    d.lastX=e.clientX;
+  };
+  const orbitEnd = (e:PointerEvent<HTMLDivElement>) => {
+    const d=orbitDrag.current;if(!d||d.id!==e.pointerId)return;
+    suppressOrbitClick.current=d.moved;orbitDrag.current=null;setOrbitDragging(false);
+  };
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const reset = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => { clearTimeout(timer.current); clearTimeout(reset.current); }, []);
@@ -96,26 +123,30 @@ export default function TitleScreen() {
         </h1>
 
         <div className="planet-stage" aria-label={zh ? "世界星系" : "Your worlds"}>
-          <div className="planet-system">
+          <div className="planet-system galaxy-system" data-orbit-dragging={orbitDragging} tabIndex={0}
+            aria-label={zh ? "拖动星系，或使用左右方向键旋转" : "Drag the galaxy, or use left and right arrow keys to rotate"}
+            onPointerDownCapture={()=>{suppressOrbitClick.current=false;}} onPointerDown={orbitDown} onPointerMove={orbitMove} onPointerUp={orbitEnd} onPointerCancel={orbitEnd}
+            onClickCapture={e=>{if(e.detail!==0&&suppressOrbitClick.current){suppressOrbitClick.current=false;e.preventDefault();e.stopPropagation();}}}
+            onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();turnGalaxy(e.key==="ArrowLeft"?-.25:.25);}}}>
             <LivingPlanet key={enteringWorld?.id ?? "new"} onEnter={() => enter()} reducedMotion={reducedMotion}
-              entering={entering} locale={locale} theme={enteringWorld?.theme ?? "new"} seed={enteringWorld?.id ?? "living-planet"} showCast={false} typographic={!enteringWorld} />
+              entering={entering} locale={locale} theme={enteringWorld?.theme ?? "new"} seed={enteringWorld?.id ?? "living-planet"} showCast={!enteringWorld} orbitYaw={orbitYaw} onOrbitDelta={turnGalaxy} />
             {satellites.map((world, i) => (
-              <button type="button" className={`planet-satellite planet-slot-${i}`} key={world.id}
+              <button type="button" className={`planet-satellite planet-slot-${i}`} style={slotStyle(i)} key={world.id}
                 onClick={() => enter(world)} disabled={entering} aria-label={`${nameOf(world)} — ${describe(world)}`}>
-                <PlanetThumbnail theme={world.theme ?? "new"} seed={world.id} />
+                <PlanetThumbnail theme={world.theme ?? "new"} seed={world.id} yaw={orbitYaw} />
                 <span className="planet-world-label"><strong>{nameOf(world)}</strong><small>{describe(world)}</small></span>
               </button>
             ))}
             {worlds.length === 0 && (
-              <div className="planet-satellite planet-slot-1 planet-demo-orb">
-                <LivingPlanet onEnter={startDemo} reducedMotion={reducedMotion} entering={entering} locale={locale}
-                  theme="new" seed="living-planet" label={t("home.sandboxDemo")} />
+              <button type="button" className="planet-satellite planet-slot-1 planet-demo-orb" style={slotStyle(1)}
+                onClick={startDemo} disabled={entering} aria-label={t("home.sandboxDemo")}>
+                <PlanetThumbnail theme="western-fantasy" seed="sandbox-demo" yaw={orbitYaw} />
                 <span className="planet-world-label"><strong>{t("home.sandboxDemo")}</strong></span>
-              </div>
+              </button>
             )}
             {worlds.length === 0 && (
-              <button type="button" onClick={openStory} className="planet-satellite planet-slot-2 planet-example" aria-label={t("home.playStory") + " — " + t("home.playStoryMeta")}>
-                <PlanetThumbnail theme="otherworld" seed="last-lantern-demo" />
+              <button type="button" onClick={openStory} className="planet-satellite planet-slot-2 planet-example" style={slotStyle(2)} aria-label={t("home.playStory") + " — " + t("home.playStoryMeta")}>
+                <PlanetThumbnail theme="otherworld" seed="last-lantern-demo" yaw={orbitYaw} />
                 <span className="planet-world-label"><strong>{t("home.playStoryMeta")}</strong><small>{t("home.playStory")}</small></span>
               </button>
             )}
@@ -131,7 +162,7 @@ export default function TitleScreen() {
         <div className="planet-copy">
           <p className="planet-tagline">{zh ? "创造角色，让故事自己发生。" : "Create the characters. Let their stories unfold."}</p>
           <button type="button" className="planet-enter" onClick={() => enter()} disabled={entering}>{t("home.createWorld")} <span aria-hidden="true">↗</span></button>
-          <p className="planet-hint">{zh ? "拖动旋转 · 点击进入" : "Drag to rotate · Click to enter"}</p>
+          <p className="planet-hint">{zh ? "左右拖动星系 · 拖动角色互动" : "Drag to explore · Drag characters together"}</p>
         </div>
 
         <nav className="planet-bottom" aria-label={t("title.menu")}>

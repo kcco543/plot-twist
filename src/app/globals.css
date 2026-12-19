@@ -332,11 +332,11 @@ html[data-crt="on"] body::after {
     transition: filter 80ms steps(2);
   }
   @media (hover: hover) {
-    .px-btn:hover:not(:disabled):not([aria-disabled="true"]) { filter: drop-shadow(0 calc(var(--u) * 1.5) 0 rgba(var(--shadow-rgb), 0.3)) brightness(1.08); }
+    .px-btn:hover:not(:disabled):not([aria-disabled="true"]) { filter: drop-shadow(0 calc(var(--u) * 1.5) 0 rgba(var(--shadow-rgb), 0.3)) brightness(1.06); }
   }
   /* Pressed: darker frame only. Buttons never move (hover or press), so the layout stays still. */
   .px-btn:active:not(:disabled):not([aria-disabled="true"]), .px-btn[data-pressed="true"] {
-    filter: none; border-image-source: var(--frame-pressed);
+    border-image-source: var(--frame-pressed);
   }
   .px-btn:disabled, .px-btn[aria-disabled="true"] {
     cursor: not-allowed; border-image-source: var(--frame-disabled); color: var(--color-ink-mute); filter: none;
@@ -940,4 +940,10 @@ html[data-motion="reduced"] .skin-ambient { display: none; }
   .avatar-preview-column { position: sticky; top: 5rem; align-self: start; }
   .avatar-preview-stage { min-height: 268px; }
   .avatar-live { width: 192px; height: 192px; }
+}
+
+/* Interaction polish: shared UI controls transition only paint properties.
+   Explicit game gestures and screen transitions are intentionally unaffected. */
+:where(.px-btn,.px-lift,.px-tab,.avatar-tab,.avatar-option,.avatar-tool,.lantern-choice,.lantern-chip) {
+  transition-property: color, background-color, border-color, box-shadow, filter, opacity;
 }

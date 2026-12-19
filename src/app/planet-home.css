@@ -322,3 +322,80 @@ body:has(.planet-home) [role="dialog"] .px-btn[aria-checked="true"] {background:
 .planet-cast-model[data-reaction="nod"][data-beat="1"]{animation-name:cast-nod-again}
 .planet-cast-model[data-reaction="hop"][data-beat="1"]{animation-name:cast-hop-again}
 .planet-floating-cast[data-reduced-motion="true"] .planet-cast-model{animation:none}
+
+/* Galaxy: orbit geometry is driven by pointer/keyboard intent, never hover.
+   All moving characters have an independent drag target; title and controls stay fixed. */
+.galaxy-system {
+  --central-size:min(55vh,43vw,540px);
+  position:relative;width:min(100%,1280px);height:clamp(460px,59vh,620px);
+  padding:0;display:grid;place-items:center;touch-action:pan-y;cursor:grab;user-select:none;
+}
+.galaxy-system:focus-visible {outline:1px dashed #8a9a84;outline-offset:-4px;border-radius:12px}
+.galaxy-system[data-orbit-dragging="true"],.galaxy-system[data-orbit-dragging="true"] *{cursor:grabbing}
+.galaxy-system>.planet-orb{touch-action:pan-y}
+.galaxy-system>.planet-satellite{
+  bottom:auto;right:auto;translate:-50% -50%;transform-origin:center;touch-action:pan-y;
+  --sat-size:min(17vw,24vh,222px);
+}
+.galaxy-system>.planet-slot-0{--sat-size:min(14vw,20vh,175px)}
+.galaxy-system>.planet-slot-3{--sat-size:min(15vw,22vh,195px)}
+.galaxy-system>.planet-orb::after{opacity:.46}
+.galaxy-system .planet-world-label{top:88%}
+.galaxy-system .planet-floating-cast.galaxy-cast {
+  position:absolute;inset:0;translate:none;width:100%;height:100%;
+  display:block;pointer-events:none;z-index:4;
+}
+.galaxy-cast .planet-cast-slot {
+  position:absolute;flex:none;margin:0;width:clamp(52px,6.6vw,84px);height:clamp(73px,9vw,110px);
+  pointer-events:none;transform:translate(-50%,-50%);
+}
+.galaxy-cast .planet-cast-mira{left:13%;top:21%}
+.galaxy-cast .planet-cast-wren{left:32%;top:84%}
+.galaxy-cast .planet-cast-tobi{left:83%;top:54%}
+.galaxy-cast .planet-cast-button{
+  pointer-events:auto;width:100%;height:100%;touch-action:none;cursor:grab;min-width:44px;
+}
+.galaxy-cast [data-moving="true"]{z-index:12}
+.galaxy-cast [data-moving="true"] .planet-cast-button{cursor:grabbing}
+.galaxy-cast .planet-cast-float{height:85%;animation:galaxy-drift 9s ease-in-out infinite}
+.galaxy-cast .planet-cast-wren .planet-cast-float{animation-duration:12s;animation-delay:-3s}
+.galaxy-cast .planet-cast-tobi .planet-cast-float{animation-duration:10s;animation-delay:-6s}
+.galaxy-cast [data-moving="true"] .planet-cast-float{animation:none}
+.galaxy-cast .planet-cast-model canvas {width:165%;height:auto;aspect-ratio:1;top:-28%;pointer-events:none}
+.galaxy-cast .planet-cast-name{font-size:11px;opacity:.7}
+.galaxy-cast .planet-cast-button:hover .planet-cast-name,.galaxy-cast .planet-cast-button:focus-visible .planet-cast-name{opacity:1}
+.galaxy-cast .planet-cast-button[data-drop-target="true"],.galaxy-prop[data-drop-target="true"]{outline:2px dashed var(--planet-accent);outline-offset:3px;border-radius:12px}
+.galaxy-cast .planet-cast-speech{bottom:92%;max-width:145px;z-index:20}
+.galaxy-prop {
+  position:absolute;translate:-50% -50%;width:clamp(44px,5.1vw,76px);aspect-ratio:1;
+  display:grid;place-items:center;padding:0;border:0;background:transparent;
+  pointer-events:auto;cursor:pointer;touch-action:manipulation;
+}
+.galaxy-prop-lantern{left:33%;top:45%}
+.galaxy-prop-letter{left:70%;top:13%}
+.galaxy-prop-art{display:block;width:100%;height:100%;animation:galaxy-drift 13s ease-in-out infinite}
+.galaxy-prop-letter .galaxy-prop-art{animation-delay:-5s}
+.galaxy-prop-art svg{display:block;width:100%;height:100%;pointer-events:none}
+.galaxy-prop:hover .galaxy-prop-art{filter:brightness(1.1)}
+.galaxy-prop[data-prop-active="true"] .galaxy-prop-art{filter:drop-shadow(0 0 9px #dfac62)}
+@keyframes galaxy-drift{0%,100%{transform:translate(0,0) rotate(-4deg)}33%{transform:translate(8px,-7px) rotate(3deg)}66%{transform:translate(-6px,5px) rotate(-2deg)}}
+.galaxy-cast[data-reduced-motion="true"] .planet-cast-float,.galaxy-cast[data-reduced-motion="true"] .galaxy-prop-art{animation:none}
+.planet-hero[data-entering="true"] .galaxy-cast{visibility:hidden;opacity:0}
+.planet-hero[data-entering="true"] .galaxy-cast button{pointer-events:none}
+@media(max-width:700px){
+  .galaxy-system{--central-size:min(75vw,330px);height:clamp(430px,56svh,520px);width:100%}
+  .galaxy-system>.planet-satellite{--sat-size:min(29vw,119px)}
+  .galaxy-system>.planet-slot-0,.galaxy-system>.planet-slot-3{--sat-size:min(25vw,103px)}
+  .galaxy-cast .planet-cast-slot{width:53px;height:74px}
+  .galaxy-cast .planet-cast-mira{left:12%;top:13%}
+  .galaxy-cast .planet-cast-wren{left:50%;top:91%}
+  .galaxy-cast .planet-cast-tobi{left:88%;top:89%}
+  .galaxy-prop-lantern{left:10%;top:52%}
+  .galaxy-prop-letter{left:83%;top:8%}
+  .galaxy-cast .planet-cast-speech{max-width:112px}
+  .galaxy-cast .planet-cast-mira .planet-cast-speech{left:0;translate:0 0}
+  .galaxy-cast .planet-cast-tobi .planet-cast-speech{left:auto;right:0;translate:0 0}
+  .galaxy-system .planet-world-label{max-width:30vw}
+  .planet-hero .planet-stage{flex:0 0 auto}
+}
+@media(prefers-reduced-motion:reduce){.galaxy-prop-art,.galaxy-cast .planet-cast-float{animation:none!important}}
