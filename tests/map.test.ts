@@ -25,13 +25,13 @@ describe("mapPrompt", () => {
     expect(p).toContain(MAP_STYLE);
     expect(p).toContain("keep the art style");
     expect(p).toMatch(/no text/i);
-    expect(p).toMatch(/No people/);
+    expect(p).toMatch(/never draw people/i);
   });
 
   it("adds the environment layout and world flavor", () => {
     const p = mapPrompt({ description: "tea house", type: "interior", world: "ancient-china" });
     expect(p).toContain("cutaway");
-    expect(p).toContain("curved tiled roofs");
+    expect(p).toContain("curved eaves");
     expect(mapPrompt({ description: "x", type: "wilderness", world: null })).not.toContain("Setting flavor");
   });
 

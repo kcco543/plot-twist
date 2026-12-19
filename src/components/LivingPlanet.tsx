@@ -1,7 +1,5 @@
 "use client";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { characterArt } from "@/assets/manifest";
-import { analyzeSprite, makeFrame, type FrameEdit } from "@/lib/sprites/frames";
 import { makeTypeSphereRenderer } from "@/lib/planet/typeSphere";
 import { makePlanetRenderer, project, PLANET_RADIUS, type Angle, type PlanetTheme } from "@/lib/planet/renderer";
 
@@ -15,24 +13,23 @@ const PEOPLE=[
   {art:5,name:"",lat:.52,lon:-2.1,speed:.04},
 ];
 type Hit={id:number;x:number;y:number;s:number};
-function spriteFrames(src:string):Promise<HTMLCanvasElement[]> {
-  return new Promise(resolve=>{
-    const img=new Image();
-    img.onload=()=>{
-      const c=document.createElement("canvas");c.width=c.height=32;
-      const ctx=c.getContext("2d",{willReadFrequently:true});
-      if(!ctx)return resolve([]);
-      ctx.drawImage(img,0,0,32,32);
-      const px={w:32,h:32,data:ctx.getImageData(0,0,32,32).data},face=analyzeSprite(px);
-      const edits:FrameEdit[][]=[[],["crouch"],["waveA"],["waveB"]];
-      resolve(edits.map(edit=>{
-        const frame=document.createElement("canvas");frame.width=frame.height=32;
-        const out=makeFrame(px,face,edit);
-        frame.getContext("2d")?.putImageData(new ImageData(new Uint8ClampedArray(out.data),32,32),0,0);return frame;
-      }));
-    };
-    img.onerror=()=>resolve([]);img.src=src;
-  });
+/** Tiny shaded paper figures use the same visual vocabulary as the floating cast. */
+function paperPerson(ctx:CanvasRenderingContext2D,x:number,y:number,size:number,person:number,step:number,waving:boolean){
+  const shirts=["#c68462","#7295ad","#488781","#d6a05a","#ac91c2","#79975b"];
+  const shirt=shirts[person%shirts.length];
+  ctx.save();ctx.translate(x,y);ctx.scale(size/32,size/32);
+  const poly=(fill:string,pts:number[][])=>{ctx.fillStyle=fill;ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill();};
+  poly("#493b31",[[-6,-11],[-1,-11],[-1,-1-step],[ -6,-1-step]]);
+  poly("#6b503f",[[1,-11],[6,-11],[6,-1+step],[1,-1+step]]);
+  poly(shirt,[[-7,-22],[5,-22],[7,-11],[-6,-10]]);
+  poly("#25332f55",[[5,-22],[8,-20],[8,-12],[7,-11]]);
+  poly("#d9a27e",[[-10,-21],[-7,-21],[-7,-12],[-10,-12]]);
+  poly("#d9a27e",waving?[[6,-22],[9,-23],[12,-30],[9,-31],[5,-24]]:[[6,-21],[9,-21],[9,-12],[6,-12]]);
+  poly("#f1c6a5",[[-7,-32],[5,-32],[6,-23],[-6,-23]]);
+  poly("#bd896d",[[5,-32],[9,-29],[9,-23],[6,-23]]);
+  poly(person%2?"#3d3631":"#83583e",[[-7,-32],[-2,-35],[9,-32],[9,-28],[4,-30],[-7,-29]]);
+  ctx.fillStyle="#473b33";ctx.fillRect(-4,-28,1.5,1.5);ctx.fillRect(2,-28,1.5,1.5);
+  ctx.restore();
 }
 export function LivingPlanet({onEnter,reducedMotion,entering,locale,theme="new",seed="living-planet",label,showCast=true,typographic=false}:{
   onEnter:()=>void;reducedMotion:boolean;entering:boolean;locale:string;theme?:PlanetTheme;seed?:string;label?:string;showCast?:boolean;typographic?:boolean;
@@ -58,8 +55,7 @@ export function LivingPlanet({onEnter,reducedMotion,entering,locale,theme="new",
       mark.onload=()=>{if(alive)drawType=makeTypeSphereRenderer(ctx,resolution,mark);};
       mark.src="/assets/ui/climate-type-texture.png";
     }
-    const frames:HTMLCanvasElement[][]=[];
-    if(showCast&&!typographic)PEOPLE.forEach((p,i)=>{spriteFrames(characterArt[p.art].sprite.src).then(v=>{if(alive)frames[i]=v;});});
+
     const loop=(now:number)=>{
       if(!alive)return;
       raf=requestAnimationFrame(loop);
@@ -69,36 +65,35 @@ export function LivingPlanet({onEnter,reducedMotion,entering,locale,theme="new",
         time+=dt;
         if(!drag.current)angle.current.yaw+=dt*(typographic?.115:.075);
       }
+      const view=angle.current;
       if(typographic){
         if(!drawType)return;
-        if(angle.current.yaw!==previousYaw || angle.current.pitch!==previousPitch){
-          drawType(angle.current);
-          previousYaw=angle.current.yaw;previousPitch=angle.current.pitch;
+        if(view.yaw!==previousYaw || view.pitch!==previousPitch){
+          drawType(view);
+          previousYaw=view.yaw;previousPitch=view.pitch;
         }
         if(!readyOnce){readyOnce=true;setReady(true);}
         return;
       }
-      drawPlanet?.(angle.current);
+      drawPlanet?.(view);
       const currentHits:Hit[]=[];
-      const poses=PEOPLE.map((p,i)=>{
+      const poses=(showCast?PEOPLE:[]).map((p,i)=>{
         const lat=p.lat+(reducedMotion?0:.07*Math.sin(time*.4+i));
         const lon=p.lon+time*p.speed;
-        return {i,p,...project(lat,lon,angle.current)};
+        return {i,p,...project(lat,lon,view)};
       }).filter(p=>p.z>.13).sort((a,b)=>a.z-b.z);
-      ctx.save();ctx.scale(scale,scale);ctx.imageSmoothingEnabled=false;
+      ctx.save();ctx.scale(scale,scale);ctx.imageSmoothingEnabled=true;
       for(const p of poses) {
-        const sprites=frames[p.i];if(!sprites?.length)continue;
         const x=CENTER+p.x*RADIUS*1.035,y=CENTER-p.y*RADIUS*1.035;
         const size=29+p.z*8, walking=!reducedMotion;
         const active=wave.current?.id===p.i&&wave.current.until>now;
         const step=Math.floor(time*6+p.i)%2;
-        const frame=active?sprites[2+Math.floor(now/160)%2]:sprites[walking?step:0];
         ctx.save();ctx.globalAlpha=Math.min(1,(p.z-.13)*5);
         ctx.fillStyle="rgba(31,48,54,.26)";
         ctx.beginPath();ctx.ellipse(x,y-2,size*.22,Math.max(2,size*.055*p.z),0,0,Math.PI*2);ctx.fill();
         // Billboards face the viewer, stand on the projected sphere and are hidden on the far side.
         const lift=active&&!reducedMotion?Math.abs(Math.sin(now/95))*7:walking&&step?1.5:0;
-        ctx.drawImage(frame,Math.round(x-size/2),Math.round(y-size-lift),Math.round(size),Math.round(size));
+        paperPerson(ctx,x,y-lift,size,p.i,walking?step:0,!!active);
         if(active&&p.p.name) {
           ctx.font="bold 11px sans-serif";const w=ctx.measureText(p.p.name).width+12;
           ctx.fillStyle="#fffdf7";ctx.fillRect(x-w/2,y-size-18,w,15);
@@ -131,7 +126,7 @@ export function LivingPlanet({onEnter,reducedMotion,entering,locale,theme="new",
     onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={end} onPointerCancel={()=>{end();suppress.current=true;}}
     onKeyDown={e=>{
       if(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="ArrowUp"||e.key==="ArrowDown"){
-        e.preventDefault();if(e.key==="ArrowLeft")angle.current.yaw-=.2;if(e.key==="ArrowRight")angle.current.yaw+=.2;
+        e.preventDefault();if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const delta=e.key==="ArrowLeft"?-.2:.2;angle.current.yaw+=delta;}
         if(e.key==="ArrowUp")angle.current.pitch=Math.max(-1.2,angle.current.pitch-.2);if(e.key==="ArrowDown")angle.current.pitch=Math.min(1.2,angle.current.pitch+.2);
       }
     }}

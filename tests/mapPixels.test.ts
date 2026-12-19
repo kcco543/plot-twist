@@ -114,14 +114,14 @@ describe("scene layout on the pixel grid", () => {
 });
 
 describe("map prompts follow the style guide", () => {
-  it("asks for the native pixel canvas, character scale and open ground", () => {
+  it("asks for an overhead orthographic camera, character scale and open ground", () => {
     const p = mapPrompt({ description: "a bakery", type: "interior", world: "western-fantasy" });
     expect(p).toContain(MAP_STYLE);
     expect(p).toContain(MAP_COMPOSITION);
-    expect(p).toContain("480 by 320");
-    expect(p).toContain("28 pixels tall");
-    expect(p).toMatch(/two thirds of the picture is open, walkable ground/);
-    expect(p).toMatch(/no gradients, no blur/i);
+    expect(p).toContain("55 degrees");
+    expect(p).toContain("one fifteenth");
+    expect(p).toMatch(/60 percent unobstructed ground/);
+    expect(p).toMatch(/no pixel-art treatment/i);
   });
 
   it("region edits keep the same pixel size", () => {

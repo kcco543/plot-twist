@@ -1,4 +1,5 @@
 import "server-only";
+import { scenarioHeaders } from "./scenario";
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 import { IMAGE_MODEL, IMAGE_PROVIDER, TEXT_MODEL, TALK_MODEL, STORY_MODEL, AUTO_TALK_MODEL, imageConfigured, textConfigured, textProvider, GEMINI_TEXT_MODEL } from "./config";
@@ -14,7 +15,7 @@ import { IMAGE_MODEL, IMAGE_PROVIDER, TEXT_MODEL, TALK_MODEL, STORY_MODEL, AUTO_
  *   model_missing  the key works but this model isn't available to it
  *   unreachable    the provider couldn't be reached (network, outage)
  */
-export type KeyCheck = { service: "anthropic" | "openai" | "gemini" | "gemini-text"; uses: string; model: string; result: "ok" | "missing" | "auth" | "model_missing" | "unreachable"; detail?: string };
+export type KeyCheck = { service: "anthropic" | "openai" | "gemini" | "gemini-text" | "scenario"; uses: string; model: string; result: "ok" | "missing" | "auth" | "model_missing" | "unreachable"; detail?: string };
 
 let cache: { at: number; checks: KeyCheck[] } | null = null;
 const CACHE_MS = 60_000;
@@ -61,9 +62,17 @@ async function checkGemini(text = false): Promise<KeyCheck> {
     return { ...base, result: data.supportedGenerationMethods?.includes("generateContent") ? "ok" : "model_missing" };
   } catch { return { ...base, result: "unreachable" }; }
 }
+async function checkScenario(): Promise<KeyCheck> {
+  const base = { service: "scenario" as const, uses: "character and map images", model: IMAGE_MODEL };
+  if (!imageConfigured()) return { ...base, result: "missing" };
+  try {
+    const r = await fetch("https://api.cloud.scenario.com/v1/models/" + encodeURIComponent(IMAGE_MODEL), { headers: scenarioHeaders(), signal: AbortSignal.timeout(10_000), redirect: "error" });
+    return { ...base, result: r.ok ? "ok" : r.status === 401 || r.status === 403 ? "auth" : r.status === 404 ? "model_missing" : "unreachable" };
+  } catch { return { ...base, result: "unreachable" }; }
+}
 export async function verifyKeys(force = false): Promise<KeyCheck[]> {
   if (!force && cache && Date.now() - cache.at < CACHE_MS) return cache.checks;
-  const checks = await Promise.all([...(textProvider() === "gemini" ? [checkGemini(true)] : Array.from(new Set([TEXT_MODEL,TALK_MODEL,STORY_MODEL,AUTO_TALK_MODEL])).map(checkAnthropic)), IMAGE_PROVIDER === "gemini" ? checkGemini() : checkOpenAI()]);
+  const checks = await Promise.all([...(textProvider() === "gemini" ? [checkGemini(true)] : Array.from(new Set([TEXT_MODEL,TALK_MODEL,STORY_MODEL,AUTO_TALK_MODEL])).map(checkAnthropic)), IMAGE_PROVIDER === "scenario" ? checkScenario() : IMAGE_PROVIDER === "gemini" ? checkGemini() : checkOpenAI()]);
   cache = { at: Date.now(), checks };
   return checks;
 }

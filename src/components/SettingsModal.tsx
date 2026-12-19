@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Modal } from "./ui/Modal";
 import { Choice, Toggle } from "./ui/Choice";
 import { BetaPanel } from "./BetaPanel";
@@ -22,7 +23,7 @@ import { clearAllKeepsakes } from "@/lib/keepsakes/store";
 const Section = ({ children }: { children: React.ReactNode }) => <div className="border-t-[3px] border-dashed border-line pt-5">{children}</div>;
 
 export function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const settings = useSettings();
   const devMode = useDevMode();
   const ai = useAiStatus();
@@ -50,6 +51,9 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
       }
     >
       <div className="flex flex-col gap-5">
+        <Link href="/load" onClick={close} className="px-focus flex min-h-11 items-center justify-between rounded-md border border-line px-3 text-sm font-medium text-ink hover:bg-well">
+          {locale === "zh-CN" ? "管理世界存档" : "Manage world saves"} <span aria-hidden="true">↗</span>
+        </Link>
         <div className="flex flex-col gap-2">
           <p className="font-label text-xs uppercase tracking-wide text-label">{t("language.label")}</p>
           <LanguageSwitch full />

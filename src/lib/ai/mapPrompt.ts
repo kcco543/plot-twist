@@ -1,4 +1,5 @@
 import type { EnvironmentTypeId, WorldId } from "@/lib/types";
+import { HOUSE_STYLE, WORLD_DIRECTIONS } from "./stylePrompts";
 
 /**
  * MAP ART DIRECTION — original low-poly world dioramas
@@ -15,33 +16,26 @@ import type { EnvironmentTypeId, WorldId } from "@/lib/types";
  * open, walkable ground. Legacy maps retain their art style during edits.
  */
 export const MAP_STYLE = [
-  "Art style: polished faceted low-poly 3D diorama, orthographic three-quarter top-down game environment. Low polygon count, clean angular planes, matte clay-like materials, warm natural light from upper left. Clear geometry, beveled only where useful; no pixel-art filter, no heavy outlines.",
-  "Scale: compose for an equivalent 480 by 320 gameplay grid, where a standing person would be 28 pixels tall (roughly one eleventh of image height); keep doors, paths, benches and other props consistently scaled. Render the scene at full image resolution, crisp edges with anti-aliasing.",
-  "Use a restrained but distinctive colour palette, large flat colour planes, intentional solid cast shadows and readable materials; no gradients, no blur, no noisy textures, no text or UI.",
+  HOUSE_STYLE,
+  "Camera: fixed orthographic three-quarter aerial view, elevation 55 degrees above ground, yaw about 30 degrees. No horizon, no vanishing point, no perspective lens. Show rooftops and ground, with consistent parallel axes throughout the image.",
+  "Create a full landscape gameplay map, not a floating island prop or decorative miniature. Show several connected spaces at once, enough for exploration, conversation and object interaction. Standing characters would measure about one fifteenth of the image height; doors should accommodate them, paths at least two character widths wide. Use full native resolution, fine materials, detailed architectural silhouettes, roof trim, stone joints, small plants and coherent shadows.",
 ].join(" ");
 
 export const MAP_COMPOSITION = [
-  "Composition for play: about two thirds of the picture is open, walkable ground (floor, plaza, clearing, road) in large continuous connected shapes, mostly in the middle and lower part, with plenty of empty space for characters to stand and talk.",
-  "Terrain is organised into a few big readable regions first (for example one grass field, one stone plaza, one wide path joining them); only then add a few small clusters of variation such as a flower patch, a few tufts or a crack. No hundreds of tiny patches, no noisy texture, no busy transitions; walking surfaces stay visually quiet.",
-  "Obstacles (buildings, walls, shelves, cliffs, dense trees, water) sit around the edges, mostly along the top and the sides, with clear boundaries where the ground ends.",
-  "One or two landmarks give the place its identity. Two to four separate interactive props (for example a bench, a well, a table, a chest, a signpost without writing) each stand on open ground with space around them.",
-  "Decoration is limited and grouped in three to five small clusters near the landmarks and edges, never sprinkled evenly over the whole map. No large tree canopies, roofs or foreground objects over the middle of the map or over paths; at most small foreground details in the bottom corners.",
+  "Design a legible connected layout with a central meeting area, branching paths, secondary activity zones, at least two routes between major landmarks when appropriate, and room for 6 characters. Approximately 60 percent unobstructed ground, not empty repetitive fields. Vary terrain through deliberate clusters of scaled objects, garden beds, steps and material transitions.",
+  "Include 3 to 5 distinct landmarks and 5 to 8 interactive props with accessible space in front of them, such as benches, doors, tables, fountains, chests or machines. Keep silhouettes clear and obstacles distinguishable from walkable paths. No overlapping foreground canopies or walls that hide playable ground; cut away front walls and roofs in interiors.",
+  "Fill the entire 3:2 frame with continuous terrain extending beyond the edges. No floating platform border, no empty margin, no sky, no map legend, no text, no grid overlay. Never draw people, even when requested; the game overlays its own characters. Consistent camera across every prop, no inconsistent frontal views.",
 ].join(" ");
 
-export const MAP_RULES = [
-  "Fill the whole landscape frame edge to edge with the environment; no border, no frame, no UI, no legend, no compass.",
-  "Absolutely no text, letters, numbers, signs with writing, labels or watermarks anywhere in the image.",
-  "No people, characters, animals or creatures standing on the ground unless the description explicitly asks for them; the game draws its own characters on top.",
-  "The environment and its layout are the subject.",
-].join(" ");
+export const MAP_RULES = "No letters, numbers, labels, UI, watermarks, characters or animals. No pixel-art treatment, primitive cubes, cramped single room, disconnected inaccessible areas, or extreme perspective. Keep readable geometry and polished lighting.";
 
 /** How each environment type is laid out. Keys match EnvironmentTypeId. */
 export const MAP_LAYOUT: Record<EnvironmentTypeId, string> = {
-  interior: "Layout: an indoor room shown as a cutaway from above (no roof): walls only along the top and sides, a door in a wall, furniture placed against the walls and in one or two small groups, and a large open floor in the middle.",
-  street: "Layout: a town square or wide street: one broad paved road or plaza crossing the picture, building fronts with doors along the top edge and maybe one side, a market stall or a well as the landmark, a few benches and crates at the edges.",
-  wilderness: "Layout: open nature: a large grass clearing joined to one wide dirt path, trees and bushes grouped along the edges, one landmark such as a pond, a big rock or an old tree at one side.",
-  ruins: "Layout: gentle overgrown ruins: a large open stone courtyard, broken walls and fallen columns around its edges, a few patches of moss and flowers. Melancholy but warm, never scary.",
-  dreamscape: "Layout: a dreamlike place: one or two large floating islands or wide cloud terraces with flat open ground, joined by broad paths or bridges, a few glowing flowers and crystals grouped at the edges.",
+  interior: "Layout: a connected indoor cutaway suite (no roofs or foreground walls): multiple room zones, visible doorways, corridors, furniture arranged into distinct activity areas and a broad central floor.",
+  street: "Layout: a town square or wide street: a connected network of streets and a broad paved plaza, building fronts with doors along the top edge and maybe one side, market stalls, a well and benches or crates at the edges.",
+  wilderness: "Layout: open nature: several connected clearings with branching wide dirt paths, trees and bushes grouped along the edges, landmarks such as a pond, rock formations and an old tree.",
+  ruins: "Layout: gentle overgrown ruins: several connected open stone courtyards, broken walls and fallen columns around its edges, a few patches of moss and flowers. Melancholy but warm, never scary.",
+  dreamscape: "Layout: a dreamlike place: several broad connected floating terraces with flat open ground, joined by broad paths or bridges, a few glowing flowers and crystals grouped at the edges.",
 };
 
 /** Light world flavor. Same style for every world; only the architecture and props change. */
@@ -58,7 +52,7 @@ export function mapPrompt(opts: { description: string; type: EnvironmentTypeId; 
     MAP_STYLE,
     MAP_COMPOSITION,
     MAP_LAYOUT[opts.type],
-    opts.world ? MAP_WORLD[opts.world] : "",
+    opts.world ? WORLD_DIRECTIONS[opts.world] : "",
     `What the player wants this place to be (it may be written in Chinese or English; follow its meaning, never write its words into the image): """${description}"""`,
     "Where the description and the art style or composition disagree, keep the art style and the open ground, and adapt the content to them (fewer, larger things rather than many small ones).",
     MAP_RULES,

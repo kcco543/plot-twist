@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import { environmentArt } from "@/assets/manifest";
 import { useRouter } from "next/navigation";
-import { MyWorlds, byLastPlayed, useContinueWorld, useCreateWorld } from "@/components/worlds/MyWorlds";
+import { byLastPlayed, useContinueWorld, useCreateWorld } from "@/components/worlds/MyWorlds";
 import { useWorldName } from "@/components/worlds/worldNames";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { SettingsModal } from "@/components/SettingsModal";
@@ -16,15 +18,28 @@ import { useSettings } from "@/lib/settingsStore";
 import { useReducedMotion } from "@/lib/stage/useStage";
 import { useI18n } from "@/i18n";
 import { playDemo } from "@/lib/demo/demoWorld";
+import { advanceOrbit, galaxySlot } from "@/lib/planet/galaxy";
 import "./planet-home.css";
+
+const EmbeddedStory = dynamic(() => import("@/components/story/LanternStory").then(m => m.LanternStory), { ssr: false });
 
 export default function TitleScreen() {
   const { t, tx, locale } = useI18n();
   const router = useRouter();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
+  const storySection = useRef<HTMLElement>(null);
+  const storyButton = useRef<HTMLButtonElement>(null);
   const [entering, setEntering] = useState(false);
   const [enteringWorld, setEnteringWorld] = useState<WorldSave | null>(null);
   const [orbitPage, setOrbitPage] = useState(0);
+  const galaxyRef = useRef<HTMLDivElement>(null);
+  const orbitPhase = useRef(0);
+  const [orbitPaused, setOrbitPaused] = useState(false);
+  const slotStyle = (slot:number):CSSProperties => {
+    const p=galaxySlot(slot,orbitPhase.current);
+    return {left:p.x+"%",top:p.y+"%",scale:p.scale,zIndex:p.depth<0?3:4};
+  };
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const reset = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => { clearTimeout(timer.current); clearTimeout(reset.current); }, []);
@@ -35,10 +50,36 @@ export default function TitleScreen() {
   const reducedMotion = useReducedMotion(useSettings().reduceMotion);
   // Read after hydration (the save index only exists in the browser).
   const worlds = [...index.worlds].sort(byLastPlayed);
-  const last = worlds[0] ?? null;
   const pageCount = Math.max(1, Math.ceil(worlds.length / 4));
   const page = Math.min(orbitPage, pageCount - 1);
   const satellites = worlds.slice(page * 4, page * 4 + 4);
+  // Update only the orbiting DOM nodes, not the React tree or the planet canvases.
+  // The orbital clock is independent from pointer and camera input.
+  useEffect(()=>{
+    const stage=galaxyRef.current;
+    if(!stage||reducedMotion||orbitPaused||entering||storyOpen)return;
+    let frame=0,last:number|undefined;
+    let visible=true;
+    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;});
+    observer.observe(stage);
+    const tick=(now:number)=>{
+      const elapsed=last===undefined?0:now-last;
+      last=now;
+      // A stationary target during hover or keyboard focus is easier to select.
+      const inspecting=stage.querySelector(".planet-satellite:hover,.planet-satellite:focus-visible,.planet-satellite:active");
+      if(visible&&!document.hidden&&!inspecting){
+        orbitPhase.current=advanceOrbit(orbitPhase.current,elapsed);
+        stage.querySelectorAll<HTMLElement>("[data-orbit-slot]").forEach(node=>{
+          const p=galaxySlot(Number(node.dataset.orbitSlot),orbitPhase.current);
+          node.style.left=p.x+"%";node.style.top=p.y+"%";node.style.scale=String(p.scale);
+          node.style.zIndex=p.depth<0?"3":"4";
+        });
+      }
+      frame=requestAnimationFrame(tick);
+    };
+    frame=requestAnimationFrame(tick);
+    return()=>{cancelAnimationFrame(frame);observer.disconnect();};
+  },[reducedMotion,orbitPaused,entering,storyOpen,page,worlds.length]);
   const describe = (w: WorldSave) => [
     w.theme ? tx(`worlds.list.${w.theme}.name`) : t("myWorlds.noTheme"),
     w.characterCount === 0 ? t("myWorlds.noCharacters") : w.characterCount === 1 ? t("myWorlds.character") : t("myWorlds.characters", { count: w.characterCount }),
@@ -59,6 +100,15 @@ export default function TitleScreen() {
     }, 570);
   };
   const zh = locale === "zh-CN";
+  const openStory = () => {
+    setStoryOpen(true);
+    storySection.current?.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth", block: "start" });
+  };
+  const closeStory = () => {
+    setStoryOpen(false);
+    storySection.current?.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth", block: "start" });
+    requestAnimationFrame(() => storyButton.current?.focus({ preventScroll: true }));
+  };
 
   return (
     <div className="planet-home flex min-h-dvh flex-col">
@@ -79,28 +129,29 @@ export default function TitleScreen() {
         </h1>
 
         <div className="planet-stage" aria-label={zh ? "世界星系" : "Your worlds"}>
-          <div className="planet-system">
+          <div ref={galaxyRef} className="planet-system galaxy-system"
+            aria-label={zh ? "围绕中心星球公转的世界" : "Worlds orbiting the central planet"}>
             <LivingPlanet key={enteringWorld?.id ?? "new"} onEnter={() => enter()} reducedMotion={reducedMotion}
-              entering={entering} locale={locale} theme={enteringWorld?.theme ?? "new"} seed={enteringWorld?.id ?? "living-planet"} showCast={false} typographic={!enteringWorld} />
+              entering={entering} locale={locale} theme={enteringWorld?.theme ?? "new"} seed={enteringWorld?.id ?? "living-planet"} showCast={false} />
             {satellites.map((world, i) => (
-              <button type="button" className={`planet-satellite planet-slot-${i}`} key={world.id}
+              <button type="button" className={`planet-satellite planet-slot-${i}`} style={slotStyle(i)} data-orbit-slot={i} key={world.id}
                 onClick={() => enter(world)} disabled={entering} aria-label={`${nameOf(world)} — ${describe(world)}`}>
                 <PlanetThumbnail theme={world.theme ?? "new"} seed={world.id} />
                 <span className="planet-world-label"><strong>{nameOf(world)}</strong><small>{describe(world)}</small></span>
               </button>
             ))}
             {worlds.length === 0 && (
-              <div className="planet-satellite planet-slot-1 planet-demo-orb">
-                <LivingPlanet onEnter={startDemo} reducedMotion={reducedMotion} entering={entering} locale={locale}
-                  theme="new" seed="living-planet" label={t("home.sandboxDemo")} />
+              <button type="button" className="planet-satellite planet-slot-1 planet-demo-orb" style={slotStyle(1)} data-orbit-slot={1}
+                onClick={startDemo} disabled={entering} aria-label={t("home.sandboxDemo")}>
+                <PlanetThumbnail theme="western-fantasy" seed="sandbox-demo" />
                 <span className="planet-world-label"><strong>{t("home.sandboxDemo")}</strong></span>
-              </div>
+              </button>
             )}
             {worlds.length === 0 && (
-              <Link href="/story" className="planet-satellite planet-slot-2 planet-example" aria-label={t("home.playStory") + " — " + t("home.playStoryMeta")}>
+              <button type="button" onClick={openStory} className="planet-satellite planet-slot-2 planet-example" style={slotStyle(2)} data-orbit-slot={2} aria-label={t("home.playStory") + " — " + t("home.playStoryMeta")}>
                 <PlanetThumbnail theme="otherworld" seed="last-lantern-demo" />
                 <span className="planet-world-label"><strong>{t("home.playStoryMeta")}</strong><small>{t("home.playStory")}</small></span>
-              </Link>
+              </button>
             )}
           </div>
           {pageCount > 1 && <nav className="planet-pagination" aria-label={zh ? "其他世界" : "More worlds"}>
@@ -112,27 +163,40 @@ export default function TitleScreen() {
 
         <div className="planet-copy">
           <p className="planet-tagline">{zh ? "创造角色，让故事自己发生。" : "Create the characters. Let their stories unfold."}</p>
-          <button type="button" className="planet-enter" onClick={() => enter()} disabled={entering}>{t("home.createWorld")} <span aria-hidden="true">↗</span></button>
-          <p className="planet-hint">{zh ? "拖动旋转 · 点击进入" : "Drag to rotate · Click to enter"}</p>
+          <div className="planet-hint-row">
+            <p className="planet-hint">{zh ? "点击中心星球创建世界 · 点击其他星球进入" : "Click the central planet to create · Click an orbiting planet to enter"}</p>
+            {!reducedMotion&&<button type="button" className="planet-orbit-toggle" aria-label={orbitPaused?(zh?"继续公转":"Resume orbit"):(zh?"暂停公转":"Pause orbit")}
+              title={orbitPaused?(zh?"继续公转":"Resume orbit"):(zh?"暂停公转":"Pause orbit")} aria-pressed={orbitPaused} onClick={()=>setOrbitPaused(v=>!v)}>
+              <span aria-hidden="true">{orbitPaused?"▶":"Ⅱ"}</span>
+            </button>}
+          </div>
         </div>
 
         <nav className="planet-bottom" aria-label={t("title.menu")}>
-          <Link href="/story" data-play-story className="planet-story">
+          <button type="button" onClick={openStory} data-play-story className="planet-story">
             <span aria-hidden="true">▶</span> <strong>{t("home.playStory")}</strong>
             <span className="planet-meta">{t("home.playStoryMeta")}</span>
-          </Link>
+          </button>
           <button type="button" onClick={startDemo} data-play-demo>{t("home.sandboxDemo")}</button>
-          {last && <button className="planet-continue" type="button" onClick={() => continueWorld(last.id)}>{t("myWorlds.continueLast", { name: nameOf(last) })}</button>}
         </nav>
       </main>
 
-      {index.worlds.length > 0 && (
-        <section id="my-worlds" aria-label={t("myWorlds.heading")} className="planet-band scroll-mt-4">
-          <div className="content-grid py-10 sm:py-14">
-            <MyWorlds />
+      <section ref={storySection} id="story-example" className="planet-story-example" aria-label={zh ? "互动故事示例" : "Interactive story example"}>
+        {storyOpen ? <EmbeddedStory embedded onClose={closeStory} /> : <div className="planet-story-cover">
+          <div className="planet-story-art" aria-hidden="true">
+            {/* The real in-game paper diorama, not a decorative mockup. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={environmentArt.otherworld.interior.src} alt="" loading="lazy" />
           </div>
-        </section>
-      )}
+          <div className="planet-story-intro">
+            <p className="planet-story-duration">{zh ? "互动故事 · 3 分钟" : "Interactive story · 3 min"}</p>
+            <h2>{t("lantern.title")}</h2>
+            <p>{zh ? "灯笼正在熄灭。和 Mira、Wren、Tobi 一起寻找答案，你的选择将改变结局。" : "The lantern is fading. Explore with Mira, Wren and Tobi. Your choices shape the ending."}</p>
+            <button ref={storyButton} type="button" className="planet-enter" onClick={openStory}>{zh ? "开始故事" : "Play the story"} <span aria-hidden="true">↗</span></button>
+            <Link href="/story" className="planet-story-full">{zh ? "全屏游玩" : "Play full screen"} ↗</Link>
+          </div>
+        </div>}
+      </section>
 
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </div>

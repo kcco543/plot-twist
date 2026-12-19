@@ -40,6 +40,7 @@ export async function betaGuard(req: Request, feature: string, opts: { image?: b
   if (opts.image && !imagesAllowed()) return { ok: false, response: json(503, "ai_off", "Image generation is switched off on this site") };
   const t = await takeQuota(feature, pass?.t ?? null, req);
   if (!t.ok) {
+    if (t.unavailable) return { ok: false, response: json(503, "ai_off", "Image generation is temporarily paused because the shared quota service is unavailable") };
     return {
       ok: false,
       response: json(429, "quota", t.scope === "site" ? "Today's AI allowance for this site is used up" : "Your AI allowance for today is used up", { scope: t.scope }, { "Retry-After": String(secondsToUtcMidnight()) }),

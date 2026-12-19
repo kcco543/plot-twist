@@ -7,7 +7,7 @@ export function artFor(c: Pick<Character, "portrait" | "art" | "portraits">): { 
   // The player's own avatar crop wins wherever a portrait is shown (sidebar, cards, dialogue).
   if (c.portraits) {
     const p = c.portraits;
-    const base = c.art ? { src: c.art.sprite, width: 32, height: 32, placeholder: false } : getCharacterArt(c.portrait).sprite;
+    const base = c.art ? { src: c.art.sprite, width: c.art.smooth ? 256 : 32, height: c.art.smooth ? 256 : 32, placeholder: false, smooth: c.art.smooth } : getCharacterArt(c.portrait).sprite;
     return {
       portrait: { src: p.portraitAvatar, width: p.avatarW, height: p.avatarH, placeholder: false },
       sprite: base,
@@ -20,8 +20,8 @@ export function artFor(c: Pick<Character, "portrait" | "art" | "portraits">): { 
   }
   if (c.art) {
     return {
-      portrait: { src: c.art.portrait, width: 96, height: 96, placeholder: false },
-      sprite: { src: c.art.sprite, width: 32, height: 32, placeholder: false },
+      portrait: { src: c.art.portrait, width: 96, height: 96, placeholder: false, smooth: c.art.smooth },
+      sprite: { src: c.art.sprite, width: c.art.smooth ? 256 : 32, height: c.art.smooth ? 256 : 32, placeholder: false, smooth: c.art.smooth },
       custom: true,
     };
   }

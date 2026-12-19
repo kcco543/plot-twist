@@ -15,25 +15,25 @@ import { defaultWorld, environmentArt } from "@/assets/manifest";
 import { AiRequestError, requestSprite, useAiStatus } from "@/lib/ai/client";
 import { artFor } from "@/lib/character/art";
 import { gameActions, useSave } from "@/lib/gameStore";
-import { checkFile, convertToGameArt, imgToDataURL, prepareUpload } from "@/lib/sprites/canvas";
+import { checkFile, convertSmoothGameArt, convertToGameArt, imgToDataURL, prepareUpload } from "@/lib/sprites/canvas";
 import { checkSprite, DEFAULT_CONVERT, WARM_OUTLINE, type ConvertOptions, type Img } from "@/lib/sprites/pixelize";
 import type { Character, SpriteSource } from "@/lib/types";
 import { useI18n } from "@/i18n";
 
-type Source = { url: string; kind: "ai" | "converted" };
+type Source = { url: string; kind: "ai" | "converted"; smooth?: boolean };
 type Result = { sprite: string; portrait: string; spriteImg: Img; fullImg: Img };
 
 /** Sprite preview standing in the current world's scene, so the player sees it at game scale. */
-function StagePreview({ sprite, label }: { sprite: string; label: string }) {
+function StagePreview({ sprite, label, smooth }: { sprite: string; label: string; smooth?: boolean }) {
   const save = useSave();
   const env = environmentArt[save.worldId ?? defaultWorld][save.environment.type];
   return (
     <figure className="flex flex-col gap-1.5">
       <div className="relative w-full max-w-[320px] overflow-hidden shadow-[0_0_0_3px_var(--color-line)]" style={{ aspectRatio: "320 / 192" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={env.src} alt="" className="pixelated absolute inset-0 size-full" />
+        <img src={env.src} alt="" className={env.smooth ? "absolute inset-0 size-full" : "pixelated absolute inset-0 size-full"} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={sprite} alt="" className="pixelated absolute" style={{ width: "10%", left: "45%", top: `${((176 - 32) / 192) * 100}%` }} />
+        <img src={sprite} alt="" className={smooth ? "absolute" : "pixelated absolute"} style={{ width: "10%", left: "45%", top: `${((176 - 32) / 192) * 100}%` }} />
       </div>
       <figcaption className="font-label text-[10px] uppercase text-ink-soft">{label}</figcaption>
     </figure>
@@ -41,9 +41,11 @@ function StagePreview({ sprite, label }: { sprite: string; label: string }) {
 }
 
 export function SpriteStudio({ character }: { character: Character }) {
-  const { t, tx } = useI18n();
+  const { t, tx, locale } = useI18n();
+  const zh = locale === "zh-CN";
   const save = useSave();
   const status = useAiStatus();
+  const scenario = status?.imageProvider === "scenario";
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [refUrl, setRefUrl] = useState<string | null>(null);
@@ -68,7 +70,7 @@ export function SpriteStudio({ character }: { character: Character }) {
   useEffect(() => {
     if (!source) return;
     let live = true;
-    convertToGameArt(source.url, options)
+    (source.smooth ? convertSmoothGameArt(source.url) : convertToGameArt(source.url, options))
       .then((r) => {
         if (!live) return;
         setResult(r);
@@ -98,14 +100,14 @@ export function SpriteStudio({ character }: { character: Character }) {
   };
 
   const generate = async () => {
-    if (!file) return;
+    if (!file && (!scenario || !character.appearance.trim())) return;
     setGenerating(true);
     setError(null);
     setSavedMsg(null);
     try {
-      const blob = await prepareUpload(file);
+      const blob = file ? await prepareUpload(file) : null;
       const out = await requestSprite(blob, { appearance: character.appearance, world: save.worldId });
-      setSource({ url: out.image, kind: "ai" });
+      setSource({ url: out.image, kind: "ai", smooth: out.provider === "scenario" });
     } catch (e) {
       setError(tx(`ai.errors.${e instanceof AiRequestError ? e.code : "failed"}`));
     } finally {
@@ -120,17 +122,17 @@ export function SpriteStudio({ character }: { character: Character }) {
   };
 
   const shown = edited ?? result;
-  const spec = shown ? checkSprite(shown.spriteImg) : null;
+  const spec = shown && !source?.smooth ? checkSprite(shown.spriteImg) : null;
   const sourceKind: SpriteSource = edited ? "edited" : (source?.kind ?? "converted");
   const name = character.name.trim() || t("common.unnamed");
 
   const portraitRef = useRef<HTMLDivElement>(null);
   const saveResult = async () => {
     if (!shown || !source) return;
-    gameActions.saveSprite({ sprite: shown.sprite, portrait: shown.portrait, source: sourceKind }, name, character.id);
+    gameActions.saveSprite({ sprite: shown.sprite, portrait: shown.portrait, source: sourceKind, ...(source.smooth ? { smooth: true } : {}) }, name, character.id);
     // The full portrait becomes an immutable original version; the reference is kept as a small copy beside it.
     const reference = refUrl ? await referenceCopy(refUrl) : null;
-    gameActions.setPortraits(character.id, portraitsAfterGeneration(character.portraits, shown.fullImg, source.kind === "ai" ? "generated" : "converted", reference));
+    if (!source.smooth) gameActions.setPortraits(character.id, portraitsAfterGeneration(character.portraits, shown.fullImg, source.kind === "ai" ? "generated" : "converted", reference));
     setSavedMsg(t(character.portraits ? "sprite.savedNewVersion" : "sprite.saved", { name }));
     requestAnimationFrame(() => portraitRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
@@ -138,7 +140,7 @@ export function SpriteStudio({ character }: { character: Character }) {
   return (
     <div className="flex flex-col gap-8">
       <AvatarDesigner character={character} />
-      <Panel title={t("sprite.title")} sparkles>
+      <Panel title={scenario ? (zh ? "角色生成" : "Character generation") : t("sprite.title")} sparkles>
         <div className="mt-2 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           {/* 1 · Upload + preview */}
           <div className="flex min-w-0 flex-col gap-3">
@@ -165,6 +167,13 @@ export function SpriteStudio({ character }: { character: Character }) {
                 </figcaption>
               </figure>
             )}
+            {scenario && !file && (
+              <div className="flex flex-col gap-2">
+                <p className="text-sm text-ink-soft">{zh ? "根据角色外貌描述生成，可选上传参考图。" : "Generate from the appearance description, or optionally upload a reference."}</p>
+                <PixelButton variant="primary" icon="sparkle" loading={generating} disabled={!status?.image || !character.appearance.trim()} onClick={generate}>{zh ? "生成角色" : "Generate character"}</PixelButton>
+                {error && <p role="alert" className="text-coral-deep">{error}</p>}
+              </div>
+            )}
             {file && (
               <>
                 <label className="flex min-h-11 cursor-pointer items-start gap-3 text-base leading-snug">
@@ -172,7 +181,7 @@ export function SpriteStudio({ character }: { character: Character }) {
                   {t("sprite.permission")}
                 </label>
                 <div className="flex flex-wrap gap-3">
-                  <PixelButton variant="magic" icon="sparkle" loading={generating} disabled={!permission || !status?.image} onClick={generate}>
+                  <PixelButton variant="magic" icon="sparkle" loading={generating} disabled={!permission || !status?.image || generating} onClick={generate}>
                     {generating ? t("sprite.generating") : source?.kind === "ai" ? t("sprite.regenerate") : t("sprite.generate")}
                   </PixelButton>
                   <PixelButton variant="ghost" icon="image" disabled={!permission || generating} onClick={convert}>
@@ -222,22 +231,22 @@ export function SpriteStudio({ character }: { character: Character }) {
                     </figure>
                   )}
                   <figure className="flex flex-col gap-1.5">
-                    <ArtImage art={{ src: shown.sprite, width: 32, height: 32, placeholder: false }} alt={t("sprite.spriteLabel")} className="px-checker w-32 shadow-[0_0_0_3px_var(--color-line)]" />
+                    <ArtImage art={{ src: shown.sprite, width: source.smooth ? 256 : 32, height: source.smooth ? 256 : 32, placeholder: false, smooth: source.smooth }} alt={t("sprite.spriteLabel")} className="px-checker w-32 shadow-[0_0_0_3px_var(--color-line)]" />
                     <figcaption className="font-label text-[10px] uppercase text-ink-soft">{t("sprite.spriteLabel")}</figcaption>
                   </figure>
                   <figure className="flex flex-col gap-1.5">
-                    <ArtImage art={{ src: shown.portrait, width: 96, height: 96, placeholder: false }} alt={t("sprite.portraitLabel")} className="px-checker w-24 shadow-[0_0_0_3px_var(--color-line)]" />
+                    <ArtImage art={{ src: shown.portrait, width: 96, height: 96, placeholder: false, smooth: source.smooth }} alt={t("sprite.portraitLabel")} className="px-checker w-24 shadow-[0_0_0_3px_var(--color-line)]" />
                     <figcaption className="font-label text-[10px] uppercase text-ink-soft">{t("sprite.portraitLabel")}</figcaption>
                   </figure>
                 </div>
-                <StagePreview sprite={shown.sprite} label={t("sprite.onStage")} />
+                <StagePreview sprite={shown.sprite} smooth={source.smooth} label={t("sprite.onStage")} />
                 {spec && (
                   <p className={`flex items-center gap-2 text-sm ${spec.ok ? "text-mint-deep" : "text-coral-deep"}`}>
                     <PixelIcon name={spec.ok ? "check" : "close"} size={10} />
                     {spec.ok ? t("sprite.spec.ok") : spec.issues.map((i) => tx(`sprite.spec.${i}`)).join(" · ")}
                   </p>
                 )}
-                <fieldset className="flex flex-col gap-3 border-t-[3px] border-dashed border-line pt-4">
+                {!source.smooth && <fieldset className="flex flex-col gap-3 border-t-[3px] border-dashed border-line pt-4">
                   <legend className="sr-only">{t("sprite.options")}</legend>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="mr-1 font-label text-xs uppercase text-label">{t("sprite.colors")}</span>
@@ -249,14 +258,14 @@ export function SpriteStudio({ character }: { character: Character }) {
                   </div>
                   <Toggle label={t("sprite.outline")} checked={options.outline} onChange={(outline) => setOptions({ ...options, outline })} onLabel={t("common.on")} offLabel={t("common.off")} />
                   <Toggle label={t("sprite.removeBg")} checked={options.removeBackground} onChange={(removeBackground) => setOptions({ ...options, removeBackground })} onLabel={t("common.on")} offLabel={t("common.off")} />
-                </fieldset>
+                </fieldset>}
                 <div className="flex flex-wrap gap-3">
                   <PixelButton variant="primary" icon="check" onClick={saveResult}>
                     {t("sprite.save")}
                   </PixelButton>
-                  <PixelButton variant="calm" icon="pencil" onClick={() => setEditorOpen(true)}>
+                  {!source.smooth && <PixelButton variant="calm" icon="pencil" onClick={() => setEditorOpen(true)}>
                     {t("sprite.edit")}
-                  </PixelButton>
+                  </PixelButton>}
                   <PixelButton
                     variant="ghost"
                     icon="trash"
@@ -305,7 +314,7 @@ export function SpriteStudio({ character }: { character: Character }) {
               const inUse = character.art?.assetId === a.assetId;
               return (
                 <li key={a.assetId} className={`flex flex-col items-center gap-2 bg-well p-2 ${inUse ? "shadow-[0_0_0_3px_var(--color-butter-lo)]" : ""}`}>
-                  <ArtImage art={{ src: a.sprite, width: 32, height: 32, placeholder: false }} alt={a.name} className="px-checker w-16" />
+                  <ArtImage art={{ src: a.sprite, width: a.smooth ? 256 : 32, height: a.smooth ? 256 : 32, placeholder: false, smooth: a.smooth }} alt={a.name} className="px-checker w-16" />
                   <p className="w-full truncate text-center text-sm">
                     {a.name} <span className="font-label text-[9px] uppercase text-ink-mute">{tx(`sprite.source.${a.source}`)}</span>
                   </p>

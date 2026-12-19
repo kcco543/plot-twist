@@ -83,3 +83,27 @@ export async function convertToGameArt(srcUrl: string, opts: ConvertOptions = DE
   if (!sprite || !portrait || !full) return null;
   return { sprite: imgToDataURL(sprite), portrait: imgToDataURL(portrait), spriteImg: sprite, fullImg: full };
 }
+
+
+/** Preserve the native faceted artwork, only crop transparent padding and resize for storage. */
+export async function convertSmoothGameArt(url: string) {
+  const src = await dataURLToImg(url, 1024);
+  let l = src.w, r = -1, t = src.h, b = -1, transparent = 0;
+  for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) {
+    if (src.data[(y * src.w + x) * 4 + 3] < 24) { transparent++; continue; }
+    l = Math.min(l,x); r = Math.max(r,x); t = Math.min(t,y); b = Math.max(b,y);
+  }
+  if (r < l || transparent < src.w * src.h * .02) return null;
+  const source = document.createElement("canvas"); source.width = src.w; source.height = src.h;
+  source.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(src.data),src.w,src.h),0,0);
+  function fit(size: number): Img {
+    const canvas = document.createElement("canvas"); canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d")!;
+    const w = r-l+1, h = b-t+1, scale = Math.min((size-8)/w,(size-4)/h);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(source,l,t,w,h,(size-w*scale)/2,size-2-h*scale,w*scale,h*scale);
+    return { w:size,h:size,data:ctx.getImageData(0,0,size,size).data };
+  }
+  const spriteImg = fit(256), fullImg = fit(96);
+  return { sprite: imgToDataURL(spriteImg), portrait: imgToDataURL(fullImg), spriteImg, fullImg };
+}
