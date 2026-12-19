@@ -31,11 +31,10 @@ function paperPerson(ctx:CanvasRenderingContext2D,x:number,y:number,size:number,
   ctx.fillStyle="#473b33";ctx.fillRect(-4,-28,1.5,1.5);ctx.fillRect(2,-28,1.5,1.5);
   ctx.restore();
 }
-export function LivingPlanet({onEnter,reducedMotion,entering,locale,theme="new",seed="living-planet",label,showCast=true,typographic=false,orbitYaw=0,onOrbitDelta}:{
-  onEnter:()=>void;reducedMotion:boolean;entering:boolean;locale:string;theme?:PlanetTheme;seed?:string;label?:string;showCast?:boolean;typographic?:boolean;orbitYaw?:number;onOrbitDelta?:(delta:number)=>void;
+export function LivingPlanet({onEnter,reducedMotion,entering,locale,theme="new",seed="living-planet",label,showCast=true,typographic=false}:{
+  onEnter:()=>void;reducedMotion:boolean;entering:boolean;locale:string;theme?:PlanetTheme;seed?:string;label?:string;showCast?:boolean;typographic?:boolean;
 }) {
   const canvas=useRef<HTMLCanvasElement>(null);
-  const sharedYaw=useRef(orbitYaw);sharedYaw.current=orbitYaw;
   const angle=useRef<Angle>({yaw:typographic?Math.PI/2:0,pitch:typographic?-.17:0});
   const drag=useRef<{x:number;y:number;lastX:number;lastY:number;moved:boolean}|null>(null);
   const suppress=useRef(false),hits=useRef<Hit[]>([]),wave=useRef<{id:number;until:number}|null>(null);
@@ -66,7 +65,7 @@ export function LivingPlanet({onEnter,reducedMotion,entering,locale,theme="new",
         time+=dt;
         if(!drag.current)angle.current.yaw+=dt*(typographic?.115:.075);
       }
-      const view={...angle.current,yaw:angle.current.yaw+sharedYaw.current};
+      const view=angle.current;
       if(typographic){
         if(!drawType)return;
         if(view.yaw!==previousYaw || view.pitch!==previousPitch){
@@ -118,7 +117,7 @@ export function LivingPlanet({onEnter,reducedMotion,entering,locale,theme="new",
   const pointerMove=(e:PointerEvent<HTMLButtonElement>)=>{
     const d=drag.current;if(!d)return;
     if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>6)d.moved=true;
-    if(d.moved){setDragging(true);if(onOrbitDelta)onOrbitDelta((e.clientX-d.lastX)*.006);else angle.current.yaw+=(e.clientX-d.lastX)*.012;angle.current.pitch=Math.max(-1.2,Math.min(1.2,angle.current.pitch+(e.clientY-d.lastY)*.012));}
+    if(d.moved){setDragging(true);angle.current.yaw+=(e.clientX-d.lastX)*.012;angle.current.pitch=Math.max(-1.2,Math.min(1.2,angle.current.pitch+(e.clientY-d.lastY)*.012));}
     d.lastX=e.clientX;d.lastY=e.clientY;
   };
   function end(){suppress.current=!!drag.current?.moved;drag.current=null;setDragging(false);}
@@ -127,7 +126,7 @@ export function LivingPlanet({onEnter,reducedMotion,entering,locale,theme="new",
     onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={end} onPointerCancel={()=>{end();suppress.current=true;}}
     onKeyDown={e=>{
       if(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="ArrowUp"||e.key==="ArrowDown"){
-        e.preventDefault();if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const delta=e.key==="ArrowLeft"?-.2:.2;if(onOrbitDelta)onOrbitDelta(delta);else angle.current.yaw+=delta;}
+        e.preventDefault();if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const delta=e.key==="ArrowLeft"?-.2:.2;angle.current.yaw+=delta;}
         if(e.key==="ArrowUp")angle.current.pitch=Math.max(-1.2,angle.current.pitch-.2);if(e.key==="ArrowDown")angle.current.pitch=Math.min(1.2,angle.current.pitch+.2);
       }
     }}

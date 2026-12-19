@@ -13,3 +13,9 @@ export function wrapYaw(yaw: number) {
 export function clampFloat(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
 }
+
+/** One gentle revolution every 96 seconds of visible animation time. */
+export const ORBIT_PERIOD_MS = 96_000;
+export function advanceOrbit(phase:number, elapsedMs:number) {
+  return wrapYaw(phase + Math.max(0, Math.min(100, elapsedMs)) * 2 * Math.PI / ORBIT_PERIOD_MS);
+}

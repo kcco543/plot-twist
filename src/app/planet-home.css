@@ -328,10 +328,8 @@ body:has(.planet-home) [role="dialog"] .px-btn[aria-checked="true"] {background:
 .galaxy-system {
   --central-size:min(55vh,43vw,540px);
   position:relative;width:min(100%,1280px);height:clamp(460px,59vh,620px);
-  padding:0;display:grid;place-items:center;touch-action:pan-y;cursor:grab;user-select:none;
+  padding:0;display:grid;place-items:center;touch-action:pan-y;user-select:none;
 }
-.galaxy-system:focus-visible {outline:1px dashed #8a9a84;outline-offset:-4px;border-radius:12px}
-.galaxy-system[data-orbit-dragging="true"],.galaxy-system[data-orbit-dragging="true"] *{cursor:grabbing}
 .galaxy-system>.planet-orb{touch-action:pan-y}
 .galaxy-system>.planet-satellite{
   bottom:auto;right:auto;translate:-50% -50%;transform-origin:center;touch-action:pan-y;
@@ -399,3 +397,9 @@ body:has(.planet-home) [role="dialog"] .px-btn[aria-checked="true"] {background:
   .planet-hero .planet-stage{flex:0 0 auto}
 }
 @media(prefers-reduced-motion:reduce){.galaxy-prop-art,.galaxy-cast .planet-cast-float{animation:none!important}}
+
+/* The central planet can still spin independently; the galaxy itself is not a drag surface. */
+.planet-hint-row{display:flex;align-items:center;justify-content:center;gap:5px}
+.planet-orbit-toggle{display:inline-grid;place-items:center;flex:0 0 44px;height:44px;border:0;background:none;color:var(--planet-ink);font-size:14px;cursor:pointer}
+.planet-orbit-toggle:hover{color:var(--planet-accent)}
+.planet-orbit-toggle:focus-visible{outline:2px solid var(--planet-accent);outline-offset:-6px;border-radius:8px}
