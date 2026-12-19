@@ -5,7 +5,7 @@ import { PixelButton } from "@/components/ui/PixelButton";
 import { useAiStatus, refreshAiStatus } from "@/lib/ai/client";
 import { useI18n } from "@/i18n";
 
-type Check = { service: "anthropic" | "openai" | "gemini"; model: string; result: "ok" | "missing" | "auth" | "model_missing" | "unreachable" };
+type Check = { service: "anthropic" | "openai" | "gemini" | "gemini-text"; model: string; result: "ok" | "missing" | "auth" | "model_missing" | "unreachable" };
 
 /**
  * "Test connections": asks the server to check each AI key + model live
@@ -47,7 +47,7 @@ export function AiConnectionCheck() {
           {checks.map((c) => (
             <li key={c.service+":"+c.model} className="flex flex-wrap items-baseline justify-between gap-x-3">
               <span>
-                {c.service === "gemini" ? (locale === "zh-CN" ? "Gemini 图像（角色、地图）" : "Gemini images (characters, maps)") : t(`settings.aiService.${c.service}`)} <span className="font-label text-[9px] text-ink-mute">{c.model}</span>
+                {c.service === "gemini-text" ? (locale === "zh-CN" ? "Gemini 文本（对话、分析）" : "Gemini text (dialogue, analysis)") : c.service === "gemini" ? (locale === "zh-CN" ? "Gemini 图像（角色、地图）" : "Gemini images (characters, maps)") : t(`settings.aiService.${c.service}`)} <span className="font-label text-[9px] text-ink-mute">{c.model}</span>
               </span>
               <span className={`font-label text-[10px] uppercase ${c.result === "ok" ? "text-mint-deep" : "text-coral-deep"}`}>{t(`settings.aiResult.${c.result}`)}</span>
             </li>

@@ -2,7 +2,7 @@
 
 Production and preview are distinct environments. Do not put provider keys in Git, browser storage, NEXT_PUBLIC variables or a chat message. In Vercel → plot-twist → Settings → Environment Variables, enter the keys directly, for the environment(s) being tested.
 
-- Text: ANTHROPIC_API_KEY. If your account uses other model IDs, set ANTHROPIC_MODEL, ANTHROPIC_TALK_MODEL, ANTHROPIC_STORY_MODEL, ANTHROPIC_AUTO_TALK_MODEL to available models.
+- Text: use GEMINI_API_KEY alone (defaults to Gemini 3.1 Flash-Lite), or explicitly set TEXT_PROVIDER=gemini to select it when an Anthropic key is also present. GEMINI_TEXT_MODEL optionally overrides the model. Eligible Gemini projects have a free text tier; check availability and data-use terms in AI Studio. This does not enable image generation. Alternatively use ANTHROPIC_API_KEY. If your account uses other model IDs, set ANTHROPIC_MODEL, ANTHROPIC_TALK_MODEL, ANTHROPIC_STORY_MODEL, ANTHROPIC_AUTO_TALK_MODEL to available models.
 - Images (choose one): OPENAI_API_KEY and IMAGE_PROVIDER=openai (optionally OPENAI_IMAGE_MODEL); or GEMINI_API_KEY, IMAGE_PROVIDER=gemini and GEMINI_IMAGE_MODEL (choose a generateContent-compatible image model from the official provider docs). Gemini does not support this app's masked region-edit adapter.
 - If set, remove AI_DISABLED=1 and make sure AI_MODE is not offline for text.
 - Keep beta protection. Configure BETA_ACCESS_CODES and BETA_COOKIE_SECRET if they are absent. To enable images explicitly, set a conservative positive BETA_IMAGES_PER_DAY and BETA_IMAGES_DAILY_LIMIT; e.g. 2 per tester and 8 per site. Check provider billing/spend controls before enabling.

@@ -2,9 +2,9 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { BetaContentBlockParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
-import type { z } from "zod";
+import { z } from "zod";
 import { createHash } from "node:crypto";
-import { TEXT_MODEL, textConfigured } from "./config";
+import { TEXT_MODEL, GEMINI_TEXT_MODEL, textConfigured, textProvider } from "./config";
 import { gate, getLimits, record, recordDeduped, type Feature, type Usage } from "./usage";
 
 export class AiError extends Error {
@@ -83,7 +83,7 @@ export async function structuredCall<S extends z.ZodType>(opts: {
   /** Reuse an identical answer from the last few seconds (default true). Off for "run again" actions. */
   reuse?: boolean;
 }): Promise<z.infer<S>> {
-  const model = opts.model ?? TEXT_MODEL;
+  const model = textProvider() === "gemini" ? GEMINI_TEXT_MODEL : opts.model ?? TEXT_MODEL;
   const maxTokens = Math.min(opts.maxTokens ?? 8000, getLimits().maxOutputTokens);
   const key = requestKey([opts.feature, model, opts.effort, maxTokens, opts.system, opts.cachePrefix ?? "", opts.user]);
   const reuse = opts.reuse !== false;
@@ -114,7 +114,7 @@ export async function structuredCall<S extends z.ZodType>(opts: {
 }
 
 async function callOnce<S extends z.ZodType>(opts: Parameters<typeof structuredCall<S>>[0], model: string, maxTokens: number): Promise<z.infer<S>> {
-  const anthropic = getClient();
+  if (!textConfigured()) throw new AiError("not_configured", "Text AI is not configured");
   const slot = gate(opts.feature, opts.detail);
   if (!slot.ok) {
     if (slot.reason === "offline" || slot.reason === "mode") throw new AiError("ai_off", slot.reason === "offline" ? "AI is off (Offline mode)" : "This AI feature is off in the current mode");
@@ -129,7 +129,13 @@ async function callOnce<S extends z.ZodType>(opts: Parameters<typeof structuredC
   let usage: Usage | null = null;
   let servedBy = model;
   try {
-    const response = await anthropic.beta.messages.parse(
+    if (textProvider() === "gemini") {
+      const result = await geminiStructured(opts, model, maxTokens, content);
+      usage = result.usage;
+      meter(opts.feature, model, usage, started, null);
+      return result.value;
+    }
+    const response = await getClient().beta.messages.parse(
       {
         model,
         max_tokens: maxTokens,
@@ -155,6 +161,56 @@ async function callOnce<S extends z.ZodType>(opts: Parameters<typeof structuredC
   } finally {
     slot.release();
   }
+}
+
+/** Gemini JSON mode plus the same local Zod validation used by every feature. */
+async function geminiStructured<S extends z.ZodType>(
+  opts: Parameters<typeof structuredCall<S>>[0], model: string, maxTokens: number, content: BetaContentBlockParam[],
+): Promise<{ value: z.infer<S>; usage: Usage }> {
+  const parts = content.map((block) => {
+    if (block.type === "text") return { text: block.text };
+    if (block.type === "image" && block.source.type === "base64") {
+      return { inlineData: { mimeType: block.source.media_type, data: block.source.data } };
+    }
+    throw new AiError("unsupported", "This input is not supported by Gemini");
+  });
+  const schema = z.toJSONSchema(opts.schema, { unrepresentable: "any" });
+  let res: Response;
+  try {
+    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model.replace(/^models\//, ""))}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: opts.system + "\nReturn one valid JSON value matching this schema: " + JSON.stringify(schema) }] },
+        contents: [{ role: "user", parts }],
+        generationConfig: { responseMimeType: "application/json", maxOutputTokens: maxTokens },
+      }),
+      signal: AbortSignal.timeout(opts.timeoutMs ?? 90_000),
+    });
+  } catch (err) {
+    if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) throw new AiError("timeout", "The AI took too long to answer");
+    throw new AiError("failed", "Could not reach Gemini");
+  }
+  if (!res.ok) {
+    if (res.status === 401 || res.status === 403) throw new AiError("auth", "Gemini rejected the API request");
+    if (res.status === 429) throw new AiError("rate_limited", "Gemini quota or rate limit reached");
+    if (res.status === 402) throw new AiError("billing", "Gemini billing required");
+    if (res.status === 400) throw new AiError("refused", "Gemini declined the request");
+    throw new AiError("failed", `Gemini API error ${res.status}`);
+  }
+  const data = await res.json() as {
+    candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+    usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
+  };
+  const candidate = data.candidates?.[0];
+  if (!candidate || ["SAFETY", "RECITATION", "PROHIBITED_CONTENT"].includes(candidate.finishReason ?? "")) throw new AiError("refused", "The model declined this request");
+  if (candidate.finishReason === "MAX_TOKENS") throw new AiError("invalid_output", "The response was cut off");
+  const raw = candidate.content?.parts?.filter(p => !p.thought).map(p => p.text ?? "").join("") ?? "";
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); } catch { throw new AiError("invalid_output", "Gemini returned invalid JSON"); }
+  const validated = opts.schema.safeParse(parsed);
+  if (!validated.success) throw new AiError("invalid_output", "The response did not match the expected format");
+  return { value: validated.data, usage: { input_tokens: data.usageMetadata?.promptTokenCount ?? 0, output_tokens: (data.usageMetadata?.candidatesTokenCount ?? 0) + (data.usageMetadata?.thoughtsTokenCount ?? 0) } };
 }
 
 function meter(feature: Feature, model: string, u: Usage | null, started: number, error: string | null) {
@@ -214,6 +270,7 @@ const imageSupport = new Map<string, Promise<boolean>>();
  * request itself decide (it fails clearly if images aren't supported).
  */
 export async function assertImageInput(model: string): Promise<void> {
+  if (textProvider() === "gemini") return; // Gemini multimodal text models accept inline images; provider validates.
   const anthropic = getClient();
   let known = imageSupport.get(model);
   if (!known) {
